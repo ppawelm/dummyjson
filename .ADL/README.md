@@ -20,13 +20,13 @@ This log differs from MADR in a few deliberate ways:
 
 ### Statuses
 
-| Status | Meaning |
-| --- | --- |
-| `proposed` | Written up and waiting for a decision |
-| `accepted` | Decided and in force |
-| `rejected` | Considered and turned down |
-| `deprecated` | No longer applies, with nothing replacing it |
-| `superseded by ADR-NNNNN` | Replaced by a newer record |
+| Status                    | Meaning                                      |
+| ------------------------- | -------------------------------------------- |
+| `proposed`                | Written up and waiting for a decision        |
+| `accepted`                | Decided and in force                         |
+| `rejected`                | Considered and turned down                   |
+| `deprecated`              | No longer applies, with nothing replacing it |
+| `superseded by ADR-NNNNN` | Replaced by a newer record                   |
 
 ### Rules
 
@@ -37,7 +37,6 @@ This log differs from MADR in a few deliberate ways:
 
 ## Records
 
-| ADR | Title | Status | Date |
-| --- | --- | --- | --- |
+| ADR                                | Title                                                           | Status   | Date       |
+| ---------------------------------- | --------------------------------------------------------------- | -------- | ---------- |
 | [00001](00001-react-build-tool.md) | Use Vite with the React + TypeScript template as the build tool | accepted | 2026-12-14 |
-

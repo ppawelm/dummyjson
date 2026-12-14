@@ -92,3 +92,15 @@ Thumbs.db
 
 # Claude Code local settings
 .claude/settings.local.json
+
+# Vite
+dist-ssr
+*.local
+pnpm-debug.log*
+
+# Visual Studio and Vim
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?

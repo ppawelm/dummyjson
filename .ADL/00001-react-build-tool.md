@@ -68,8 +68,8 @@ From the brief:
 From the decision-maker (2026-12-14):
 
 - An **architecture linter** enforces import boundaries between layers. The examples given:
-  - The API-client code can only be imported by the data layer.
-  - UI components can't import business-domain modules.
+    - The API-client code can only be imported by the data layer.
+    - UI components can't import business-domain modules.
 - Tools that do this out of the box are preferred.
 - **No server rendering.** The app is a management platform for a product catalogue, used by logged-in users. It isn't
   an e-commerce shop, so it doesn't use SSR, ISR or static pre-rendering. It's a client-only SPA.
@@ -80,46 +80,46 @@ From the decision-maker (2026-12-14):
 
 Inferred, not stated in the brief:
 
-- *(inferred)* There's no backend of our own. DummyJSON is the only one.
-- *(inferred)* Every route except `/login` needs a logged-in user, and visitors who aren't logged in are sent to
+- _(inferred)_ There's no backend of our own. DummyJSON is the only one.
+- _(inferred)_ Every route except `/login` needs a logged-in user, and visitors who aren't logged in are sent to
   `/login`. The brief only says to redirect to the catalogue after login, so this is our assumption.
-- *(inferred)* A reviewer should be able to clone the repo and run it with `npm install` and one start command, without
+- _(inferred)_ A reviewer should be able to clone the repo and run it with `npm install` and one start command, without
   learning extra tooling.
-- *(inferred)* Less configuration and fewer concepts are better, because the brief values "the clarity of your
+- _(inferred)_ Less configuration and fewer concepts are better, because the brief values "the clarity of your
   implementation" over polish, and every tool has to be explained in the interview.
-- *(inferred)* The test runner should share the app's build config, so that path aliases, JSX and CSS handling match.
-- *(inferred)* It has to run on the local Node.js version, v24.22.1 (checked with `node -v` on 2026-12-14), and npm
+- _(inferred)_ The test runner should share the app's build config, so that path aliases, JSX and CSS handling match.
+- _(inferred)_ It has to run on the local Node.js version, v24.22.1 (checked with `node -v` on 2026-12-14), and npm
   11.19.1.
-- *(inferred)* The README and `package.json` (`engines`) state the Node.js version reviewers need, because the tools
+- _(inferred)_ The README and `package.json` (`engines`) state the Node.js version reviewers need, because the tools
   set a minimum. For example, Vitest 5.1.2 needs Node `^22.12.0 || ^24 || >=26`, and React Router 8.5.4, if it's
   chosen, needs `>=22.22.0`.
-- *(inferred)* A quick setup matters, because of the time limit in the brief.
-- *(inferred)* Boundary violations should show up in the editor and fail `npm run lint`, so they're caught where the
+- _(inferred)_ A quick setup matters, because of the time limit in the brief.
+- _(inferred)_ Boundary violations should show up in the editor and fail `npm run lint`, so they're caught where the
   brief's linter already runs rather than in a separate step.
 
 ## Open Questions
 
 1. **Does the hiring team use Nx, or is showing monorepo skills a goal of this submission?** If so, that's a reason to
    pick option 4 even though the app itself doesn't need it. Nothing in the brief mentions it.
-   *Answer (2026-12-14): unknown. The decision-maker doesn't know whether the hiring team uses Nx. This is still open.*
+   _Answer (2026-12-14): unknown. The decision-maker doesn't know whether the hiring team uses Nx. This is still open._
 2. **Should the router be decided in this record or in its own?** Option 2 decides the router too (React Router). With
    options 1, 4 and 5, the router (for example React Router in data mode, or TanStack Router) is a separate decision.
-   *Answer (2026-12-14): in its own ADR. This record only covers the build tool and project setup.*
+   _Answer (2026-12-14): in its own ADR. This record only covers the build tool and project setup._
 3. **Will the app be deployed (for example to a static host), or only run locally by the reviewers?** All options can
    produce static files, so this is unlikely to change the outcome, but it decides whether the README needs deploy
    instructions and SPA fallback routing.
-   *Answer (2026-12-14): local only. Reviewers run it with npm, and no deploy steps or SPA fallback routing are
-   needed.*
+   _Answer (2026-12-14): local only. Reviewers run it with npm, and no deploy steps or SPA fallback routing are
+   needed._
 4. **What are the layers?** The examples name an API client, a data layer, UI components and business-domain modules.
    The exact folders and the allowed directions (for example pages → domain → data → API client, with UI components
    depending on nothing in the app) are needed to write the rules. Any of the linters below can express them. This
    probably belongs in its own record on the folder structure, written before the rules.
-   *Answer (2026-12-14): deferred. It will be answered when it's needed, in the folder-structure or linter record.*
+   _Answer (2026-12-14): deferred. It will be answered when it's needed, in the folder-structure or linter record._
 5. **Is a dependency graph wanted, for the README or the interview?** Only dependency-cruiser draws one (option F). If
    it's wanted, it can sit alongside an ESLint-based linter.
-   *Answer (2026-12-14): deferred to the linter record.*
+   _Answer (2026-12-14): deferred to the linter record._
 6. **Should the architecture linter be chosen in this record?**
-   *Answer (2026-12-14): no. It gets its own record. The linter research below is kept for that record.*
+   _Answer (2026-12-14): no. It gets its own record. The linter research below is kept for that record._
 
 ## Considered Options
 
@@ -150,35 +150,35 @@ Nx's rule (option A) is only available with build option 4. All the others work 
 How the linters compare. The versions are from the npm registry, queried on 2026-12-14. The behaviour is from each
 tool's docs, read on the same day.
 
-| Linter | Latest | Rules expressed as | Folders inside one app? | Runs in | Notes |
-| --- | --- | --- | --- | --- | --- |
-| A. `@nx/eslint-plugin` | 24.1.1 (2026-12-12) | Project tags with `depConstraints` | **No**, "between different projects" only | ESLint (editor and CI) | Peer `eslint ^9 \|\| ^10`, `typescript ^5.8 \|\| ^6` |
-| B. `eslint-plugin-boundaries` | 7.4.5 (2026-11-25) | Element types by folder pattern, rule `boundaries/dependencies` | Yes | ESLint (editor and CI) | Flat config. Needs `eslint-import-resolver-typescript` (4.4.6) for TS path aliases. `boundaries/element-types` is a deprecated alias. |
-| C. Sheriff | 0.21.1 (2026-11-21) | Tags on folder modules, `depRules`, `index.ts` as the public API | Yes | ESLint plugin, or its own CLI | Peer `typescript >=4.8 <7`. Renamed from `@softarc/*`, whose packages are now marked deprecated. Pre-1.0. |
-| D. `eslint-plugin-import-x` | 4.20.2 (2026-12-14) | `zones` with `target` and `from` folders | Yes | ESLint (editor and CI) | Peer `eslint ^8.57 \|\| ^9 \|\| ^10`. One rule from a general import plugin. |
-| E. ESLint `no-restricted-imports` | ESLint 10.17.0 (2026-12-11) | Banned import names and patterns | Not by itself: it doesn't look at where the importing file is | ESLint | Built in. Static imports only. |
-| F. `dependency-cruiser` | 18.9.1 (2026-12-08) | `forbidden` rules with `from` and `to` path regexes | Yes | Its own CLI | Draws graphs (dot and others). `tsConfig` option for tsconfig `paths`. Node `^22 \|\| ^24 \|\| >=26`. |
-| G. `steiger` | 0.10.0 (2026-11-09) | Built-in Feature-Sliced Design rules | Yes, for that folder structure only | Its own CLI, language server | "Not extendable with more rules". "In beta". |
+| Linter                            | Latest                      | Rules expressed as                                               | Folders inside one app?                                       | Runs in                       | Notes                                                                                                                                 |
+| --------------------------------- | --------------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| A. `@nx/eslint-plugin`            | 24.1.1 (2026-12-12)         | Project tags with `depConstraints`                               | **No**, "between different projects" only                     | ESLint (editor and CI)        | Peer `eslint ^9 \|\| ^10`, `typescript ^5.8 \|\| ^6`                                                                                  |
+| B. `eslint-plugin-boundaries`     | 7.4.5 (2026-11-25)          | Element types by folder pattern, rule `boundaries/dependencies`  | Yes                                                           | ESLint (editor and CI)        | Flat config. Needs `eslint-import-resolver-typescript` (4.4.6) for TS path aliases. `boundaries/element-types` is a deprecated alias. |
+| C. Sheriff                        | 0.21.1 (2026-11-21)         | Tags on folder modules, `depRules`, `index.ts` as the public API | Yes                                                           | ESLint plugin, or its own CLI | Peer `typescript >=4.8 <7`. Renamed from `@softarc/*`, whose packages are now marked deprecated. Pre-1.0.                             |
+| D. `eslint-plugin-import-x`       | 4.20.2 (2026-12-14)         | `zones` with `target` and `from` folders                         | Yes                                                           | ESLint (editor and CI)        | Peer `eslint ^8.57 \|\| ^9 \|\| ^10`. One rule from a general import plugin.                                                          |
+| E. ESLint `no-restricted-imports` | ESLint 10.17.0 (2026-12-11) | Banned import names and patterns                                 | Not by itself: it doesn't look at where the importing file is | ESLint                        | Built in. Static imports only.                                                                                                        |
+| F. `dependency-cruiser`           | 18.9.1 (2026-12-08)         | `forbidden` rules with `from` and `to` path regexes              | Yes                                                           | Its own CLI                   | Draws graphs (dot and others). `tsConfig` option for tsconfig `paths`. Node `^22 \|\| ^24 \|\| >=26`.                                 |
+| G. `steiger`                      | 0.10.0 (2026-11-09)         | Built-in Feature-Sliced Design rules                             | Yes, for that folder structure only                           | Its own CLI, language server  | "Not extendable with more rules". "In beta".                                                                                          |
 
 Versions of the build tools, also from the npm registry on 2026-12-14:
 
-| Package | Latest | Last published | Notes |
-| --- | --- | --- | --- |
-| `react` / `react-dom` | 19.3.1 | 2026-12-14 | |
-| `vite` | 8.4.3 | 2026-12-14 | Node `^20.19.0 \|\| >=22.12.0` |
-| `create-vite` | 9.4.1 | 2026-12-14 | |
-| `@vitejs/plugin-react` | 6.3.1 | 2026-12-02 | Peer `vite ^8.0.0` |
-| `vitest` | 5.1.2 | 2026-12-10 | Peer `vite ^6.4.0 \|\| ^7 \|\| ^8`; Node `^22.12.0 \|\| ^24 \|\| >=26` |
-| `@tailwindcss/vite` / `tailwindcss` | 4.3.5 | 2026-12-09 | Peer `vite ^5.2.0 \|\| ^6 \|\| ^7 \|\| ^8` |
-| `react-router` / `@react-router/dev` | 8.5.4 | 2026-12-09 | Node `>=22.22.0`; `@react-router/dev` peer `vite ^7 \|\| ^8`, `typescript ^5.1 \|\| ^6 \|\| ^7` |
-| `next` | 16.5.1 | 2026-12-13 | Peer `react ^18.2.0 \|\| ^19.0.0`; Node `>=20.9.0` |
-| `nx` / `@nx/react` / `@nx/vite` / `create-nx-workspace` | 24.1.1 | 2026-12-12 | `@nx/react` peer `react >=18 <20`; `nx` and `@nx/react` peer `typescript ^5.8.0 \|\| ^6.0.0` |
-| `@rsbuild/core` / `create-rsbuild` | 2.3.10 | 2026-12-10 | Node `^20.19.0 \|\| >=22.12.0` |
-| `parcel` | 2.16.4 | 2026-11-29 | |
-| `react-scripts` | 5.0.1 | 2026-12-04 (metadata) | Peer `typescript ^3.2.1 \|\| ^4` |
-| `eslint` | 10.17.0 | 2026-12-11 | Node `^20.19.0 \|\| ^22.13.0 \|\| >=24` |
-| `typescript-eslint` / `@typescript-eslint/parser` | 8.76.0 | 2026-12-14 | Peer `typescript >=4.8.4 <6.1.0` |
-| `typescript` | 7.0.2 | 2026-12-14 | Too new for `typescript-eslint`, see below |
+| Package                                                 | Latest  | Last published        | Notes                                                                                           |
+| ------------------------------------------------------- | ------- | --------------------- | ----------------------------------------------------------------------------------------------- |
+| `react` / `react-dom`                                   | 19.3.1  | 2026-12-14            |                                                                                                 |
+| `vite`                                                  | 8.4.3   | 2026-12-14            | Node `^20.19.0 \|\| >=22.12.0`                                                                  |
+| `create-vite`                                           | 9.4.1   | 2026-12-14            |                                                                                                 |
+| `@vitejs/plugin-react`                                  | 6.3.1   | 2026-12-02            | Peer `vite ^8.0.0`                                                                              |
+| `vitest`                                                | 5.1.2   | 2026-12-10            | Peer `vite ^6.4.0 \|\| ^7 \|\| ^8`; Node `^22.12.0 \|\| ^24 \|\| >=26`                          |
+| `@tailwindcss/vite` / `tailwindcss`                     | 4.3.5   | 2026-12-09            | Peer `vite ^5.2.0 \|\| ^6 \|\| ^7 \|\| ^8`                                                      |
+| `react-router` / `@react-router/dev`                    | 8.5.4   | 2026-12-09            | Node `>=22.22.0`; `@react-router/dev` peer `vite ^7 \|\| ^8`, `typescript ^5.1 \|\| ^6 \|\| ^7` |
+| `next`                                                  | 16.5.1  | 2026-12-13            | Peer `react ^18.2.0 \|\| ^19.0.0`; Node `>=20.9.0`                                              |
+| `nx` / `@nx/react` / `@nx/vite` / `create-nx-workspace` | 24.1.1  | 2026-12-12            | `@nx/react` peer `react >=18 <20`; `nx` and `@nx/react` peer `typescript ^5.8.0 \|\| ^6.0.0`    |
+| `@rsbuild/core` / `create-rsbuild`                      | 2.3.10  | 2026-12-10            | Node `^20.19.0 \|\| >=22.12.0`                                                                  |
+| `parcel`                                                | 2.16.4  | 2026-11-29            |                                                                                                 |
+| `react-scripts`                                         | 5.0.1   | 2026-12-04 (metadata) | Peer `typescript ^3.2.1 \|\| ^4`                                                                |
+| `eslint`                                                | 10.17.0 | 2026-12-11            | Node `^20.19.0 \|\| ^22.13.0 \|\| >=24`                                                         |
+| `typescript-eslint` / `@typescript-eslint/parser`       | 8.76.0  | 2026-12-14            | Peer `typescript >=4.8.4 <6.1.0`                                                                |
+| `typescript`                                            | 7.0.2   | 2026-12-14            | Too new for `typescript-eslint`, see below                                                      |
 
 **TypeScript version.** `typescript-eslint` 8.76.0 only supports TypeScript below 6.1. Linting TypeScript is required by
 the brief, so the project stays on TypeScript 6.0 whichever option is chosen, until `typescript-eslint` supports 7. Nx's
@@ -230,8 +230,7 @@ Why not the other build options:
   server needs, and the auth token lives in the browser anyway.
 - **Rsbuild (option 5)** and **Parcel (option 6)** are fine bundlers, but Vitest needs Vite as a peer, so either one
   would mean two build pipelines or a different test runner.
-- **Create React App (option 7)** isn't on react.dev's list, and `react-scripts` 5.0.1 only supports TypeScript up to
-  4.
+- **Create React App (option 7)** isn't on react.dev's list, and `react-scripts` 5.0.1 only supports TypeScript up to 4.
 
 Why not the other linters:
 

@@ -31,7 +31,7 @@ and a short architecture overview.
 - **Search matches the product title only.** DummyJSON search can return products whose titles don't match, so filter
   the results client-side by title.
 - **DummyJSON can't combine search with category, and has no price-range filter.** Filtering, sorting and pagination
-  must apply to the *entire* matching result set, and the page count must reflect the filtered total. If any filter is
+  must apply to the _entire_ matching result set, and the page count must reflect the filtered total. If any filter is
   applied client-side, pagination must be done client-side too, over the full filtered set, not just over one server
   page.
 - **Filter, sort and pagination state live in URL query parameters**, so a view survives navigation and refresh.

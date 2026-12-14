@@ -18,14 +18,14 @@ Decision records for this repo live in `.ADL/`. The conventions are in `.ADL/REA
 2. **Gather requirements.** Take them from the conversation and the repo, and mark any you inferred. Put anything
    unknown that could change the outcome under `Open Questions`.
 3. **Research the options.** Include the realistic alternatives, including doing nothing or the simplest option.
-   - Do this even when the user has already proposed a solution. Research the proposal like any other option, look for
-     alternatives to it, and list them under `Considered Options`. If one of them looks better, say so in the
-     `Recommendation`. The user still decides.
-   - Use primary sources: official docs, release notes, and registry data such as `npm view`.
-   - Check current versions and compatibility. Don't rely on memory, because tooling changes quickly.
-   - Record versions and dates next to the facts they support.
-   - List only sources you actually read, under `More Information`.
-   - State plainly what you couldn't verify, and don't fill gaps with assumptions.
+    - Do this even when the user has already proposed a solution. Research the proposal like any other option, look for
+      alternatives to it, and list them under `Considered Options`. If one of them looks better, say so in the
+      `Recommendation`. The user still decides.
+    - Use primary sources: official docs, release notes, and registry data such as `npm view`.
+    - Check current versions and compatibility. Don't rely on memory, because tooling changes quickly.
+    - Record versions and dates next to the facts they support.
+    - List only sources you actually read, under `More Information`.
+    - State plainly what you couldn't verify, and don't fill gaps with assumptions.
 4. **Write it up.** Set the status to `proposed`, give a recommendation with reasons, leave `Decision Outcome` pending,
    and add the record to the index.
 5. **Ask.** Ask for answers to the open questions and then the decision. Offer the considered options, and put your
