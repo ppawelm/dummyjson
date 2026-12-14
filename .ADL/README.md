@@ -38,4 +38,6 @@ This log differs from MADR in a few deliberate ways:
 ## Records
 
 | ADR | Title | Status | Date |
+| --- | --- | --- | --- |
+| [00001](00001-react-build-tool.md) | Use Vite with the React + TypeScript template as the build tool | accepted | 2026-12-14 |
 
