@@ -1,0 +1,41 @@
+# Architecture Decision Log
+
+This folder records the architecture decisions made in this repository. Each Architecture Decision Record (ADR)
+captures one decision: why it was needed, what was considered, what was chosen, and what follows from it.
+
+Use the `/adr <topic>` skill to create a record, or copy [template.md](template.md) by hand.
+
+Design-system decisions have their own log in [`packages/ui/.ADL/`](../packages/ui/.ADL/README.md).
+
+## Conventions
+
+The format is based on [MADR 4.0.0](https://adr.github.io/madr/), with the lifecycle from
+[Michael Nygard's original post](https://www.cognitect.com/blog/2011/11/15/documenting-architecture-decisions).
+This log differs from MADR in a few deliberate ways:
+
+- Records live in `.ADL/` rather than `docs/decisions/`.
+- Filenames use five digits: `NNNNN-title-with-dashes.md`.
+- There are two extra sections. `Open Questions` tracks unknowns, and `Recommendation` keeps advice separate from the
+  decision that was actually made.
+
+### Statuses
+
+| Status | Meaning |
+| --- | --- |
+| `proposed` | Written up and waiting for a decision |
+| `accepted` | Decided and in force |
+| `rejected` | Considered and turned down |
+| `deprecated` | No longer applies, with nothing replacing it |
+| `superseded by ADR-NNNNN` | Replaced by a newer record |
+
+### Rules
+
+- Numbers are sequential and are never reused.
+- A record's decision-maker makes the decision. A recommendation doesn't count as one.
+- To change an accepted decision, write a new record and mark the old one as superseded. Keep the old one, because it's
+  still useful to know what was decided and why.
+
+## Records
+
+| ADR | Title | Status | Date |
+

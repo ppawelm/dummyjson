@@ -1,0 +1,135 @@
+REACT PRODUCT CATALOG — TAKE-HOME ASSIGNMENT
+
+GOAL
+
+Build a small React application that uses the DummyJSON REST API to manage a product catalog. The app should demonstrate good architecture, code-split routing, a responsive interface, authenticated requests, filtering, sorting, pagination, CRUD interactions, and practical caching.
+
+We are interested in your implementation, your decisions, and the trade-offs you make. If you run out of time, submit what you have and briefly explain what remains and how you would approach it. 
+
+1. ARCHITECTURE AND TOOLING
+
+- Use React 19 and TypeScript.
+- Use routing with code-splitting for each page.
+- Use Tailwind CSS and provide responsive layouts for mobile and desktop.
+- Configure ESLint and Prettier.
+- Use npm as the package manager and include the package-lock.json file.
+
+2. DATA LAYER
+
+- Use a data-fetching library, such as TanStack Query, or implement your own cache.
+- Treat a product query response as fresh for 10 seconds for the same query. Decide and document your refetching policy; cache retention is a separate concern.
+- Include Authorization: Bearer <token> on authenticated product and category requests.
+- Use DummyJSON's documented product endpoints and parameters where applicable.
+- Explain your data-fetching and caching choices in the README.
+
+3. PAGES AND ROUTING
+
+/login — Login
+
+- Provide a username and password form.
+- Authenticate with POST /auth/login.
+- On success, store the access token and redirect to the product catalog.
+- Use DummyJSON's documented demo credentials: username emilys, password emilyspass.
+
+/ — Products
+
+Display products in a searchable, sortable, paginated table or equivalent responsive layout.
+
+- Filter by title, category, and price range. Search must match the product title only.
+- Sort by at least title and price.
+- Persist filtering, sorting, and pagination in URL query parameters, so the same view is restored after navigation or a refresh.
+- Provide actions to create, edit, and delete products.
+
+Use DummyJSON's server-side search, category, sorting, and pagination capabilities where appropriate. DummyJSON does not document a price-range filter or a way to combine its search and category endpoints directly. Its search may return products whose titles do not match the query, so ensure the application's search results match the title. You may apply unsupported filters client-side.
+
+Filters and sorting should apply to the entire matching result set, and pagination should reflect the filtered results. Explain any trade-offs in your README.
+
+/products/new — Create product
+
+Provide a form to create a product with:
+
+- Title
+- Price
+- Description
+- Images
+- Category
+
+Load categories from DummyJSON. Products use a category slug or string.
+
+/products/:id/edit — Edit product
+
+Provide a form to edit a product. Partial updates are acceptable.
+
+/products/:id — Product details (optional)
+
+Show product details.
+
+Not found
+
+Display a friendly 404 page for unknown routes.
+
+4. USER EXPERIENCE AND ACCESSIBILITY
+
+- Use a responsive table or cards.
+- Provide clear loading, empty, and error states.
+- Validate product forms.
+- Show a success or error notification after create, update, and delete requests.
+- Ask for confirmation before deleting a product.
+- Debouncing title search is encouraged.
+- Support keyboard operation, provide labels for form fields, and show clear validation messages associated with the relevant fields.
+
+5. CRUD BEHAVIOR AND LOCAL UPDATES
+
+DummyJSON simulates product writes. Its create, update, and delete endpoints return responses but do not persist changes on the server.
+
+Implement the HTTP requests and maintain a local copy of product changes so the application behaves like a functional product manager during the current session:
+
+- Created and edited products should appear in the catalog, and deleted products should disappear.
+- Preserve local changes when product data is refetched during the session, so the list continues to reflect edits and active filters correctly.
+- You may update the interface optimistically before the request completes. If you do, restore the previous state when the request fails.
+- Changes do not need to survive a full page refresh.
+
+Explain your approach and any trade-offs in the README. Make the API's persistence limitation clear in the interface or README.
+
+6. AUTHENTICATION
+
+- Implement login using the documented endpoint.
+- Attach the access token to product and category requests.
+- Document your token-storage choice and its trade-offs.
+- Refresh-token support is optional.
+
+7. TESTS
+
+Include an integration test covering this scenario: with a filter active, edit a product so that it no longer matches the filter. Verify that it disappears from the filtered list and that, after product data is refetched, the list still shows the correct results.
+
+Choose any additional tests you consider useful.
+
+8. EVALUATION
+
+Visual polish is less important than meeting the requirements, correctness, and the clarity of your implementation. A clean, usable, responsive interface is sufficient.
+
+You may use AI tools to prepare this assignment. You are responsible for understanding the entire submitted solution, including any code generated or modified with AI.
+
+We will review your architectural and technical choices and discuss the solution with you. You should be able to explain your code in full, including how it works, why you made key decisions, and what trade-offs or limitations remain.
+
+If an ambiguity affects user-visible behavior or the scope of the assignment, feel free to ask us for clarification. You may also proceed with a reasonable assumption. In the README, briefly describe the most consequential assumptions and trade-offs, and identify one improvement you would prioritize with more time.
+
+DELIVERABLES
+
+Submit a public GitHub or similar repository containing:
+
+- The application source code.
+- A README with setup instructions, demo credentials, and relevant implementation trade-offs. Include the npm commands needed to install dependencies, start the application locally, run the tests, and run the linter.
+- ESLint and Prettier configuration.
+
+HOW TO SUBMIT
+
+1. Create a public repository.
+2. Add your code and README.
+3. Share the repository link with us. We will review your submission and discuss it with you.
+
+API DOCUMENTATION
+
+- Product endpoints: https://dummyjson.com/docs/products
+- Authentication: https://dummyjson.com/docs/auth
+- Authenticated resources: https://dummyjson.com/docs
