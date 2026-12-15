@@ -5,8 +5,6 @@ captures one decision: why it was needed, what was considered, what was chosen, 
 
 Use the `/adr <topic>` skill to create a record, or copy [template.md](template.md) by hand.
 
-Design-system decisions have their own log in [`packages/ui/.ADL/`](../packages/ui/.ADL/README.md).
-
 ## Conventions
 
 The format is based on [MADR 4.0.0](https://adr.github.io/madr/), with the lifecycle from
@@ -37,6 +35,7 @@ This log differs from MADR in a few deliberate ways:
 
 ## Records
 
-| ADR                                | Title                                                           | Status   | Date       |
-| ---------------------------------- | --------------------------------------------------------------- | -------- | ---------- |
-| [00001](00001-react-build-tool.md) | Use Vite with the React + TypeScript template as the build tool | accepted | 2026-12-14 |
+| ADR                                                                | Title                                                                             | Status   | Date       |
+| ------------------------------------------------------------------ | --------------------------------------------------------------------------------- | -------- | ---------- |
+| [00001](00001-react-build-tool.md)                                 | Use Vite with the React + TypeScript template as the build tool                   | accepted | 2026-12-14 |
+| [00002](00002-application-architecture-and-directory-structure.md) | Use feature folders, following Bulletproof React, as the application architecture | accepted | 2026-12-15 |
