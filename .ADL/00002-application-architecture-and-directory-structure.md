@@ -148,6 +148,9 @@ Only create a folder when it has a file to go in it.
 
 ### Proposed import rules
 
+> **Note (2026-12-15):** [ADR 00003](00003-architecture-linter.md) adds a `config/` folder and fills gaps in this table. For
+> example, `components/` can't import anything from `lib/`. Its rules table is the current one.
+
 | Folder               | May import                                                         | May not import                                    |
 | -------------------- | ------------------------------------------------------------------ | ------------------------------------------------- |
 | `app/`               | `features/`, `components/`, `lib/`                                 | `lib/api-client`                                  |
