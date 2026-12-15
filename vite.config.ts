@@ -8,4 +8,6 @@ export default defineConfig({
         apply: 'serve',
     },
     plugins: [react()],
+    // Reads the `@/` alias from tsconfig.app.json, so it's defined in one place.
+    resolve: { tsconfigPaths: true },
 });

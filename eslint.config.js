@@ -5,6 +5,7 @@ import reactRefresh from 'eslint-plugin-react-refresh';
 import tseslint from 'typescript-eslint';
 import eslintConfigPrettier from 'eslint-config-prettier/flat';
 import { defineConfig, globalIgnores } from 'eslint/config';
+import boundariesConfig from './eslint.boundaries.js';
 
 export default defineConfig([
     globalIgnores(['dist']),
@@ -20,6 +21,7 @@ export default defineConfig([
             globals: globals.browser,
         },
     },
+    boundariesConfig,
     // Turns off ESLint rules that conflict with Prettier, so only the exceptions below may follow it.
     eslintConfigPrettier,
     {
