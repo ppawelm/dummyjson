@@ -155,7 +155,7 @@ export default {
         'boundaries/files': [
             { category: 'entry', pattern: '**/src/main.tsx' },
             { category: 'router', pattern: '**/src/app/router.tsx' },
-            { category: 'api-client', pattern: '**/src/lib/api-client.ts' },
+            { category: 'api-client', pattern: '**/src/lib/api-client/**' },
             { category: 'test', pattern: '**/src/**/*.test.{ts,tsx}' },
             { category: 'asset', pattern: '**/src/**/*.{css,svg,png}' },
         ],

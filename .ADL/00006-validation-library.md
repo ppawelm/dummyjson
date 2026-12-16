@@ -120,6 +120,9 @@ src/features/auth/components/login-form-schema.ts
 src/features/products/components/product-form-schema.ts
 ```
 
+> **Note (2026-12-16):** response schemas now live in a `schemas.ts` in each entity's folder, such as
+> `lib/api-client/products/schemas.ts`.
+
 - `request(path, schema, options)` returns checked data. If the data doesn't match, it throws an `ApiError` with the
   Zod error as its `cause`. The user sees a general message, not the technical one.
 - **Response schemas list only the fields the app uses.** Other fields are dropped, so a change to them can't break the

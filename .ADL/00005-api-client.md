@@ -192,6 +192,10 @@ src/features/products/api/    uses these methods
 src/features/products/model/product.ts    the app's own Product type, with only the fields it uses
 ```
 
+> **Note (2026-12-16):** the client now has a folder for each entity: `auth/`, `products/` and `categories/`. Each one has
+> an `api.ts` with the methods and a `schemas.ts` with the schemas and types. `request.ts` is shared. The base URL comes
+> from `VITE_API_BASE_URL` in `.env`.
+
 - Product and category methods call `/auth/products`. Updates use PATCH.
 - **Create and update have their own response type**: an `id`, with every other field optional. Code that handles them has to
   combine the response with the product it already has.
