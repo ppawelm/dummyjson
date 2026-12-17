@@ -160,6 +160,28 @@ test('a create shows at once and sends POST /auth/products/add', async () => {
     expect(startSaving(-1)).toBe(true);
 });
 
+test('a double click on Create sends one request and refuses the second call', async () => {
+    const { result } = renderHookWithQuery(() => useCreateProduct());
+    let first!: Promise<void>;
+    let secondRefused!: Promise<void>;
+    act(() => {
+        first = result.current.mutateAsync(product1);
+        secondRefused = expect(
+            result.current.mutateAsync(product1),
+        ).rejects.toThrow('This product is already being saved.');
+    });
+    await act(async () => {
+        await first;
+        await secondRefused;
+    });
+    expect(writes()).toEqual(['POST /auth/products/add']);
+    expect(getLocalChange(-1)).toEqual({
+        kind: 'created',
+        product: withValues(-1, product1),
+    });
+    expect(getLocalChange(-2)).toBeUndefined();
+});
+
 test('a failed edit restores the product', async () => {
     const { result } = renderHookWithQuery(() => useUpdateProduct());
     const first = { ...product1, title: 'First edit' };

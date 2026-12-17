@@ -1,4 +1,5 @@
 import { useMutation } from '@tanstack/react-query';
+import { useRef } from 'react';
 import {
     addProduct,
     deleteProduct,
@@ -34,13 +35,15 @@ export type ProductUpdate = { id: number; values: ProductValues };
  * another product's write that succeeded meanwhile is kept. A product created this session exists only in the store,
  * so editing or deleting it sends no request. DummyJSON's response is ignored: it saves nothing.
  */
+const ALREADY_SAVING = 'This product is already being saved.';
+
 async function saveChange(
     id: number,
     toChange: (current: LocalChange | undefined) => LocalChange | null,
     send: () => Promise<unknown>,
 ): Promise<void> {
     if (!startSaving(id)) {
-        throw new Error('This product is already being saved.');
+        throw new Error(ALREADY_SAVING);
     }
     const session = getSessionId();
     const current = getLocalChange(id);
@@ -76,15 +79,30 @@ function useWrite<V>(
     });
 }
 
-export const useCreateProduct = (options: WriteCallbacks<ProductValues> = {}) =>
-    useWrite((values: ProductValues) => {
-        const id = takeCreatedId();
-        return saveChange(
-            id,
-            () => ({ kind: 'created', product: withValues(id, values) }),
-            () => addProduct(values),
-        );
+/**
+ * Every create takes a new id, so the per-product lock can't catch a double click. While one create from this form is
+ * in flight, another is refused. The ref is set synchronously, because `isPending` updates too late for a call in the
+ * same tick.
+ */
+export function useCreateProduct(options: WriteCallbacks<ProductValues> = {}) {
+    const creating = useRef(false);
+    return useWrite(async (values: ProductValues) => {
+        if (creating.current) {
+            throw new Error(ALREADY_SAVING);
+        }
+        creating.current = true;
+        try {
+            const id = takeCreatedId();
+            await saveChange(
+                id,
+                () => ({ kind: 'created', product: withValues(id, values) }),
+                () => addProduct(values),
+            );
+        } finally {
+            creating.current = false;
+        }
     }, options);
+}
 
 export const useUpdateProduct = (options: WriteCallbacks<ProductUpdate> = {}) =>
     useWrite(
