@@ -22,6 +22,27 @@ export default defineConfig([
         },
     },
     boundariesConfig,
+    {
+        files: [
+            'src/features/*/{components,hooks,stores,model}/**',
+            'src/components/**',
+        ],
+        ignores: ['**/*.test.{ts,tsx}'],
+        rules: {
+            'no-restricted-imports': [
+                'error',
+                {
+                    paths: [
+                        {
+                            name: '@tanstack/react-query',
+                            message:
+                                'Only lib/, app/ and features/*/api may import TanStack Query (ADR 00002).',
+                        },
+                    ],
+                },
+            ],
+        },
+    },
     // Turns off ESLint rules that conflict with Prettier, so only the exceptions below may follow it.
     eslintConfigPrettier,
     {

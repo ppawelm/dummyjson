@@ -170,7 +170,6 @@ export default {
                 // Also check npm packages, and imports from folders that aren't listed above.
                 checkAllOrigins: true,
                 checkUnknownLocals: true,
-                // TODO: once the data-fetching library is chosen, allow it only in lib/, app/ and features/*/api.
                 policies,
             },
         ],

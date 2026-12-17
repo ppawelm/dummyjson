@@ -1,5 +1,5 @@
 import react from '@vitejs/plugin-react';
-import { defineConfig } from 'vite';
+import { defineConfig } from 'vitest/config';
 
 // https://vite.dev/config/
 export default defineConfig({
@@ -10,4 +10,5 @@ export default defineConfig({
     plugins: [react()],
     // Reads the `@/` alias from tsconfig.app.json, so it's defined in one place.
     resolve: { tsconfigPaths: true },
+    test: { environment: 'jsdom' },
 });
