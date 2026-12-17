@@ -189,7 +189,7 @@ A fourth option was ruled out:
 | First view downloads            | 46 KB                  | 46 KB                                 | 3.4 KB                                             |
 | Changing a filter, sort or page | No request             | A request for a new title or category | A request for every new page, sort or category     |
 | Ways to load the list           | 1                      | 3 URLs, one client pipeline           | 3, and the client must sort exactly like DummyJSON |
-| After the first local change    | Nothing changes        | Nothing changes                       | Server pages stop being used for the session       |
+| After the first local change    | Nothing changes        | Nothing changes                       | Full list while the session has any local change   |
 | Changes to today's API client   | None                   | Add `searchProducts`, `getByCategory` | Same as B, plus a paged list with a total          |
 
 **Part 3: where local changes live**
@@ -341,8 +341,8 @@ can't:
 
 - Each way has its own query key, so each is fresh for 10 seconds on its own.
 - A title search can't use server pages: DummyJSON's total and page boundaries would include description matches.
-- One deleted or created product shifts every later page, so after the first local change the full list is used for the
-  rest of the session.
+- One deleted or created product shifts every later page, so the full list is used while the session has any local
+  change.
 - The client sorts with `Intl.Collator('en', { numeric: true })` and breaks ties by ascending id. That matched DummyJSON
   for every sort checked, so switching from server pages to client paging doesn't reorder rows.
 - Opening a form or the delete dialog loads the full list in the background, so the first optimistic change usually shows

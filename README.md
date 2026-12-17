@@ -16,11 +16,13 @@ The app uses TanStack Query. The reasons are in [ADR 00007](.ADL/00007-data-laye
 ### Refetching policy
 
 - A query refetches when it has a new key, when a component mounts, when the window gets focus and when the network
-  reconnects. It only does so if the data is older than 10 seconds.
+  reconnects. It only does so if there is no data yet or it is older than 10 seconds.
+- Window focus and reconnect refetch only the queries on screen.
 - There is no polling.
 - Writes don't refetch. The list is updated from the local changes instead.
 - There is no Refresh button.
-- If a background refetch fails, the rows stay on screen. The error state shows only when nothing is cached.
+- If a background refetch fails, the rows stay on screen. The error state shows only when nothing is cached, and its
+  retry button refetches.
 - A failed read is retried at most twice, and only for network errors, 429 and 5xx. Writes are never retried.
 
 ### Cache retention
@@ -56,6 +58,7 @@ DummyJSON accepts creates, edits and deletes but doesn't save them. The app keep
   restored, so another product's successful change is kept.
 - Created products get ids -1, -2 and so on. Editing or deleting one changes it locally and sends no request, because
   DummyJSON doesn't know it.
+- With no sort chosen, products created in this session come first, newest first.
 - Log-out clears the store.
 
 Changes are kept only for this session. DummyJSON doesn't save them, so a page refresh loses them.
