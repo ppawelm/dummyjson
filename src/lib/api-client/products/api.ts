@@ -2,6 +2,7 @@ import { request } from '../request';
 import {
     deleteResultSchema,
     productListSchema,
+    productPageSchema,
     productSchema,
     productWriteResultSchema,
     type ProductInput,
@@ -10,12 +11,51 @@ import {
 // Plain `/products` ignores the token. Only the `/auth` routes check it.
 const PRODUCTS = '/auth/products';
 
+export type PageParams = {
+    category?: string;
+    sortBy?: 'title' | 'price';
+    order?: 'asc' | 'desc';
+    skip: number;
+    limit: number;
+};
+
 /** Loads every product, because filters and page counts have to cover the whole list. */
 export async function getProducts(signal?: AbortSignal) {
     const list = await request(`${PRODUCTS}?limit=0`, productListSchema, {
         signal,
     });
     return list.products;
+}
+
+/** Loads one server page, optionally of one category and sorted. */
+export function getProductPage(params: PageParams, signal?: AbortSignal) {
+    const query = new URLSearchParams({
+        limit: String(params.limit),
+        skip: String(params.skip),
+    });
+    if (params.sortBy) {
+        query.set('sortBy', params.sortBy);
+    }
+    if (params.order) {
+        query.set('order', params.order);
+    }
+    const base = params.category
+        ? `${PRODUCTS}/category/${encodeURIComponent(params.category)}`
+        : PRODUCTS;
+    return request(`${base}?${query}`, productPageSchema, { signal });
+}
+
+/** Loads every product whose text matches `q`. The caller filters by title. */
+export async function searchProducts(q: string, signal?: AbortSignal) {
+    const query = new URLSearchParams({ q, limit: '0' });
+    const page = await request(
+        `${PRODUCTS}/search?${query}`,
+        productPageSchema,
+        {
+            signal,
+        },
+    );
+    return page.products;
 }
 
 export const getProduct = (id: number, signal?: AbortSignal) =>

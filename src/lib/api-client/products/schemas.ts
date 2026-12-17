@@ -11,6 +11,10 @@ export const productSchema = z.object({
     thumbnail: z.string(),
 });
 export const productListSchema = z.object({ products: z.array(productSchema) });
+// A page of products plus the total of the whole (unpaged) result set.
+export const productPageSchema = productListSchema.extend({
+    total: z.number(),
+});
 // Create and update return only some of the fields.
 export const productWriteResultSchema = productSchema
     .partial()

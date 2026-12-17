@@ -3,7 +3,9 @@ import {
     addProduct,
     deleteProduct,
     getProduct,
+    getProductPage,
     getProducts,
+    searchProducts,
     updateProduct,
 } from './api';
 
@@ -73,11 +75,52 @@ test('getProduct loads one product', async () => {
 test.each([
     ['getProducts', getProducts, { products: [product] }],
     ['getProduct', (signal: AbortSignal) => getProduct(1, signal), product],
+    [
+        'getProductPage',
+        (signal: AbortSignal) => getProductPage({ skip: 0, limit: 10 }, signal),
+        { products: [product], total: 1 },
+    ],
+    [
+        'searchProducts',
+        (signal: AbortSignal) => searchProducts('mascara', signal),
+        { products: [product], total: 1 },
+    ],
 ])('%s can be cancelled', async (_, load, body) => {
     respond(body);
     const { signal } = new AbortController();
     await load(signal);
     expect(fetchMock.mock.calls[0][1]?.signal).toBe(signal);
+});
+
+test('getProductPage asks for one sorted page', async () => {
+    respond({ products: [product], total: 194, skip: 20, limit: 10 });
+    expect(
+        await getProductPage({
+            sortBy: 'price',
+            order: 'desc',
+            skip: 20,
+            limit: 10,
+        }),
+    ).toEqual({ products: [product], total: 194 });
+    expect(sent().path).toBe(
+        '/auth/products?limit=10&skip=20&sortBy=price&order=desc',
+    );
+});
+
+test('getProductPage uses the category route', async () => {
+    respond({ products: [], total: 0 });
+    await getProductPage({ category: 'home-decoration', skip: 0, limit: 10 });
+    expect(sent().path).toBe(
+        '/auth/products/category/home-decoration?limit=10&skip=0',
+    );
+});
+
+test('searchProducts loads every result and encodes the text', async () => {
+    respond({ products: [product], total: 1 });
+    expect(await searchProducts('a&b #1 50%')).toEqual([product]);
+    expect(sent().path).toBe(
+        '/auth/products/search?q=a%26b+%231+50%25&limit=0',
+    );
 });
 
 test('addProduct accepts a response with only some of the fields', async () => {
