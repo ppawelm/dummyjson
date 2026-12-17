@@ -1,7 +1,5 @@
-import type { ListRequest } from '@/features/products/model/list-request';
+import type { PageRequest } from '@/features/products/model/list-request';
 import { normalizeSearch } from '@/features/products/model/product-filters';
-
-type PageRequest = Extract<ListRequest, { kind: 'page' }>;
 
 // A key holds only what is sent to DummyJSON (ADR 00007, "Freshness and the same query").
 // Filters the client applies, such as the price range, are left out, so changing them uses the cached response.

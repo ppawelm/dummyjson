@@ -1,8 +1,8 @@
 import { expect, test } from 'vitest';
-import { chooseListRequest } from './list-request';
+import { chooseListRequest, type ListRequest } from './list-request';
 import type { ProductFilters } from './product-filters';
 
-test.each([
+test.each<[ProductFilters, boolean, ListRequest]>([
     [
         { page: 2, sortBy: 'price', order: 'asc' },
         false,
@@ -23,7 +23,5 @@ test.each([
     [{ page: 1 }, true, { kind: 'all' }],
     [{ page: 1, q: 'phone' }, true, { kind: 'search', q: 'phone' }],
 ])('%o with local changes %s asks for %o', (filters, changed, expected) => {
-    expect(
-        chooseListRequest({ ...filters } as ProductFilters, changed),
-    ).toEqual(expected);
+    expect(chooseListRequest(filters, changed)).toEqual(expected);
 });

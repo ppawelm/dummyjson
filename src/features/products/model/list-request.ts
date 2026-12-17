@@ -12,6 +12,8 @@ export type ListRequest =
     | { kind: 'search'; q: string }
     | { kind: 'all' };
 
+export type PageRequest = Extract<ListRequest, { kind: 'page' }>;
+
 export function chooseListRequest(
     filters: ProductFilters,
     hasLocalChanges: boolean,

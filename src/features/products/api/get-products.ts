@@ -10,7 +10,10 @@ import {
     getProducts,
     searchProducts,
 } from '@/lib/api-client/products/api';
-import type { ListRequest } from '@/features/products/model/list-request';
+import type {
+    ListRequest,
+    PageRequest,
+} from '@/features/products/model/list-request';
 import { PAGE_SIZE } from '@/features/products/model/product-filters';
 import type { ListResponse } from '@/features/products/model/product-list';
 import { productKeys } from './query-keys';
@@ -19,7 +22,7 @@ import { productKeys } from './query-keys';
 // model's stop matching (ADR 00005).
 
 async function loadPage(
-    request: Extract<ListRequest, { kind: 'page' }>,
+    request: PageRequest,
     signal: AbortSignal,
 ): Promise<ListResponse> {
     const { category, sortBy, order, page } = request;
@@ -33,7 +36,7 @@ async function loadPage(
         },
         signal,
     );
-    return { kind: 'page', products, total };
+    return { kind: 'page', request, products, total };
 }
 
 async function loadSearch(
@@ -79,12 +82,15 @@ function listQuery(request: ListRequest): ListQuery {
 
 /**
  * The response for one list request. While the next one loads, the previous server page stays on screen for another
- * server page, or for the full list (which then shows the current page with the change applied). A search never
- * borrows rows from another request, because they would be the wrong rows.
+ * server page, or for the full list. It is shown as served, unless it is the current view's own page, which then shows
+ * the local change applied (see `buildProductList`). A search never borrows rows from another request, because they
+ * would be the wrong rows.
  */
 export function useListQuery(request: ListRequest) {
     return useQuery<ListResponse>({
         ...listQuery(request),
+        // A new function on every render, on purpose: TanStack reuses the placeholder while the function stays the
+        // same, which would carry a page's rows into a later search.
         placeholderData: (previous) =>
             previous?.kind === 'page' && request.kind !== 'search'
                 ? previous

@@ -253,6 +253,36 @@ test("a search doesn't show another view's rows while it loads", async () => {
     await waitFor(() => expect(result.current.data?.total).toBe(8));
 });
 
+test('while a category page loads, the previous rows and total stay as they were', async () => {
+    const { result, rerender } = renderList();
+    await waitFor(() => expect(result.current.data).toBeDefined());
+    const before = result.current.data;
+
+    rerender({ page: 1, category: 'furniture' });
+    expect(result.current.isPlaceholderData).toBe(true);
+    expect(result.current.data).toEqual(before);
+
+    await waitFor(() => expect(result.current.isPlaceholderData).toBe(false));
+    expect(
+        result.current.data?.rows.every((p) => p.category === 'furniture'),
+    ).toBe(true);
+});
+
+test('while the full list loads for a price range, the previous rows and total stay as they were', async () => {
+    const { result, rerender } = renderList();
+    await waitFor(() => expect(result.current.data).toBeDefined());
+    const before = result.current.data;
+
+    rerender({ page: 1, minPrice: 500 });
+    expect(result.current.isPlaceholderData).toBe(true);
+    expect(result.current.data).toEqual(before);
+
+    await waitFor(() => expect(result.current.isPlaceholderData).toBe(false));
+    expect(result.current.data?.total).toBe(
+        products.filter((p) => p.price >= 500).length,
+    );
+});
+
 test('if the full list fails after a local change, the list shows the error state', async () => {
     const { result } = renderList();
     await waitFor(() => expect(result.current.data).toBeDefined());
