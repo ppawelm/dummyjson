@@ -8,9 +8,16 @@ type State = {
     changes: LocalChanges;
     saving: Record<number, true>;
     lastCreatedId: number;
+    /** Goes up on every reset, so a write that settles after log-out can tell it belongs to an earlier session. */
+    sessionId: number;
 };
 
-const initialState: State = { changes: {}, saving: {}, lastCreatedId: 0 };
+const initialState: State = {
+    changes: {},
+    saving: {},
+    lastCreatedId: 0,
+    sessionId: 0,
+};
 
 const useStore = create<State>()(() => initialState);
 
@@ -67,6 +74,13 @@ export function takeCreatedId(): number {
     return id;
 }
 
+export function getSessionId(): number {
+    return useStore.getState().sessionId;
+}
+
 export function resetLocalChanges(): void {
-    useStore.setState(initialState);
+    useStore.setState({
+        ...initialState,
+        sessionId: useStore.getState().sessionId + 1,
+    });
 }

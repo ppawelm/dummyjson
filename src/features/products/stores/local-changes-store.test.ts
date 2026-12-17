@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, test } from 'vitest';
 import {
     finishSaving,
     getLocalChange,
+    getSessionId,
     recordChange,
     resetLocalChanges,
     startSaving,
@@ -47,6 +48,14 @@ describe('local changes store', () => {
         expect(getLocalChange(1)).toBeUndefined();
         expect(startSaving(1)).toBe(true);
         expect(takeCreatedId()).toBe(-1);
+    });
+
+    test('resetLocalChanges starts a new session', () => {
+        const session = getSessionId();
+        recordChange(1, { kind: 'deleted' });
+        expect(getSessionId()).toBe(session);
+        resetLocalChanges();
+        expect(getSessionId()).not.toBe(session);
     });
 
     test('hooks re-render after changes', () => {

@@ -1,0 +1,113 @@
+import { useMutation } from '@tanstack/react-query';
+import {
+    addProduct,
+    deleteProduct,
+    updateProduct,
+} from '@/lib/api-client/products/api';
+import type { LocalChange } from '@/features/products/model/local-changes';
+import {
+    withValues,
+    type ProductValues,
+} from '@/features/products/model/product';
+import {
+    finishSaving,
+    getLocalChange,
+    getSessionId,
+    recordChange,
+    startSaving,
+    takeCreatedId,
+} from '@/features/products/stores/local-changes-store';
+
+/**
+ * Called when a write settles, with the values it was given, so a failure can offer "Try again" with what was typed.
+ * They're set on the mutation itself, not on `mutate()`, so they still run after the form has unmounted.
+ */
+export type WriteCallbacks<V> = {
+    onSuccess?: (variables: V) => void;
+    onError?: (error: Error, variables: V) => void;
+};
+
+export type ProductUpdate = { id: number; values: ProductValues };
+
+/**
+ * Records the change at once, then sends the request. A failure restores only this product's previous entry, so
+ * another product's write that succeeded meanwhile is kept. A product created this session exists only in the store,
+ * so editing or deleting it sends no request. DummyJSON's response is ignored: it saves nothing.
+ */
+async function saveChange(
+    id: number,
+    toChange: (current: LocalChange | undefined) => LocalChange | null,
+    send: () => Promise<unknown>,
+): Promise<void> {
+    if (!startSaving(id)) {
+        throw new Error('This product is already being saved.');
+    }
+    const session = getSessionId();
+    const current = getLocalChange(id);
+    const previous = recordChange(id, toChange(current));
+    if (current?.kind === 'created') {
+        finishSaving(id);
+        return;
+    }
+    // After a log-out the store belongs to a new session, which this write must not touch.
+    const sameSession = () => getSessionId() === session;
+    try {
+        await send();
+    } catch (error) {
+        if (sameSession()) {
+            recordChange(id, previous ?? null);
+            finishSaving(id);
+        }
+        throw error;
+    }
+    if (sameSession()) {
+        finishSaving(id);
+    }
+}
+
+function useWrite<V>(
+    write: (variables: V) => Promise<void>,
+    { onSuccess, onError }: WriteCallbacks<V>,
+) {
+    return useMutation({
+        mutationFn: write,
+        onSuccess: (_data, variables) => onSuccess?.(variables),
+        onError: (error, variables) => onError?.(error, variables),
+    });
+}
+
+export const useCreateProduct = (options: WriteCallbacks<ProductValues> = {}) =>
+    useWrite((values: ProductValues) => {
+        const id = takeCreatedId();
+        return saveChange(
+            id,
+            () => ({ kind: 'created', product: withValues(id, values) }),
+            () => addProduct(values),
+        );
+    }, options);
+
+export const useUpdateProduct = (options: WriteCallbacks<ProductUpdate> = {}) =>
+    useWrite(
+        ({ id, values }: ProductUpdate) =>
+            saveChange(
+                id,
+                (current) => ({
+                    kind: current?.kind === 'created' ? 'created' : 'edited',
+                    product: withValues(id, values),
+                }),
+                () => updateProduct(id, values),
+            ),
+        options,
+    );
+
+export const useDeleteProduct = (options: WriteCallbacks<number> = {}) =>
+    useWrite(
+        (id: number) =>
+            saveChange(
+                id,
+                (current) =>
+                    current?.kind === 'created' ? null : { kind: 'deleted' },
+                () => deleteProduct(id),
+            ),
+        options,
+    );
