@@ -483,7 +483,7 @@ Tests to write:
 - [x] An entry that nothing uses is removed after 5 minutes, and categories are never removed.
 - [x] A failed background refetch keeps the rows on screen. The error state appears only with nothing cached.
 - [x] Product and category requests go to `/auth/...` with the Bearer token.
-- [ ] A failed create, edit or delete restores the list, and one product's failed write keeps another product's
+- [x] A failed create, edit or delete restores the list, and one product's failed write keeps another product's
       successful change.
 - [x] Editing or deleting a created product sends no request.
 - [x] For each sort, the client's order equals the order recorded from DummyJSON.

@@ -196,6 +196,41 @@ test('a write that throws before its request leaves the product free to save aga
     expect(writes()).toEqual(['PATCH /auth/products/1']);
 });
 
+test('a failed create removes the product from the list', async () => {
+    const filters: ProductFilters = { page: 1 };
+    const { result } = renderHookWithQuery(() => ({
+        list: useProductList(filters),
+        create: useCreateProduct(),
+    }));
+    await waitFor(() => expect(result.current.list.data).toBeDefined());
+    const values = { ...product1, title: 'Never saved' };
+    fake.failNext('POST', '/auth/products/add', 500);
+
+    const release = holdWrites();
+    let fails!: Promise<void>;
+    act(() => {
+        fails = expect(
+            result.current.create.mutateAsync(values),
+        ).rejects.toMatchObject({ status: 500 });
+    });
+    await waitFor(() =>
+        expect(result.current.list.data?.rows[0]).toEqual(
+            withValues(-1, values),
+        ),
+    );
+
+    await release();
+    await act(() => fails);
+    expect(writes()).toEqual(['POST /auth/products/add']);
+    expect(getLocalChange(-1)).toBeUndefined();
+    await waitFor(() =>
+        expect(result.current.list.isPlaceholderData).toBe(false),
+    );
+    expect(result.current.list.data?.rows.map((p) => p.id)).toEqual([
+        1, 2, 3, 4, 5, 6, 7, 8, 9, 10,
+    ]);
+});
+
 test('a failed edit restores the product', async () => {
     const { result } = renderHookWithQuery(() => useUpdateProduct());
     const first = { ...product1, title: 'First edit' };
