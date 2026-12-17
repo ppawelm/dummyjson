@@ -46,25 +46,27 @@ async function saveChange(
         throw new Error(ALREADY_SAVING);
     }
     const session = getSessionId();
-    const current = getLocalChange(id);
-    const previous = recordChange(id, toChange(current));
-    if (current?.kind === 'created') {
-        finishSaving(id);
-        return;
-    }
     // After a log-out the store belongs to a new session, which this write must not touch.
     const sameSession = () => getSessionId() === session;
     try {
-        await send();
-    } catch (error) {
+        const current = getLocalChange(id);
+        const previous = recordChange(id, toChange(current));
+        if (current?.kind === 'created') {
+            return;
+        }
+        try {
+            await send();
+        } catch (error) {
+            if (sameSession()) {
+                recordChange(id, previous ?? null);
+            }
+            throw error;
+        }
+    } finally {
+        // Also when recording the change throws, so the product is never left locked.
         if (sameSession()) {
-            recordChange(id, previous ?? null);
             finishSaving(id);
         }
-        throw error;
-    }
-    if (sameSession()) {
-        finishSaving(id);
     }
 }
 

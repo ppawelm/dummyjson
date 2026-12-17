@@ -182,6 +182,20 @@ test('a double click on Create sends one request and refuses the second call', a
     expect(getLocalChange(-2)).toBeUndefined();
 });
 
+test('a write that throws before its request leaves the product free to save again', async () => {
+    const { result } = renderHookWithQuery(() => useUpdateProduct());
+    const broken = { ...product1, images: undefined as unknown as string[] };
+    await act(async () => {
+        await expect(
+            result.current.mutateAsync({ id: 1, values: broken }),
+        ).rejects.toBeInstanceOf(TypeError);
+    });
+    expect(getLocalChange(1)).toBeUndefined();
+
+    await act(() => result.current.mutateAsync({ id: 1, values: product1 }));
+    expect(writes()).toEqual(['PATCH /auth/products/1']);
+});
+
 test('a failed edit restores the product', async () => {
     const { result } = renderHookWithQuery(() => useUpdateProduct());
     const first = { ...product1, title: 'First edit' };
