@@ -35,11 +35,12 @@ This log differs from MADR in a few deliberate ways:
 
 ## Records
 
-| ADR                                                                | Title                                                                             | Status   | Date       |
-| ------------------------------------------------------------------ | --------------------------------------------------------------------------------- | -------- | ---------- |
-| [00001](00001-react-build-tool.md)                                 | Use Vite with the React + TypeScript template as the build tool                   | accepted | 2026-12-14 |
-| [00002](00002-application-architecture-and-directory-structure.md) | Use feature folders, following Bulletproof React, as the application architecture | accepted | 2026-12-15 |
-| [00003](00003-architecture-linter.md)                              | Use eslint-plugin-boundaries to enforce the import rules                          | accepted | 2026-12-15 |
-| [00004](00004-routing-library.md)                                  | Use React Router in data mode for routing                                         | accepted | 2026-12-15 |
-| [00005](00005-api-client.md)                                       | Use native fetch with a handwritten API client                                    | accepted | 2026-12-16 |
-| [00006](00006-validation-library.md)                               | Use Zod to validate API responses and forms                                       | accepted | 2026-12-16 |
+| ADR                                                                | Title                                                                                 | Status   | Date       |
+| ------------------------------------------------------------------ | ------------------------------------------------------------------------------------- | -------- | ---------- |
+| [00001](00001-react-build-tool.md)                                 | Use Vite with the React + TypeScript template as the build tool                       | accepted | 2026-12-14 |
+| [00002](00002-application-architecture-and-directory-structure.md) | Use feature folders, following Bulletproof React, as the application architecture     | accepted | 2026-12-15 |
+| [00003](00003-architecture-linter.md)                              | Use eslint-plugin-boundaries to enforce the import rules                              | accepted | 2026-12-15 |
+| [00004](00004-routing-library.md)                                  | Use React Router in data mode for routing                                             | accepted | 2026-12-15 |
+| [00005](00005-api-client.md)                                       | Use native fetch with a handwritten API client                                        | accepted | 2026-12-16 |
+| [00006](00006-validation-library.md)                               | Use Zod to validate API responses and forms                                           | accepted | 2026-12-16 |
+| [00007](00007-data-layer.md)                                       | Use TanStack Query, server pages where possible, and a Zustand store of local changes | proposed | 2026-12-17 |
