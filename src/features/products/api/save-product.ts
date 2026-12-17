@@ -30,13 +30,13 @@ export type WriteCallbacks<V> = {
 
 export type ProductUpdate = { id: number; values: ProductValues };
 
+const ALREADY_SAVING = 'This product is already being saved.';
+
 /**
  * Records the change at once, then sends the request. A failure restores only this product's previous entry, so
  * another product's write that succeeded meanwhile is kept. A product created this session exists only in the store,
  * so editing or deleting it sends no request. DummyJSON's response is ignored: it saves nothing.
  */
-const ALREADY_SAVING = 'This product is already being saved.';
-
 async function saveChange(
     id: number,
     toChange: (current: LocalChange | undefined) => LocalChange | null,
