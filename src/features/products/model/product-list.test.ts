@@ -65,6 +65,44 @@ describe('buildProductList', () => {
         expect(after.rows.map((p) => p.id)).toEqual([1]);
     });
 
+    test('an edit that newly matches the category appears and raises the total', () => {
+        const products = [
+            make(1, 'furniture'),
+            make(2, 'beauty'),
+            make(3, 'beauty'),
+        ];
+        const filters = { page: 1, category: 'furniture' };
+        const before = buildProductList(
+            { kind: 'full', products },
+            filters,
+            {},
+        );
+        const after = buildProductList({ kind: 'full', products }, filters, {
+            2: { kind: 'edited', product: make(2, 'furniture') },
+        });
+        expect(before.total).toBe(1);
+        expect(after.total).toBe(2);
+        expect(after.rows.map((p) => p.id)).toEqual([1, 2]);
+    });
+
+    test('an edit whose title newly matches the search appears in search results', () => {
+        // The response stands for /search results that did not contain product 2.
+        const products = [{ ...make(1, 'beauty'), title: 'Phone case' }];
+        const edited = { ...make(2, 'beauty'), title: 'Smart Phone' };
+        const filters = { page: 1, q: ' phone ' };
+        const before = buildProductList(
+            { kind: 'full', products },
+            filters,
+            {},
+        );
+        const after = buildProductList({ kind: 'full', products }, filters, {
+            2: { kind: 'edited', product: edited },
+        });
+        expect(before.total).toBe(1);
+        expect(after.total).toBe(2);
+        expect(after.rows.map((p) => p.id)).toEqual([1, 2]);
+    });
+
     test('a page response with changes fixes up its rows and total', () => {
         const products = [
             make(1, 'beauty'),
