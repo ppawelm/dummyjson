@@ -183,6 +183,7 @@ test('a failed background refetch keeps the rows', async () => {
     await waitFor(() => expect(result.current.refetchFailed).toBe(true));
     expect(fake.requests).toHaveLength(4);
     expect(result.current.data?.rows).toHaveLength(10);
+    expect(result.current.isError).toBe(false);
 });
 
 test('with nothing cached, a failure is the error state', async () => {

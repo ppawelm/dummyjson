@@ -11,6 +11,7 @@ import { useLocalChanges } from '@/features/products/stores/local-changes-store'
 export type ProductList = {
     data?: ProductListPage;
     isPending: boolean;
+    /** Loading failed with nothing to show: the full error state. Never true while rows are shown. */
     isError: boolean;
     error: Error | null;
     /** A background refetch failed. The rows from before stay on screen, with a notice. */
@@ -34,7 +35,7 @@ export function useProductList(filters: ProductFilters): ProductList {
     return {
         data,
         isPending: query.isPending,
-        isError: query.isError,
+        isError: query.isLoadingError,
         error: query.error,
         refetchFailed: query.isRefetchError,
         isPlaceholderData: query.isPlaceholderData,
