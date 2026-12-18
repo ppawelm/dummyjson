@@ -1,4 +1,3 @@
-import { useMutation } from '@tanstack/react-query';
 import type { LocalChange } from '@/features/products/model/local-changes';
 import {
     finishSaving,
@@ -7,15 +6,6 @@ import {
     recordChange,
     startSaving,
 } from '@/features/products/stores/local-changes-store';
-
-/**
- * Called when a write settles, with the values it was given, so a failure can offer "Try again" with what was typed.
- * They're set on the mutation itself, not on `mutate()`, so they still run after the form has unmounted.
- */
-export type WriteCallbacks<V> = {
-    onSuccess?: (variables: V) => void;
-    onError?: (error: Error, variables: V) => void;
-};
 
 export const ALREADY_SAVING = 'This product is already being saved.';
 
@@ -55,16 +45,4 @@ export async function saveChange(
             finishSaving(id);
         }
     }
-}
-
-/** Wraps a write in a mutation that reports to the caller's callbacks. */
-export function useWrite<V>(
-    write: (variables: V) => Promise<void>,
-    { onSuccess, onError }: WriteCallbacks<V>,
-) {
-    return useMutation({
-        mutationFn: write,
-        onSuccess: (_data, variables) => onSuccess?.(variables),
-        onError: (error, variables) => onError?.(error, variables),
-    });
 }

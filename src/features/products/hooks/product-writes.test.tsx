@@ -21,9 +21,9 @@ import {
 } from '@/testing/fake-dummyjson';
 import products from '@/testing/fixtures/products.json';
 import { renderHookWithQuery } from '@/testing/render-with-query';
-import { useCreateProduct } from './create-product';
-import { useDeleteProduct } from './delete-product';
-import { useUpdateProduct } from './update-product';
+import { useCreateProduct } from './use-create-product';
+import { useDeleteProduct } from './use-delete-product';
+import { useUpdateProduct } from './use-update-product';
 
 let fake: FakeDummyJson;
 
@@ -85,7 +85,7 @@ test('the brief scenario: an edited product leaves the filtered list and stays o
     const filters: ProductFilters = { category: 'beauty', page: 1 };
     const { result } = renderHookWithQuery(() => ({
         list: useProducts(filters),
-        update: useUpdateProduct(),
+        update: useUpdateProduct(1),
     }));
     await waitFor(() => expect(result.current.list.data).toBeDefined());
     expect(result.current.list.data?.rows.map((p) => p.id)).toEqual([
@@ -94,10 +94,7 @@ test('the brief scenario: an edited product leaves the filtered list and stays o
 
     const release = holdWrites();
     act(() => {
-        result.current.update.mutate({
-            id: 1,
-            values: { ...product1, category: 'furniture' },
-        });
+        result.current.update.mutate({ ...product1, category: 'furniture' });
     });
     // It leaves the rows before DummyJSON has answered.
     await waitFor(() =>
@@ -181,16 +178,16 @@ test('a double click on Create sends one request and refuses the second call', a
 });
 
 test('a write that throws before its request leaves the product free to save again', async () => {
-    const { result } = renderHookWithQuery(() => useUpdateProduct());
+    const { result } = renderHookWithQuery(() => useUpdateProduct(1));
     const broken = { ...product1, images: undefined as unknown as string[] };
     await act(async () => {
-        await expect(
-            result.current.mutateAsync({ id: 1, values: broken }),
-        ).rejects.toBeInstanceOf(TypeError);
+        await expect(result.current.mutateAsync(broken)).rejects.toBeInstanceOf(
+            TypeError,
+        );
     });
     expect(getLocalChange(1)).toBeUndefined();
 
-    await act(() => result.current.mutateAsync({ id: 1, values: product1 }));
+    await act(() => result.current.mutateAsync(product1));
     expect(writes()).toEqual(['PATCH /auth/products/1']);
 });
 
@@ -230,17 +227,14 @@ test('a failed create removes the product from the list', async () => {
 });
 
 test('a failed edit restores the product', async () => {
-    const { result } = renderHookWithQuery(() => useUpdateProduct());
+    const { result } = renderHookWithQuery(() => useUpdateProduct(1));
     const first = { ...product1, title: 'First edit' };
-    await act(() => result.current.mutateAsync({ id: 1, values: first }));
+    await act(() => result.current.mutateAsync(first));
 
     fake.failNext('PATCH', '/auth/products/1', 500);
     await act(async () => {
         await expect(
-            result.current.mutateAsync({
-                id: 1,
-                values: { ...product1, title: 'Second edit' },
-            }),
+            result.current.mutateAsync({ ...product1, title: 'Second edit' }),
         ).rejects.toMatchObject({ status: 500 });
     });
     expect(getLocalChange(1)).toEqual({
@@ -251,10 +245,10 @@ test('a failed edit restores the product', async () => {
 });
 
 test('a failed delete brings the product back', async () => {
-    const { result } = renderHookWithQuery(() => useDeleteProduct());
+    const { result } = renderHookWithQuery(() => useDeleteProduct(1));
     fake.failNext('DELETE', '/auth/products/1', 500);
     await act(async () => {
-        await expect(result.current.mutateAsync(1)).rejects.toBeInstanceOf(
+        await expect(result.current.mutateAsync()).rejects.toBeInstanceOf(
             ApiError,
         );
     });
@@ -265,8 +259,8 @@ test('a failed delete brings the product back', async () => {
 
 test("one product's failed write keeps another's success", async () => {
     const { result } = renderHookWithQuery(() => ({
-        first: useUpdateProduct(),
-        second: useUpdateProduct(),
+        first: useUpdateProduct(1),
+        second: useUpdateProduct(2),
     }));
     const edited1 = { ...product1, title: 'Edited one' };
     const edited2 = { ...product2, title: 'Edited two' };
@@ -276,9 +270,9 @@ test("one product's failed write keeps another's success", async () => {
     let one!: Promise<void>;
     let twoFails!: Promise<void>;
     act(() => {
-        one = result.current.first.mutateAsync({ id: 1, values: edited1 });
+        one = result.current.first.mutateAsync(edited1);
         twoFails = expect(
-            result.current.second.mutateAsync({ id: 2, values: edited2 }),
+            result.current.second.mutateAsync(edited2),
         ).rejects.toMatchObject({ status: 500 });
     });
     await waitFor(() => expect(getLocalChange(2)).toBeDefined());
@@ -299,22 +293,20 @@ test("one product's failed write keeps another's success", async () => {
 test('editing or deleting a created product sends no request', async () => {
     const { result } = renderHookWithQuery(() => ({
         create: useCreateProduct(),
-        update: useUpdateProduct(),
-        remove: useDeleteProduct(),
+        update: useUpdateProduct(-1),
+        remove: useDeleteProduct(-1),
     }));
     await act(() => result.current.create.mutateAsync(product1));
     expect(writes()).toEqual(['POST /auth/products/add']);
 
     const edited = { ...product1, title: 'Renamed' };
-    await act(() =>
-        result.current.update.mutateAsync({ id: -1, values: edited }),
-    );
+    await act(() => result.current.update.mutateAsync(edited));
     expect(getLocalChange(-1)).toEqual({
         kind: 'created',
         product: withValues(-1, edited),
     });
 
-    await act(() => result.current.remove.mutateAsync(-1));
+    await act(() => result.current.remove.mutateAsync());
     expect(getLocalChange(-1)).toBeUndefined();
     await settle();
     expect(writes()).toEqual(['POST /auth/products/add']);
@@ -323,26 +315,26 @@ test('editing or deleting a created product sends no request', async () => {
 
 test('a second write to the same product is refused while the first runs', async () => {
     const { result } = renderHookWithQuery(() => ({
-        update: useUpdateProduct(),
-        remove: useDeleteProduct(),
+        update: useUpdateProduct(1),
+        remove: useDeleteProduct(1),
     }));
     const edited = { ...product1, title: 'Saved once' };
 
     const release = holdWrites();
     let first!: Promise<void>;
     act(() => {
-        first = result.current.update.mutateAsync({ id: 1, values: edited });
+        first = result.current.update.mutateAsync(edited);
     });
     await waitFor(() => expect(getLocalChange(1)).toBeDefined());
 
     await act(async () => {
         await expect(
             result.current.update.mutateAsync({
-                id: 1,
-                values: { ...product1, title: 'Saved twice' },
+                ...product1,
+                title: 'Saved twice',
             }),
         ).rejects.toThrow('This product is already being saved.');
-        await expect(result.current.remove.mutateAsync(1)).rejects.toThrow(
+        await expect(result.current.remove.mutateAsync()).rejects.toThrow(
             'This product is already being saved.',
         );
     });
@@ -365,12 +357,12 @@ test('deleting from a server page fills the page up and lowers the total by one'
     const filters: ProductFilters = { page: 1 };
     const { result } = renderHookWithQuery(() => ({
         list: useProducts(filters),
-        remove: useDeleteProduct(),
+        remove: useDeleteProduct(1),
     }));
     await waitFor(() => expect(result.current.list.data).toBeDefined());
     expect(result.current.list.data?.total).toBe(194);
 
-    await act(() => result.current.remove.mutateAsync(1));
+    await act(() => result.current.remove.mutateAsync());
     await waitFor(() =>
         expect(result.current.list.isPlaceholderData).toBe(false),
     );
@@ -385,34 +377,31 @@ test('onError receives the typed values after the caller unmounted', async () =>
     const onError = vi.fn();
     const onSuccess = vi.fn();
     const { result, unmount } = renderHookWithQuery(() =>
-        useUpdateProduct({ onError, onSuccess }),
+        useUpdateProduct(1, { onError, onSuccess }),
     );
     const typed = { ...product1, title: 'Typed but lost' };
     fake.failNext('PATCH', '/auth/products/1', 500);
 
     const release = holdWrites();
     act(() => {
-        result.current.mutate({ id: 1, values: typed });
+        result.current.mutate(typed);
     });
     await waitFor(() => expect(getLocalChange(1)).toBeDefined());
     unmount();
 
     await release();
     await waitFor(() => expect(onError).toHaveBeenCalledTimes(1));
-    expect(onError).toHaveBeenCalledWith(expect.any(ApiError), {
-        id: 1,
-        values: typed,
-    });
+    expect(onError).toHaveBeenCalledWith(expect.any(ApiError), typed);
     expect(onSuccess).not.toHaveBeenCalled();
     expect(getLocalChange(1)).toBeUndefined();
 });
 
 test('a write offline fails at once and rolls back', async () => {
     onlineManager.setOnline(false);
-    const { result } = renderHookWithQuery(() => useDeleteProduct());
+    const { result } = renderHookWithQuery(() => useDeleteProduct(1));
     fake.failNext('DELETE', '/auth/products/1', null);
     await act(async () => {
-        await expect(result.current.mutateAsync(1)).rejects.toMatchObject({
+        await expect(result.current.mutateAsync()).rejects.toMatchObject({
             status: null,
         });
     });
@@ -423,9 +412,9 @@ test('a write offline fails at once and rolls back', async () => {
 });
 
 test('a write that settles after log-out leaves the new session alone', async () => {
-    const { result } = renderHookWithQuery(() => useUpdateProduct());
+    const { result } = renderHookWithQuery(() => useUpdateProduct(1));
     const first = { ...product1, title: 'Before log-out' };
-    await act(() => result.current.mutateAsync({ id: 1, values: first }));
+    await act(() => result.current.mutateAsync(first));
 
     fake.failNext('PATCH', '/auth/products/1', 500);
     const release = holdWrites();
@@ -433,8 +422,8 @@ test('a write that settles after log-out leaves the new session alone', async ()
     act(() => {
         fails = expect(
             result.current.mutateAsync({
-                id: 1,
-                values: { ...product1, title: 'During log-out' },
+                ...product1,
+                title: 'During log-out',
             }),
         ).rejects.toMatchObject({ status: 500 });
     });
@@ -456,4 +445,37 @@ test('a write that settles after log-out leaves the new session alone', async ()
     // No rollback into the new session, and its write is still marked as saving.
     expect(getLocalChange(1)).toBeUndefined();
     expect(startSaving(1)).toBe(false);
+});
+
+test('useUpdateProduct reports isSaving while its write runs', async () => {
+    const { result } = renderHookWithQuery(() => useUpdateProduct(1));
+    expect(result.current.isSaving).toBe(false);
+
+    const release = holdWrites();
+    let saved!: Promise<void>;
+    act(() => {
+        saved = result.current.mutateAsync(product1);
+    });
+    await waitFor(() => expect(result.current.isSaving).toBe(true));
+
+    await release();
+    await act(() => saved);
+    expect(result.current.isSaving).toBe(false);
+});
+
+test('a write hook prefetches the full list once on mount', async () => {
+    renderHookWithQuery(() => useCreateProduct());
+    await settle();
+    expect(fake.requests).toEqual(['GET /auth/products?limit=0']);
+});
+
+test('the prefetch on mount sends nothing when the full list is fresh', async () => {
+    const filters: ProductFilters = { page: 1, minPrice: 10 };
+    const list = renderHookWithQuery(() => useProducts(filters));
+    await waitFor(() => expect(list.result.current.data).toBeDefined());
+    const before = fake.requests.length;
+
+    renderHookWithQuery(() => useUpdateProduct(1), { client: list.client });
+    await settle();
+    expect(fake.requests).toHaveLength(before);
 });
