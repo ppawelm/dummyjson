@@ -12,14 +12,26 @@ afterEach(() => {
     setAccessToken(null);
 });
 
-/** Opens `url` in a memory router with the app's routes, and waits until the navigation has finished. */
-async function open(url: string) {
-    const router = renderApp(url);
+/** Opens the app with `entries` as its history, and waits until the navigation has finished. */
+async function openRouter(entries: string | string[]) {
+    const router = renderApp(entries);
+    await settled(router);
+    return router;
+}
+
+async function settled(router: ReturnType<typeof renderApp>) {
     await waitFor(() => {
         expect(router.state.initialized).toBe(true);
         expect(router.state.navigation.state).toBe('idle');
     });
-    return router.state.location;
+}
+
+const open = async (url: string) => (await openRouter(url)).state.location;
+
+async function goBack(router: ReturnType<typeof renderApp>) {
+    await router.navigate(-1);
+    await settled(router);
+    return router.state.location.pathname;
 }
 
 test('a visitor without a token is sent to /login with the page to return to', async () => {
@@ -53,4 +65,17 @@ test('/login without a token shows the login page', async () => {
 
 test('an unknown path without a token shows the 404 page', async () => {
     expect((await open('/nope')).pathname).toBe('/nope');
+});
+
+test('Back from the login redirect returns to the page before it', async () => {
+    const router = await openRouter(['/elsewhere', '/products/new']);
+    expect(router.state.location.pathname).toBe('/login');
+    expect(await goBack(router)).toBe('/elsewhere');
+});
+
+test('Back from the redirect away from /login returns to the page before it', async () => {
+    setAccessToken('t');
+    const router = await openRouter(['/elsewhere', '/login']);
+    expect(router.state.location.pathname).toBe('/');
+    expect(await goBack(router)).toBe('/elsewhere');
 });

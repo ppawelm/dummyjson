@@ -1,4 +1,4 @@
-import { redirect, type MiddlewareFunction } from 'react-router';
+import { replace, type MiddlewareFunction } from 'react-router';
 import { paths } from '@/config/paths';
 import {
     loginUrl,
@@ -7,11 +7,13 @@ import {
 } from '@/features/auth/model/return-path';
 import { getAccessToken } from '@/lib/auth';
 
+// Both redirects replace the history entry, so Back skips the guarded page instead of being sent here again.
+
 /** Sends a visitor without a token to the login page, which brings them back here afterwards. */
 export const requireLogin: MiddlewareFunction = ({ request }) => {
     if (!getAccessToken()) {
         const { pathname, search } = new URL(request.url);
-        throw redirect(loginUrl(paths.login, pathname + search));
+        throw replace(loginUrl(paths.login, pathname + search));
     }
 };
 
@@ -19,6 +21,6 @@ export const requireLogin: MiddlewareFunction = ({ request }) => {
 export const skipLoginWhenLoggedIn: MiddlewareFunction = ({ request }) => {
     if (getAccessToken()) {
         const from = new URL(request.url).searchParams.get(RETURN_PARAM);
-        throw redirect(safeReturnPath(from, paths.products));
+        throw replace(safeReturnPath(from, paths.products));
     }
 };
