@@ -34,21 +34,15 @@ export function getLocalChange(id: number): LocalChange | undefined {
     return useStore.getState().changes[id];
 }
 
-/** Sets the change for `id` (`null` removes it) and returns the previous entry. */
-export function recordChange(
-    id: number,
-    change: LocalChange | null,
-): LocalChange | undefined {
-    const { changes } = useStore.getState();
-    const previous = changes[id];
-    const next = { ...changes };
+/** Sets the change for `id`; `null` removes it. */
+export function recordChange(id: number, change: LocalChange | null): void {
+    const next = { ...useStore.getState().changes };
     if (change === null) {
         delete next[id];
     } else {
         next[id] = change;
     }
     useStore.setState({ changes: next });
-    return previous;
 }
 
 /** Returns false if a write for `id` is already in progress. */

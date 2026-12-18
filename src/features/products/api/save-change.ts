@@ -37,7 +37,7 @@ export async function saveChange(
     const sameSession = () => getSessionId() === session;
     try {
         const current = getLocalChange(id);
-        const previous = recordChange(id, toChange(current));
+        recordChange(id, toChange(current));
         if (current?.kind === 'created') {
             return;
         }
@@ -45,7 +45,7 @@ export async function saveChange(
             await send();
         } catch (error) {
             if (sameSession()) {
-                recordChange(id, previous ?? null);
+                recordChange(id, current ?? null);
             }
             throw error;
         }

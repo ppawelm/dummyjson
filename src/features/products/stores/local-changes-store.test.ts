@@ -17,12 +17,10 @@ beforeEach(() => {
 });
 
 describe('local changes store', () => {
-    test('recordChange returns the previous entry and null removes it', () => {
-        expect(recordChange(1, { kind: 'deleted' })).toBeUndefined();
-        expect(recordChange(1, { kind: 'deleted' })).toEqual({
-            kind: 'deleted',
-        });
-        expect(recordChange(1, null)).toEqual({ kind: 'deleted' });
+    test('recordChange sets an entry and null removes it', () => {
+        recordChange(1, { kind: 'deleted' });
+        expect(getLocalChange(1)).toEqual({ kind: 'deleted' });
+        recordChange(1, null);
         expect(getLocalChange(1)).toBeUndefined();
     });
 
