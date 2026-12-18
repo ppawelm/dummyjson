@@ -7,10 +7,10 @@ import { setAccessToken } from '@/lib/auth';
 
 /**
  * Logs in and keeps the access token. The refresh token in the response is dropped on purpose: there's no silent
- * refresh (ADR 00008). `logIn` rejects when the login fails, and `error` holds the reason.
+ * refresh (ADR 00008). `logIn` rejects when the login fails, and `error` holds the reason until `clearError`.
  */
 export function useLogin() {
-    const { mutateAsync, isPending, error } = useLoginMutation();
+    const { mutateAsync, isPending, error, reset } = useLoginMutation();
     const logIn = useCallback(
         async (credentials: Credentials) => {
             const { accessToken } = await mutateAsync(credentials);
@@ -18,5 +18,5 @@ export function useLogin() {
         },
         [mutateAsync],
     );
-    return { logIn, isPending, error };
+    return { logIn, isPending, error, clearError: reset };
 }

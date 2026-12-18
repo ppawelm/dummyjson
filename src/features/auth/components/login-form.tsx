@@ -6,10 +6,13 @@ import { loginFormSchema } from './login-form-schema';
 type Field = keyof z.infer<typeof loginFormSchema>;
 type FieldErrors = Partial<Record<Field, string>>;
 
+// In the order they appear, so the first invalid one gets focus.
+const FIELDS: Field[] = ['username', 'password'];
+
 type LoginFormProps = { onLoggedIn: () => void };
 
 export function LoginForm({ onLoggedIn }: LoginFormProps) {
-    const { logIn, isPending, error } = useLogin();
+    const { logIn, isPending, error, clearError } = useLogin();
     const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
     // Set synchronously, because `isPending` updates too late for a second submit in the same tick.
     const submitting = useRef(false);
@@ -20,26 +23,38 @@ export function LoginForm({ onLoggedIn }: LoginFormProps) {
         if (submitting.current) {
             return;
         }
+        const form = event.currentTarget;
         const result = loginFormSchema.safeParse(
-            Object.fromEntries(new FormData(event.currentTarget)),
+            Object.fromEntries(new FormData(form)),
         );
         if (!result.success) {
             const { fieldErrors } = z.flattenError(result.error);
-            setFieldErrors({
+            const errors: FieldErrors = {
                 username: fieldErrors.username?.[0],
                 password: fieldErrors.password?.[0],
-            });
+            };
+            setFieldErrors(errors);
+            clearError();
+            const firstInvalid = FIELDS.find((field) => errors[field]);
+            if (firstInvalid) {
+                (form.elements.namedItem(firstInvalid) as HTMLElement).focus();
+            }
             return;
         }
         setFieldErrors({});
         submitting.current = true;
+        let loggedIn = false;
         try {
             await logIn(result.data);
-            onLoggedIn();
+            loggedIn = true;
         } catch {
             // `error` from the hook shows the reason.
         } finally {
             submitting.current = false;
+        }
+        // Outside the `try`, so an error from the caller isn't mistaken for a failed login and hidden.
+        if (loggedIn) {
+            onLoggedIn();
         }
     }
 
@@ -69,10 +84,11 @@ export function LoginForm({ onLoggedIn }: LoginFormProps) {
                     {error.message}
                 </p>
             )}
+            {/* `aria-disabled`, not `disabled`: a disabled button loses keyboard focus. The ref blocks a second submit. */}
             <button
                 type="submit"
-                disabled={isPending}
-                className="rounded bg-blue-700 px-4 py-2 text-white disabled:opacity-60"
+                aria-disabled={isPending}
+                className="rounded bg-blue-700 px-4 py-2 text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 aria-disabled:opacity-60"
             >
                 Log in
             </button>

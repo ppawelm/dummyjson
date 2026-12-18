@@ -99,9 +99,43 @@ test('a second submit while pending sends one request', async () => {
     submit();
     submit();
     await waitFor(() =>
-        expect(submitButton()).toHaveProperty('disabled', true),
+        expect(submitButton().getAttribute('aria-disabled')).toBe('true'),
     );
     expect(fetchMock).toHaveBeenCalledOnce();
+});
+
+test('the button keeps keyboard focus while pending', async () => {
+    fetchMock.mockReturnValue(new Promise(() => {}));
+    renderForm();
+    fillIn('emilys', 'emilyspass');
+    submitButton().focus();
+    submit();
+    await waitFor(() =>
+        expect(submitButton().getAttribute('aria-disabled')).toBe('true'),
+    );
+    expect(submitButton()).toHaveProperty('disabled', false);
+    expect(document.activeElement).toBe(submitButton());
+});
+
+test('the first invalid field gets focus', () => {
+    renderForm();
+    submit();
+    expect(document.activeElement).toBe(screen.getByLabelText('Username'));
+    fillIn('emilys', '');
+    submit();
+    expect(document.activeElement).toBe(screen.getByLabelText('Password'));
+});
+
+test('a validation error clears an old API error', async () => {
+    fetchMock.mockResolvedValue(json({ message: 'Invalid credentials' }, 400));
+    renderForm();
+    fillIn('emilys', 'wrong');
+    submit();
+    await screen.findByRole('alert');
+    fillIn('emilys', '');
+    submit();
+    await waitFor(() => expect(screen.queryByRole('alert')).toBeNull());
+    expectFieldError('Password', 'Enter your password.');
 });
 
 test('the fields are labelled and the demo credentials are shown', () => {
