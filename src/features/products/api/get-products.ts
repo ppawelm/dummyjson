@@ -1,4 +1,4 @@
-import { queryOptions, useQuery, type QueryKey } from '@tanstack/react-query';
+import { useQuery, type QueryKey } from '@tanstack/react-query';
 import {
     getProductPage,
     getProducts,
@@ -33,26 +33,18 @@ async function loadPage(
     return { kind: 'page', request, products, total };
 }
 
-async function loadSearch(
-    q: string,
-    signal: AbortSignal,
-): Promise<ListResponse> {
-    return { kind: 'full', products: await searchProducts(q, signal) };
-}
-
-async function loadAll(signal: AbortSignal): Promise<ListResponse> {
-    return { kind: 'full', products: await getProducts(signal) };
-}
-
-/** The full list's query, shared with `usePrefetchProducts` so both use the same key and request. */
-export const fullListOptions = queryOptions({
-    queryKey: productKeys.full(),
-    queryFn: ({ signal }) => loadAll(signal),
-});
-
 type ListQuery = {
     queryKey: QueryKey;
     queryFn: (context: { signal: AbortSignal }) => Promise<ListResponse>;
+};
+
+/** The full list's query, shared with `usePrefetchProducts` so both use the same key and request. */
+export const fullListQuery: ListQuery = {
+    queryKey: productKeys.full,
+    queryFn: async ({ signal }) => ({
+        kind: 'full',
+        products: await getProducts(signal),
+    }),
 };
 
 function listQuery(request: ListRequest): ListQuery {
@@ -65,13 +57,13 @@ function listQuery(request: ListRequest): ListQuery {
         case 'search':
             return {
                 queryKey: productKeys.search(request.q),
-                queryFn: ({ signal }) => loadSearch(request.q, signal),
+                queryFn: async ({ signal }) => ({
+                    kind: 'full',
+                    products: await searchProducts(request.q, signal),
+                }),
             };
         case 'all':
-            return {
-                queryKey: fullListOptions.queryKey,
-                queryFn: ({ signal }) => loadAll(signal),
-            };
+            return fullListQuery;
     }
 }
 

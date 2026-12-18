@@ -12,9 +12,6 @@ export type ProductResult = {
     error: Error | null;
 };
 
-const loadProduct = (id: number, signal: AbortSignal): Promise<Product> =>
-    getProduct(id, signal);
-
 /**
  * One product, from the local changes store when it has an entry, otherwise from DummyJSON. A created id that isn't in
  * the store, for example after a page refresh, is not found without a request.
@@ -24,7 +21,8 @@ export function useGetProduct(id: number): ProductResult {
     const isServerId = Number.isInteger(id) && id > 0;
     const query = useQuery({
         queryKey: productKeys.detail(id),
-        queryFn: ({ signal }) => loadProduct(id, signal),
+        // Typed as the model's product, so a mismatch with the API client's type is reported (ADR 00005).
+        queryFn: ({ signal }): Promise<Product> => getProduct(id, signal),
         enabled: change === undefined && isServerId,
     });
 
