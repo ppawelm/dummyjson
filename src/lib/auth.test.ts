@@ -60,3 +60,15 @@ test('a 401 for an older token is ignored', () => {
     expect(listener).not.toHaveBeenCalled();
     stop();
 });
+
+test('starts logged out when sessionStorage throws on load', async () => {
+    setAccessToken('abc');
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+        throw new DOMException('denied', 'SecurityError');
+    });
+    vi.resetModules();
+    const fresh = await import('./auth');
+    expect(fresh.getAccessToken()).toBeNull();
+    fresh.setAccessToken('def');
+    expect(fresh.getAccessToken()).toBe('def');
+});

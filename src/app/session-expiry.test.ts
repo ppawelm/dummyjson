@@ -1,10 +1,12 @@
 import { waitFor } from '@testing-library/react';
 import { afterEach, beforeAll, beforeEach, expect, test, vi } from 'vitest';
 import { createMemoryRouter } from 'react-router';
+import * as z from 'zod';
 import {
     getLocalChange,
     recordChange,
 } from '@/features/products/stores/local-changes-store';
+import { request } from '@/lib/api-client/request';
 import { getAccessToken, reportUnauthorized, setAccessToken } from '@/lib/auth';
 import { queryClient } from '@/lib/query-client';
 import { preloadRoutes } from '@/testing/preload-routes';
@@ -53,4 +55,25 @@ test('several 401s at once log out once', async () => {
     expect(navigate).toHaveBeenCalledOnce();
     await waitFor(() => expect(router.state.location.pathname).toBe('/login'));
     expect(returnTo()).toBe('/?q=a&page=2');
+});
+
+test('two requests rejected together log out once', async () => {
+    const fetchMock = vi.fn<typeof fetch>(
+        async () =>
+            new Response('{"message":"Invalid/Expired Token!"}', {
+                status: 401,
+            }),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+    const navigate = vi.spyOn(router, 'navigate');
+    const schema = z.object({});
+    const results = await Promise.allSettled([
+        request('/auth/products', schema),
+        request('/auth/products/categories', schema),
+    ]);
+    vi.unstubAllGlobals();
+    expect(results.map((r) => r.status)).toEqual(['rejected', 'rejected']);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(navigate).toHaveBeenCalledOnce();
+    expect(getAccessToken()).toBeNull();
 });
