@@ -1,19 +1,24 @@
-import { createBrowserRouter } from 'react-router';
+import { createBrowserRouter, type RouteObject } from 'react-router';
 import { ErrorScreen } from '@/components/layouts/error-screen';
 import { LoadingScreen } from '@/components/layouts/loading-screen';
 import { paths } from '@/config/paths';
 import { AppLayout } from './app-layout';
+import { requireLogin, skipLoginWhenLoggedIn } from './auth-middleware';
 
 // Each route file exports its page as `Component`, which is the name `lazy` looks for.
-export const router = createBrowserRouter([
+export const routes: RouteObject[] = [
     {
         HydrateFallback: LoadingScreen,
         ErrorBoundary: ErrorScreen,
         children: [
-            { path: paths.login, lazy: () => import('./routes/login') },
             {
-                // TODO: check the login here with `middleware`, once token storage is decided.
+                path: paths.login,
+                middleware: [skipLoginWhenLoggedIn],
+                lazy: () => import('./routes/login'),
+            },
+            {
                 Component: AppLayout,
+                middleware: [requireLogin],
                 children: [
                     {
                         path: paths.products,
@@ -36,4 +41,6 @@ export const router = createBrowserRouter([
             { path: '*', lazy: () => import('./routes/not-found') },
         ],
     },
-]);
+];
+
+export const router = createBrowserRouter(routes);
