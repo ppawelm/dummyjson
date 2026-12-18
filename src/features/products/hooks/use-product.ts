@@ -8,7 +8,12 @@ export type ProductResult = {
     isPending: boolean;
     notFound: boolean;
     error: Error | null;
+    /** Loads the product again, for a "Try again" button on the error state. */
+    refetch: () => void;
 };
+
+// TanStack's `refetch` ignores `enabled`, so a product the store answers must not call it.
+const noRequest = () => undefined;
 
 /**
  * One product, from the local changes store when it has an entry, otherwise from DummyJSON. A created id that isn't in
@@ -25,15 +30,22 @@ export function useProduct(id: number): ProductResult {
             isPending: false,
             notFound: false,
             error: null,
+            refetch: noRequest,
         };
     }
     if (change?.kind === 'deleted' || !isServerId) {
-        return { isPending: false, notFound: true, error: null };
+        return {
+            isPending: false,
+            notFound: true,
+            error: null,
+            refetch: noRequest,
+        };
     }
     return {
         product: query.data,
         isPending: query.isPending,
         notFound: query.error instanceof ApiError && query.error.status === 404,
         error: query.error,
+        refetch: () => void query.refetch(),
     };
 }

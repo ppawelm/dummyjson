@@ -60,3 +60,13 @@ test('a focus after 1 minute sends no request', async () => {
     await act(() => new Promise((r) => setTimeout(r, 20)));
     expect(fake.requests).toHaveLength(1);
 });
+
+test('after a failure, refetch loads the categories again', async () => {
+    for (let i = 0; i < 3; i++) {
+        fake.failNext('GET', '/auth/products/categories', 503);
+    }
+    const { result } = renderHookWithQuery(() => useCategories());
+    await waitFor(() => expect(result.current.error).not.toBeNull());
+    act(() => result.current.refetch());
+    await waitFor(() => expect(result.current.categories).toBeDefined());
+});

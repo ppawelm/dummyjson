@@ -27,8 +27,9 @@ export const useLocalChanges = (): LocalChanges =>
 export const useLocalChange = (id: number): LocalChange | undefined =>
     useStore((state) => state.changes[id]);
 
-export const useIsSaving = (id: number): boolean =>
-    useStore((state) => state.saving[id] === true);
+/** The ids of products with a write in progress. */
+export const useSavingIds = (): Readonly<Record<number, true>> =>
+    useStore((state) => state.saving);
 
 export function getLocalChange(id: number): LocalChange | undefined {
     return useStore.getState().changes[id];

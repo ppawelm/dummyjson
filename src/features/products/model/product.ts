@@ -10,6 +10,8 @@ export type Product = {
 
 export type ProductValues = Omit<Product, 'id' | 'thumbnail'>;
 
+export type ProductUpdate = { id: number; values: ProductValues };
+
 export function withValues(id: number, values: ProductValues): Product {
     return { ...values, id, thumbnail: values.images[0] ?? '' };
 }

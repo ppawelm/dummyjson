@@ -314,3 +314,14 @@ test('usePrefetchProducts loads the full list once, and a list view that needs i
     await settle();
     expect(fake.requests).toHaveLength(1);
 });
+
+test('after the error state, refetch loads the list again', async () => {
+    for (let i = 0; i < 3; i++) {
+        fake.failNext('GET', '/auth/products', 503);
+    }
+    const { result } = renderList();
+    await waitFor(() => expect(result.current.isError).toBe(true));
+    act(() => result.current.refetch());
+    await waitFor(() => expect(result.current.data?.rows).toHaveLength(10));
+    expect(result.current.isError).toBe(false);
+});

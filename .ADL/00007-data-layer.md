@@ -1,6 +1,6 @@
 ---
 status: proposed # proposed | accepted | rejected | deprecated | superseded by ADR-NNNNN
-date: 2026-12-17 # when the record was last updated
+date: 2026-12-18 # when the record was last updated
 decision-makers: pawel
 ---
 
@@ -430,12 +430,14 @@ src/features/products/hooks/                          the public hooks pages and
 ```
 
 - Pages and components use only `hooks/`: `useProducts`, `useProduct`, `useCategories`, `useCreateProduct`,
-  `useUpdateProduct` and `useDeleteProduct`, which return plain objects. `api/` holds the matching server-only hooks
+  `useUpdateProduct` and `useDeleteProduct`. The read hooks return plain objects with a `refetch` for "Try again", and
+  the write hooks return the mutation. `api/` holds the matching server-only hooks
   (`useProductsQuery`, `useAddProductMutation` and so on) and doesn't import the store. A lint rule enforces both, so the
   local changes can't be skipped by a component that reads `api/` directly.
 - A write's `api/` hook sends one request inside a function from `hooks/`, which records the change, locks the product
   and rolls back on failure. The create and edit hooks load the full list when the form opens, and the edit and delete
-  hooks report `isSaving` for their product.
+  hooks give `isSaving(id)`. The product id travels with each write, not with the hook, because TanStack hands a
+  pending write the callbacks of the latest render: they must get the product that was written.
 - Log-out clears the query cache and the store together.
 - The README states that local changes don't survive a page refresh, and why DummyJSON makes that necessary.
 

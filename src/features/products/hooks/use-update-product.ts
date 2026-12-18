@@ -4,26 +4,27 @@ import { useUpdateProductMutation } from '@/features/products/api/update-product
 import type { WriteCallbacks } from '@/features/products/api/write';
 import {
     withValues,
-    type ProductValues,
+    type ProductUpdate,
 } from '@/features/products/model/product';
-import { useIsSaving } from '@/features/products/stores/local-changes-store';
+import { useSavingIds } from '@/features/products/stores/local-changes-store';
 import { saveChange } from './save-change';
 
 /**
- * Stores the edit of product `id` from the form's values. A product created this session stays `created` and sends no
- * request. The full list is loaded in the background when the form opens, so the edited product moves at once.
- * `isSaving` is true while any write to this product runs.
+ * Stores an edit from the form's values. A product created this session stays `created` and sends no request. The
+ * full list is loaded in the background when the form opens, so the edited product moves at once. `isSaving(id)` is
+ * true while any write to that product runs.
+ *
+ * The id travels with each write, not with the hook, so callbacks that run after a re-render still get the product
+ * that was written.
  */
 export function useUpdateProduct(
-    id: number,
-    callbacks: WriteCallbacks<ProductValues> = {},
+    callbacks: WriteCallbacks<ProductUpdate> = {},
 ) {
     const prefetch = usePrefetchProducts();
     useEffect(prefetch, [prefetch]);
-    const isSaving = useIsSaving(id);
+    const saving = useSavingIds();
     const mutation = useUpdateProductMutation(
-        id,
-        (send, values) =>
+        (send, { id, values }) =>
             saveChange(
                 id,
                 (current) => ({
@@ -34,5 +35,5 @@ export function useUpdateProduct(
             ),
         callbacks,
     );
-    return { ...mutation, isSaving };
+    return { ...mutation, isSaving: (id: number) => saving[id] === true };
 }

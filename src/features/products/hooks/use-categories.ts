@@ -7,5 +7,7 @@ export function useCategories() {
         categories: query.data,
         isPending: query.isPending,
         error: query.error,
+        /** Loads the categories again, for a "Try again" button. */
+        refetch: () => void query.refetch(),
     };
 }

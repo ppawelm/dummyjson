@@ -17,6 +17,8 @@ export type ProductList = {
     /** A background refetch failed. The rows from before stay on screen, with a notice. */
     refetchFailed: boolean;
     isPlaceholderData: boolean;
+    /** Loads the list again, for a "Try again" button on the error state. */
+    refetch: () => void;
 };
 
 /** One page of rows for the filters in the URL, with the session's local changes applied. */
@@ -39,5 +41,6 @@ export function useProducts(filters: ProductFilters): ProductList {
         error: query.error,
         refetchFailed: query.isRefetchError,
         isPlaceholderData: query.isPlaceholderData,
+        refetch: () => void query.refetch(),
     };
 }

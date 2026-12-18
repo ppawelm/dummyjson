@@ -43,4 +43,4 @@ This log differs from MADR in a few deliberate ways:
 | [00004](00004-routing-library.md)                                  | Use React Router in data mode for routing                                             | accepted | 2026-12-15 |
 | [00005](00005-api-client.md)                                       | Use native fetch with a handwritten API client                                        | accepted | 2026-12-16 |
 | [00006](00006-validation-library.md)                               | Use Zod to validate API responses and forms                                           | accepted | 2026-12-16 |
-| [00007](00007-data-layer.md)                                       | Use TanStack Query, server pages where possible, and a Zustand store of local changes | proposed | 2026-12-17 |
+| [00007](00007-data-layer.md)                                       | Use TanStack Query, server pages where possible, and a Zustand store of local changes | proposed | 2026-12-18 |

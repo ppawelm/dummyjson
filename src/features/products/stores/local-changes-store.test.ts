@@ -8,7 +8,7 @@ import {
     resetLocalChanges,
     startSaving,
     takeCreatedId,
-    useIsSaving,
+    useSavingIds,
     useLocalChange,
 } from './local-changes-store';
 
@@ -58,14 +58,14 @@ describe('local changes store', () => {
 
     test('hooks re-render after changes', () => {
         const change = renderHook(() => useLocalChange(5));
-        const saving = renderHook(() => useIsSaving(5));
+        const saving = renderHook(() => useSavingIds());
         expect(change.result.current).toBeUndefined();
-        expect(saving.result.current).toBe(false);
+        expect(saving.result.current).toEqual({});
         act(() => {
             recordChange(5, { kind: 'deleted' });
             startSaving(5);
         });
         expect(change.result.current).toEqual({ kind: 'deleted' });
-        expect(saving.result.current).toBe(true);
+        expect(saving.result.current).toEqual({ 5: true });
     });
 });
