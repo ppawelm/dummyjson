@@ -19,7 +19,7 @@ const loadProduct = (id: number, signal: AbortSignal): Promise<Product> =>
  * One product, from the local changes store when it has an entry, otherwise from DummyJSON. A created id that isn't in
  * the store, for example after a page refresh, is not found without a request.
  */
-export function useProduct(id: number): ProductResult {
+export function useGetProduct(id: number): ProductResult {
     const change = useLocalChange(id);
     const isServerId = Number.isInteger(id) && id > 0;
     const query = useQuery({

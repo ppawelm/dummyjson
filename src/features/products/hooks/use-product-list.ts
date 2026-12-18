@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { useListQuery } from '@/features/products/api/get-products';
+import { useGetProducts } from '@/features/products/api/get-products';
 import { chooseListRequest } from '@/features/products/model/list-request';
 import type { ProductFilters } from '@/features/products/model/product-filters';
 import {
@@ -23,7 +23,7 @@ export type ProductList = {
 export function useProductList(filters: ProductFilters): ProductList {
     const changes = useLocalChanges();
     const request = chooseListRequest(filters, Object.keys(changes).length > 0);
-    const query = useListQuery(request);
+    const query = useGetProducts(request);
     const response = query.data;
     const data = useMemo(
         () =>

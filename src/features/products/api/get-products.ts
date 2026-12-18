@@ -1,10 +1,4 @@
-import {
-    queryOptions,
-    useQuery,
-    useQueryClient,
-    type QueryKey,
-} from '@tanstack/react-query';
-import { useCallback } from 'react';
+import { queryOptions, useQuery, type QueryKey } from '@tanstack/react-query';
 import {
     getProductPage,
     getProducts,
@@ -50,7 +44,8 @@ async function loadAll(signal: AbortSignal): Promise<ListResponse> {
     return { kind: 'full', products: await getProducts(signal) };
 }
 
-const fullListOptions = queryOptions({
+/** The full list's query, shared with `usePrefetchProducts` so both use the same key and request. */
+export const fullListOptions = queryOptions({
     queryKey: productKeys.full(),
     queryFn: ({ signal }) => loadAll(signal),
 });
@@ -86,7 +81,7 @@ function listQuery(request: ListRequest): ListQuery {
  * the local change applied (see `buildProductList`). A search never borrows rows from another request, because they
  * would be the wrong rows.
  */
-export function useListQuery(request: ListRequest) {
+export function useGetProducts(request: ListRequest) {
     return useQuery<ListResponse>({
         ...listQuery(request),
         // A new function on every render, on purpose: TanStack reuses the placeholder while the function stays the
@@ -96,12 +91,4 @@ export function useListQuery(request: ListRequest) {
                 ? previous
                 : undefined,
     });
-}
-
-/** Loads the full list in the background, so the first local change shows the right rows at once. */
-export function usePrefetchFullList(): () => void {
-    const client = useQueryClient();
-    return useCallback(() => {
-        void client.prefetchQuery(fullListOptions);
-    }, [client]);
 }

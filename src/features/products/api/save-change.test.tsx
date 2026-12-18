@@ -21,11 +21,9 @@ import {
 } from '@/testing/fake-dummyjson';
 import products from '@/testing/fixtures/products.json';
 import { renderHookWithQuery } from '@/testing/render-with-query';
-import {
-    useCreateProduct,
-    useDeleteProduct,
-    useUpdateProduct,
-} from './save-product';
+import { useCreateProduct } from './create-product';
+import { useDeleteProduct } from './delete-product';
+import { useUpdateProduct } from './update-product';
 
 let fake: FakeDummyJson;
 

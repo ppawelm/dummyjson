@@ -3,7 +3,7 @@ import { act, cleanup, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { ApiError } from '@/lib/api-error';
 import { setAccessToken } from '@/lib/auth';
-import { usePrefetchFullList } from '@/features/products/api/get-products';
+import { usePrefetchProducts } from '@/features/products/api/prefetch-products';
 import { productKeys } from '@/features/products/api/query-keys';
 import type { ProductFilters } from '@/features/products/model/product-filters';
 import {
@@ -298,8 +298,8 @@ test('if the full list fails after a local change, the list shows the error stat
     expect(result.current.isPlaceholderData).toBe(false);
 });
 
-test('usePrefetchFullList loads the full list once, and a list view that needs it then sends no request', async () => {
-    const prefetch = renderHookWithQuery(() => usePrefetchFullList());
+test('usePrefetchProducts loads the full list once, and a list view that needs it then sends no request', async () => {
+    const prefetch = renderHookWithQuery(() => usePrefetchProducts());
     act(() => prefetch.result.current());
     await waitFor(() => expect(fake.requests).toHaveLength(1));
     act(() => prefetch.result.current());

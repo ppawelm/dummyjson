@@ -7,7 +7,7 @@ import {
     type FakeDummyJson,
 } from '@/testing/fake-dummyjson';
 import { renderHookWithQuery } from '@/testing/render-with-query';
-import { useCategories } from './get-categories';
+import { useGetCategories } from './get-categories';
 import { categoryKeys } from './query-keys';
 
 let fake: FakeDummyJson;
@@ -25,7 +25,7 @@ afterEach(() => {
 });
 
 test('categories are loaded with one request', async () => {
-    const { result } = renderHookWithQuery(() => useCategories());
+    const { result } = renderHookWithQuery(() => useGetCategories());
     await waitFor(() => expect(result.current.data).toBeDefined());
     expect(fake.requests).toEqual(['GET /auth/products/categories']);
     expect(result.current.data).toContainEqual({
@@ -36,7 +36,7 @@ test('categories are loaded with one request', async () => {
 
 test('categories are still cached 10 minutes after the last user unmounts', async () => {
     const { result, unmount, client } = renderHookWithQuery(() =>
-        useCategories(),
+        useGetCategories(),
     );
     await waitFor(() => expect(result.current.data).toBeDefined());
 
@@ -49,7 +49,7 @@ test('categories are still cached 10 minutes after the last user unmounts', asyn
 test('a focus after 1 minute sends no request', async () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     const start = Date.now();
-    const { result } = renderHookWithQuery(() => useCategories());
+    const { result } = renderHookWithQuery(() => useGetCategories());
     await waitFor(() => expect(result.current.data).toBeDefined());
 
     vi.setSystemTime(start + 60_000);
