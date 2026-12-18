@@ -12,8 +12,9 @@ export function listenForSessionExpiry(router: DataRouter): () => void {
     return onUnauthorized(() => {
         const { pathname, search } = router.state.location;
         logOut();
-        void router.navigate(loginUrl(paths.login, pathname + search), {
-            replace: true,
-        });
+        void router.navigate(
+            loginUrl(paths.login, pathname + search, { expired: true }),
+            { replace: true },
+        );
     });
 }

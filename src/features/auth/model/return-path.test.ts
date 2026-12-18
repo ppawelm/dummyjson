@@ -1,5 +1,10 @@
 import { expect, test } from 'vitest';
-import { loginUrl, RETURN_PARAM, safeReturnPath } from './return-path';
+import {
+    isSessionExpired,
+    loginUrl,
+    RETURN_PARAM,
+    safeReturnPath,
+} from './return-path';
 
 test.each(['/', '/?q=phone&page=2', '/products/1/edit', '/products/new#x'])(
     '%s is kept',
@@ -31,4 +36,15 @@ test('a loginUrl round-trips through safeReturnPath', () => {
         'http://x',
     ).searchParams.get(RETURN_PARAM);
     expect(safeReturnPath(from, '/')).toBe('/?q=a b');
+});
+
+test('loginUrl can mark an expired session', () => {
+    const url = loginUrl('/login', '/x', { expired: true });
+    expect(url).toBe('/login?from=%2Fx&reason=expired');
+    expect(isSessionExpired(new URL(url, 'http://x').searchParams)).toBe(true);
+});
+
+test('a plain loginUrl is not an expired session', () => {
+    const url = loginUrl('/login', '/x');
+    expect(isSessionExpired(new URL(url, 'http://x').searchParams)).toBe(false);
 });

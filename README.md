@@ -86,7 +86,8 @@ for the choices below are in [ADR 00008](.ADL/00008-auth-and-token-storage.md).
 - There is no refresh token. DummyJSON returns one, but the app ignores it. It lasts 30 days, which would make it a much
   more valuable target than the 60-minute access token.
 - When the token expires, the next request gets a 401. The app logs you out, which clears the token, the cached data and
-  this session's local changes. It then sends you to `/login`, and back to the same page after you log in.
+  this session's local changes. It then sends you to `/login`, and back to the same page after you log in. The login page says the session expired and that
+  this session's changes were lost.
 - Every private page checks for a token before it opens. Without one, you're sent to `/login` and brought back
   afterwards. The page to return to must be a path inside the app, so a crafted link can't send you to another site.
 

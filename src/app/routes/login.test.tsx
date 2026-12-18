@@ -51,3 +51,20 @@ test('logging in with an unsafe from goes to /', async () => {
     const router = await logInFrom('/login?from=%2F%2Fevil.example');
     await waitFor(() => expect(router.state.location.pathname).toBe('/'));
 });
+
+const expiredNotice = /Your session expired/;
+
+test('an expired session is explained on the login page', async () => {
+    renderApp('/login?from=%2F&reason=expired');
+    const notice = await screen.findByText(expiredNotice);
+    expect(notice.getAttribute('role')).toBe('status');
+    expect(notice.textContent).toBe(
+        'Your session expired. Log in again. Changes made in this session were lost.',
+    );
+});
+
+test('a plain visit to the login page has no notice', async () => {
+    renderApp('/login');
+    await screen.findByLabelText('Username');
+    expect(screen.queryByText(expiredNotice)).toBeNull();
+});

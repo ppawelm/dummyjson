@@ -40,6 +40,9 @@ test('a 401 logs out and goes to /login with the page to return to', async () =>
     expect(getLocalChange(1)).toBeUndefined();
     await waitFor(() => expect(router.state.location.pathname).toBe('/login'));
     expect(returnTo()).toBe('/?q=a&page=2');
+    expect(
+        new URLSearchParams(router.state.location.search).get('reason'),
+    ).toBe('expired');
 });
 
 test('several 401s at once log out once', async () => {
