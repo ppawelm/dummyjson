@@ -72,7 +72,8 @@ for the choices below are in [ADR 00008](.ADL/00008-auth-and-token-storage.md).
 
 - The access token is kept in `sessionStorage`, under the key `catalog.accessToken`. Every product and category request
   sends it as `Authorization: Bearer <token>`.
-- A page refresh keeps you logged in. Closing the tab logs you out, and a new tab asks you to log in.
+- A page refresh keeps you logged in. Closing the tab logs you out. A new tab opened on its own asks you to log in, but
+  a duplicated tab, or a page opened from this one with `window.open`, starts with a copy of the login.
 - If `sessionStorage` is unavailable, the token is kept in memory, so you stay logged in until the page is refreshed.
 - **The trade-off:** any script running on the page can read `sessionStorage`. A script injected through a cross-site
   scripting (XSS) bug could copy the token and use it elsewhere until it expires, for up to 60 minutes. React's escaping
