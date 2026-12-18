@@ -1,6 +1,6 @@
 import * as z from 'zod';
 import { ApiError } from '../api-error';
-import { getAccessToken } from '../auth';
+import { getAccessToken, reportUnauthorized } from '../auth';
 
 const BASE_URL = z
     .url('Set VITE_API_BASE_URL in .env. See .env.example.')
@@ -15,8 +15,11 @@ export async function request<T>(
     schema: z.ZodType<T>,
     options: RequestInit = {},
 ): Promise<T> {
-    const response = await send(path, options);
+    const { response, token } = await send(path, options);
 
+    if (response.status === 401 && token) {
+        reportUnauthorized(token);
+    }
     if (!response.ok) {
         const message = await readErrorMessage(response);
         options.signal?.throwIfAborted();
@@ -45,7 +48,8 @@ async function send(path: string, options: RequestInit) {
     }
 
     try {
-        return await fetch(BASE_URL + path, { ...options, headers });
+        const response = await fetch(BASE_URL + path, { ...options, headers });
+        return { response, token };
     } catch (cause) {
         options.signal?.throwIfAborted();
         throw new ApiError('Could not reach the server.', null, { cause });

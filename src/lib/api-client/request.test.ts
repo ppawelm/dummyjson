@@ -1,7 +1,12 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import * as z from 'zod';
-import { setAccessToken } from '../auth';
+import { reportUnauthorized, setAccessToken } from '../auth';
 import { request } from './request';
+
+vi.mock('../auth', async (original) => ({
+    ...(await original<typeof import('../auth')>()),
+    reportUnauthorized: vi.fn(),
+}));
 
 const schema = z.object({ id: z.number() });
 const fetchMock = vi.fn<typeof fetch>();
@@ -11,6 +16,7 @@ beforeEach(() => {
 });
 afterEach(() => {
     fetchMock.mockReset();
+    vi.mocked(reportUnauthorized).mockClear();
     setAccessToken(null);
     vi.unstubAllGlobals();
     vi.unstubAllEnvs();
@@ -71,6 +77,36 @@ test.each([
         });
     },
 );
+
+const expired = () => json({ message: 'Invalid/Expired Token!' }, 401);
+
+test('a 401 reports the token it was sent with', async () => {
+    setAccessToken('abc');
+    fetchMock.mockResolvedValue(expired());
+    await expect(request('/x', schema)).rejects.toMatchObject({ status: 401 });
+    expect(reportUnauthorized).toHaveBeenCalledExactlyOnceWith('abc');
+});
+
+test('a 401 without a token reports nothing', async () => {
+    fetchMock.mockResolvedValue(expired());
+    await expect(request('/x', schema)).rejects.toMatchObject({ status: 401 });
+    expect(reportUnauthorized).not.toHaveBeenCalled();
+});
+
+test('a 403 reports nothing', async () => {
+    setAccessToken('abc');
+    fetchMock.mockResolvedValue(json({ message: 'Forbidden' }, 403));
+    await expect(request('/x', schema)).rejects.toMatchObject({ status: 403 });
+    expect(reportUnauthorized).not.toHaveBeenCalled();
+});
+
+test('a 401 sends no refresh request', async () => {
+    setAccessToken('abc');
+    fetchMock.mockResolvedValue(expired());
+    await expect(request('/x', schema)).rejects.toMatchObject({ status: 401 });
+    expect(fetchMock).toHaveBeenCalledOnce();
+    expect(fetchMock.mock.calls[0][0]).not.toMatch(/\/auth\/refresh$/);
+});
 
 test('a network failure has no status', async () => {
     const cause = new TypeError('Failed to fetch');
