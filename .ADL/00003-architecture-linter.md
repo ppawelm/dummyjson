@@ -134,6 +134,10 @@ These are ADR 00002's import rules, with its gaps filled in. Changes are in bold
 - **Styles and images** can be imported by `main.tsx`, `app/`, `components/` and a feature's `components/`.
 - `e2e/` is outside `src/`, so these rules don't cover it.
 
+> **Note (2026-12-18):** Two rules were added after this record was accepted. Pages (`app/routes`) and a feature's
+> `components/` may not import any feature's `api/` or `stores/`, only its `hooks/` and `model/`. A feature's `api/` may
+> not import its `stores/` or `hooks/`. [ADR 00007](00007-data-layer.md) gives the reasons.
+
 ### Settings that matter
 
 For option A, each of these was switched off in the test to see what it does:

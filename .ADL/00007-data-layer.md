@@ -423,12 +423,19 @@ server id to keep.
 
 ```text
 src/lib/query-client.ts                               QueryClient with the settings above
-src/features/products/api/                            query and mutation hooks; the only place that imports TanStack Query
+src/features/products/api/                            server-only query and mutation hooks; the only place that imports TanStack Query
 src/features/products/stores/local-changes-store.ts   Zustand store of created, edited and deleted products
 src/features/products/model/                          pure rules: choose the request, apply changes, filter, sort, paginate
-src/features/products/hooks/use-product-list.ts       combines the api hooks, the store and the URL state
+src/features/products/hooks/                          the public hooks pages and components use, combining api/, the store and the model
 ```
 
+- Pages and components use only `hooks/`: `useProducts`, `useProduct`, `useCategories`, `useCreateProduct`,
+  `useUpdateProduct` and `useDeleteProduct`, which return plain objects. `api/` holds the matching server-only hooks
+  (`useProductsQuery`, `useAddProductMutation` and so on) and doesn't import the store. A lint rule enforces both, so the
+  local changes can't be skipped by a component that reads `api/` directly.
+- A write's `api/` hook sends one request inside a function from `hooks/`, which records the change, locks the product
+  and rolls back on failure. The create and edit hooks load the full list when the form opens, and the edit and delete
+  hooks report `isSaving` for their product.
 - Log-out clears the query cache and the store together.
 - The README states that local changes don't survive a page refresh, and why DummyJSON makes that necessary.
 

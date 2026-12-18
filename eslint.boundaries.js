@@ -68,6 +68,19 @@ const policies = [
         disallow: sameFeature('feature-components'),
         message: "api/ may not import the feature's components.",
     },
+    // A feature's hooks/ is its public face: pages and components never see the server layer or the store.
+    {
+        from: inFolders('route', 'feature-components'),
+        disallow: folders('feature-api', 'feature-stores'),
+        message:
+            "Pages and components use the feature's hooks/, not its api/ or stores/.",
+    },
+    {
+        from: inFolders('feature-api'),
+        disallow: sameFeature('feature-stores', 'feature-hooks'),
+        message:
+            'api/ talks to the server only. Local changes are combined in hooks/.',
+    },
     {
         from: inFolders('feature-model'),
         allow: sameFeature('feature-model'),

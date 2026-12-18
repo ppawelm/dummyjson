@@ -151,6 +151,10 @@ Only create a folder when it has a file to go in it.
 > **Note (2026-12-15):** [ADR 00003](00003-architecture-linter.md) adds a `config/` folder and fills gaps in this table. For
 > example, `components/` can't import anything from `lib/`. Its rules table is the current one.
 
+> **Note (2026-12-18):** Pages (`app/routes`) and a feature's `components/` import only the feature's `hooks/` and
+> `model/`, never its `api/` or `stores/`. `api/` talks to the server only and doesn't import `stores/` or `hooks/`. The
+> lint rules are in `eslint.boundaries.js`, and [ADR 00007](00007-data-layer.md) gives the reasons.
+
 | Folder               | May import                                                         | May not import                                    |
 | -------------------- | ------------------------------------------------------------------ | ------------------------------------------------- |
 | `app/`               | `features/`, `components/`, `lib/`                                 | `lib/api-client`                                  |
