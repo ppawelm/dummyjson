@@ -44,3 +44,4 @@ This log differs from MADR in a few deliberate ways:
 | [00005](00005-api-client.md)                                       | Use native fetch with a handwritten API client                                        | accepted | 2026-12-16 |
 | [00006](00006-validation-library.md)                               | Use Zod to validate API responses and forms                                           | accepted | 2026-12-16 |
 | [00007](00007-data-layer.md)                                       | Use TanStack Query, server pages where possible, and a Zustand store of local changes | proposed | 2026-12-18 |
+| [00008](00008-auth-and-token-storage.md)                           | Keep the access token in sessionStorage, with no refresh token                        | accepted | 2026-12-18 |
