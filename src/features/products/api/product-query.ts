@@ -1,0 +1,14 @@
+import { useQuery } from '@tanstack/react-query';
+import { getProduct } from '@/lib/api-client/products/api';
+import type { Product } from '@/features/products/model/product';
+import { productKeys } from './query-keys';
+
+/** One product from DummyJSON. `enabled: false` sends no request, for ids the caller already knows locally. */
+export function useProductQuery(id: number, enabled: boolean) {
+    return useQuery({
+        queryKey: productKeys.detail(id),
+        // Typed as the model's product, so a mismatch with the API client's type is reported (ADR 00005).
+        queryFn: ({ signal }): Promise<Product> => getProduct(id, signal),
+        enabled,
+    });
+}

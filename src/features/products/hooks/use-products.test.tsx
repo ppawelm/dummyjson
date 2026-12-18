@@ -16,7 +16,7 @@ import {
 } from '@/testing/fake-dummyjson';
 import products from '@/testing/fixtures/products.json';
 import { renderHookWithQuery } from '@/testing/render-with-query';
-import { useProductList } from './use-product-list';
+import { useProducts } from './use-products';
 
 let fake: FakeDummyJson;
 
@@ -37,7 +37,7 @@ const renderList = (
     filters: Partial<ProductFilters> = {},
     client?: QueryClient,
 ) =>
-    renderHookWithQuery((f: ProductFilters) => useProductList(f), {
+    renderHookWithQuery((f: ProductFilters) => useProducts(f), {
         client,
         initialProps: { page: 1, ...filters },
     });

@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { useGetProducts } from '@/features/products/api/get-products';
+import { useProductsQuery } from '@/features/products/api/products-query';
 import { chooseListRequest } from '@/features/products/model/list-request';
 import type { ProductFilters } from '@/features/products/model/product-filters';
 import {
@@ -20,10 +20,10 @@ export type ProductList = {
 };
 
 /** One page of rows for the filters in the URL, with the session's local changes applied. */
-export function useProductList(filters: ProductFilters): ProductList {
+export function useProducts(filters: ProductFilters): ProductList {
     const changes = useLocalChanges();
     const request = chooseListRequest(filters, Object.keys(changes).length > 0);
-    const query = useGetProducts(request);
+    const query = useProductsQuery(request);
     const response = query.data;
     const data = useMemo(
         () =>

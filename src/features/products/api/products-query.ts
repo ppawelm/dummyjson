@@ -73,7 +73,7 @@ function listQuery(request: ListRequest): ListQuery {
  * the local change applied (see `buildProductList`). A search never borrows rows from another request, because they
  * would be the wrong rows.
  */
-export function useGetProducts(request: ListRequest) {
+export function useProductsQuery(request: ListRequest) {
     return useQuery<ListResponse>({
         ...listQuery(request),
         // A new function on every render, on purpose: TanStack reuses the placeholder while the function stays the

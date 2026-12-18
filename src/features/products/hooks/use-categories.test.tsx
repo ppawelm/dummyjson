@@ -7,8 +7,8 @@ import {
     type FakeDummyJson,
 } from '@/testing/fake-dummyjson';
 import { renderHookWithQuery } from '@/testing/render-with-query';
-import { useGetCategories } from './get-categories';
-import { categoryKeys } from './query-keys';
+import { useCategories } from './use-categories';
+import { categoryKeys } from '@/features/products/api/query-keys';
 
 let fake: FakeDummyJson;
 
@@ -25,10 +25,10 @@ afterEach(() => {
 });
 
 test('categories are loaded with one request', async () => {
-    const { result } = renderHookWithQuery(() => useGetCategories());
-    await waitFor(() => expect(result.current.data).toBeDefined());
+    const { result } = renderHookWithQuery(() => useCategories());
+    await waitFor(() => expect(result.current.categories).toBeDefined());
     expect(fake.requests).toEqual(['GET /auth/products/categories']);
-    expect(result.current.data).toContainEqual({
+    expect(result.current.categories).toContainEqual({
         slug: 'home-decoration',
         name: 'Home Decoration',
     });
@@ -36,9 +36,9 @@ test('categories are loaded with one request', async () => {
 
 test('categories are still cached 10 minutes after the last user unmounts', async () => {
     const { result, unmount, client } = renderHookWithQuery(() =>
-        useGetCategories(),
+        useCategories(),
     );
-    await waitFor(() => expect(result.current.data).toBeDefined());
+    await waitFor(() => expect(result.current.categories).toBeDefined());
 
     vi.useFakeTimers();
     unmount();
@@ -49,8 +49,8 @@ test('categories are still cached 10 minutes after the last user unmounts', asyn
 test('a focus after 1 minute sends no request', async () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     const start = Date.now();
-    const { result } = renderHookWithQuery(() => useGetCategories());
-    await waitFor(() => expect(result.current.data).toBeDefined());
+    const { result } = renderHookWithQuery(() => useCategories());
+    await waitFor(() => expect(result.current.categories).toBeDefined());
 
     vi.setSystemTime(start + 60_000);
     act(() => {

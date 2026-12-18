@@ -11,7 +11,7 @@ import {
 } from '@/testing/fake-dummyjson';
 import products from '@/testing/fixtures/products.json';
 import { renderHookWithQuery } from '@/testing/render-with-query';
-import { useGetProduct } from './get-product';
+import { useProduct } from './use-product';
 
 let fake: FakeDummyJson;
 
@@ -29,7 +29,7 @@ afterEach(() => {
 const settle = () => act(() => new Promise((r) => setTimeout(r, 20)));
 
 test('a server product loads by id', async () => {
-    const { result } = renderHookWithQuery(() => useGetProduct(2));
+    const { result } = renderHookWithQuery(() => useProduct(2));
     expect(result.current.isPending).toBe(true);
     await waitFor(() => expect(result.current.product).toBeDefined());
     expect(result.current.product).toEqual(products[1]);
@@ -40,7 +40,7 @@ test('a server product loads by id', async () => {
 test('an edited product comes from the store with no request', async () => {
     const edited = { ...products[0], title: 'Renamed' };
     recordChange(1, { kind: 'edited', product: edited });
-    const { result } = renderHookWithQuery(() => useGetProduct(1));
+    const { result } = renderHookWithQuery(() => useProduct(1));
     expect(result.current).toEqual({
         product: edited,
         isPending: false,
@@ -53,7 +53,7 @@ test('an edited product comes from the store with no request', async () => {
 
 test('a deleted product is not found, with no request', async () => {
     recordChange(1, { kind: 'deleted' });
-    const { result } = renderHookWithQuery(() => useGetProduct(1));
+    const { result } = renderHookWithQuery(() => useProduct(1));
     expect(result.current).toEqual({
         product: undefined,
         isPending: false,
@@ -65,7 +65,7 @@ test('a deleted product is not found, with no request', async () => {
 });
 
 test('a created id that is not in the store (after a refresh) is not found, with no request', async () => {
-    const { result } = renderHookWithQuery(() => useGetProduct(-1));
+    const { result } = renderHookWithQuery(() => useProduct(-1));
     expect(result.current).toEqual({
         product: undefined,
         isPending: false,
@@ -77,7 +77,7 @@ test('a created id that is not in the store (after a refresh) is not found, with
 });
 
 test('a 404 is not found', async () => {
-    const { result } = renderHookWithQuery(() => useGetProduct(195));
+    const { result } = renderHookWithQuery(() => useProduct(195));
     await waitFor(() => expect(result.current.notFound).toBe(true));
     expect(result.current).toMatchObject({
         product: undefined,

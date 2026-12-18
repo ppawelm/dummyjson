@@ -3,7 +3,7 @@ import { act, cleanup, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { ApiError } from '@/lib/api-error';
 import { setAccessToken } from '@/lib/auth';
-import { useProductList } from '@/features/products/hooks/use-product-list';
+import { useProducts } from '@/features/products/hooks/use-products';
 import {
     withValues,
     type Product,
@@ -84,7 +84,7 @@ test('the brief scenario: an edited product leaves the filtered list and stays o
     const start = Date.now();
     const filters: ProductFilters = { category: 'beauty', page: 1 };
     const { result } = renderHookWithQuery(() => ({
-        list: useProductList(filters),
+        list: useProducts(filters),
         update: useUpdateProduct(),
     }));
     await waitFor(() => expect(result.current.list.data).toBeDefined());
@@ -197,7 +197,7 @@ test('a write that throws before its request leaves the product free to save aga
 test('a failed create removes the product from the list', async () => {
     const filters: ProductFilters = { page: 1 };
     const { result } = renderHookWithQuery(() => ({
-        list: useProductList(filters),
+        list: useProducts(filters),
         create: useCreateProduct(),
     }));
     await waitFor(() => expect(result.current.list.data).toBeDefined());
@@ -364,7 +364,7 @@ test('a second write to the same product is refused while the first runs', async
 test('deleting from a server page fills the page up and lowers the total by one', async () => {
     const filters: ProductFilters = { page: 1 };
     const { result } = renderHookWithQuery(() => ({
-        list: useProductList(filters),
+        list: useProducts(filters),
         remove: useDeleteProduct(),
     }));
     await waitFor(() => expect(result.current.list.data).toBeDefined());
