@@ -56,18 +56,21 @@ export function sortProducts(
     });
 }
 
+/** The page clamped to the pages that exist, of which there is always at least one. */
+export function pageInfo(
+    total: number,
+    page: number,
+): { page: number; pageCount: number } {
+    const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
+    return { page: Math.min(Math.max(1, page), pageCount), pageCount };
+}
+
 export function paginate<T>(
     items: T[],
     page: number,
 ): { rows: T[]; total: number; page: number; pageCount: number } {
     const total = items.length;
-    const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
-    const current = Math.min(Math.max(1, page), pageCount);
-    const start = (current - 1) * PAGE_SIZE;
-    return {
-        rows: items.slice(start, start + PAGE_SIZE),
-        total,
-        page: current,
-        pageCount,
-    };
+    const info = pageInfo(total, page);
+    const start = (info.page - 1) * PAGE_SIZE;
+    return { rows: items.slice(start, start + PAGE_SIZE), total, ...info };
 }

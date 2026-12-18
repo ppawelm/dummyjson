@@ -6,10 +6,10 @@ import {
 } from '@/lib/api-client/products/api';
 import type {
     ListRequest,
+    ListResponse,
     PageRequest,
 } from '@/features/products/model/list-request';
 import { PAGE_SIZE } from '@/features/products/model/product-filters';
-import type { ListResponse } from '@/features/products/model/product-list';
 import { productKeys } from './query-keys';
 
 // Each query function returns the model's types, so TypeScript reports it when the API client's `Product` and the

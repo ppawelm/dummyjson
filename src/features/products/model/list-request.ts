@@ -1,5 +1,10 @@
-import { normalizeSearch, type ProductFilters } from './product-filters';
-import type { SortBy, SortOrder } from './product-filters';
+import type { Product } from './product';
+import {
+    normalizeSearch,
+    type ProductFilters,
+    type SortBy,
+    type SortOrder,
+} from './product-filters';
 
 export type ListRequest =
     | {
@@ -13,6 +18,16 @@ export type ListRequest =
     | { kind: 'all' };
 
 export type PageRequest = Extract<ListRequest, { kind: 'page' }>;
+
+/** A page response names the request it answered, so it can tell whether it belongs to the view on screen. */
+export type ListResponse =
+    | {
+          kind: 'page';
+          request: PageRequest;
+          products: Product[];
+          total: number;
+      }
+    | { kind: 'full'; products: Product[] };
 
 export function chooseListRequest(
     filters: ProductFilters,
@@ -29,15 +44,6 @@ export function chooseListRequest(
     ) {
         return { kind: 'all' };
     }
-    const request: ListRequest = { kind: 'page', page: filters.page };
-    if (filters.category !== undefined) {
-        request.category = filters.category;
-    }
-    if (filters.sortBy !== undefined) {
-        request.sortBy = filters.sortBy;
-    }
-    if (filters.order !== undefined) {
-        request.order = filters.order;
-    }
-    return request;
+    const { category, sortBy, order, page } = filters;
+    return { kind: 'page', category, sortBy, order, page };
 }

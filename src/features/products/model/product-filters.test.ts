@@ -5,6 +5,7 @@ import type { Product } from './product';
 import {
     filterProducts,
     normalizeSearch,
+    pageInfo,
     paginate,
     sortProducts,
     type SortBy,
@@ -102,5 +103,11 @@ describe('product rules', () => {
             page: 1,
             pageCount: 1,
         });
+    });
+
+    test('pageInfo clamps the page and has at least one page', () => {
+        expect(pageInfo(21, 9)).toEqual({ page: 3, pageCount: 3 });
+        expect(pageInfo(0, 4)).toEqual({ page: 1, pageCount: 1 });
+        expect(pageInfo(20, 0)).toEqual({ page: 1, pageCount: 2 });
     });
 });
