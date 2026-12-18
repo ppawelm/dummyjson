@@ -1,16 +1,11 @@
-import { QueryClientProvider } from '@tanstack/react-query';
-import {
-    cleanup,
-    fireEvent,
-    render,
-    screen,
-    waitFor,
-} from '@testing-library/react';
-import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import { createMemoryRouter, RouterProvider } from 'react-router';
+import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
+import { afterEach, beforeAll, beforeEach, expect, test, vi } from 'vitest';
 import { setAccessToken } from '@/lib/auth';
-import { createQueryClient } from '@/lib/query-client';
+import { preloadRoutes } from '@/testing/preload-routes';
+import { renderApp } from '@/testing/render-app';
 import { routes } from '../router';
+
+beforeAll(() => preloadRoutes(routes), 30_000);
 
 const fetchMock = vi.fn<typeof fetch>();
 
@@ -34,17 +29,10 @@ afterEach(() => {
 });
 
 async function logInFrom(url: string) {
-    const router = createMemoryRouter(routes, { initialEntries: [url] });
-    render(
-        <QueryClientProvider client={createQueryClient()}>
-            <RouterProvider router={router} />
-        </QueryClientProvider>,
-    );
-    // Lazy pages can take over a second to load while the whole suite runs.
-    fireEvent.change(
-        await screen.findByLabelText('Username', {}, { timeout: 5000 }),
-        { target: { value: 'emilys' } },
-    );
+    const router = renderApp(url);
+    fireEvent.change(await screen.findByLabelText('Username'), {
+        target: { value: 'emilys' },
+    });
     fireEvent.change(screen.getByLabelText('Password'), {
         target: { value: 'emilyspass' },
     });
@@ -54,15 +42,12 @@ async function logInFrom(url: string) {
 
 test('logging in returns to from', async () => {
     const router = await logInFrom('/login?from=%2Fproducts%2Fnew');
-    await waitFor(
-        () => expect(router.state.location.pathname).toBe('/products/new'),
-        { timeout: 5000 },
+    await waitFor(() =>
+        expect(router.state.location.pathname).toBe('/products/new'),
     );
-}, 10_000);
+});
 
 test('logging in with an unsafe from goes to /', async () => {
     const router = await logInFrom('/login?from=%2F%2Fevil.example');
-    await waitFor(() => expect(router.state.location.pathname).toBe('/'), {
-        timeout: 5000,
-    });
-}, 10_000);
+    await waitFor(() => expect(router.state.location.pathname).toBe('/'));
+});
