@@ -20,7 +20,11 @@ export function AppLayout() {
         <AppShell
             links={links}
             actions={
-                <button type="button" onClick={handleLogOut}>
+                <button
+                    type="button"
+                    onClick={handleLogOut}
+                    className="rounded border border-gray-400 px-3 py-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
+                >
                     Log out
                 </button>
             }
