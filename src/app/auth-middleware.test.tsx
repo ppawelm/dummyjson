@@ -1,19 +1,26 @@
-import { render, waitFor } from '@testing-library/react';
+import { cleanup, render, waitFor } from '@testing-library/react';
 import { afterEach, expect, test } from 'vitest';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { setAccessToken } from '@/lib/auth';
 import { routes } from './router';
 
-afterEach(() => setAccessToken(null));
+afterEach(() => {
+    cleanup();
+    setAccessToken(null);
+});
 
 /** Opens `url` in a memory router with the app's routes, and waits until the navigation has finished. */
 async function open(url: string) {
     const router = createMemoryRouter(routes, { initialEntries: [url] });
     render(<RouterProvider router={router} />);
-    await waitFor(() => {
-        expect(router.state.initialized).toBe(true);
-        expect(router.state.navigation.state).toBe('idle');
-    });
+    // Lazy pages can take over a second to load while the whole suite runs.
+    await waitFor(
+        () => {
+            expect(router.state.initialized).toBe(true);
+            expect(router.state.navigation.state).toBe('idle');
+        },
+        { timeout: 5000 },
+    );
     return router.state.location;
 }
 
