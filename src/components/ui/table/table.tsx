@@ -64,6 +64,8 @@ type TableProps<T, TId extends string> = {
     loading?: boolean;
     /** How many skeleton rows to show. Default 5. */
     loadingRows?: number;
+    /** Tells screen readers about `loading`. Default `true`. Turn it off when the page has its own live region for it. */
+    announceLoading?: boolean;
     /**
      * The rows are from before and new ones are loading: they're faded and can't be used. The headings and the `empty`
      * slot stay usable. Ignored while `loading`.
@@ -98,6 +100,7 @@ function Table<T, TId extends string>({
     getRowKey,
     loading = false,
     loadingRows = 5,
+    announceLoading = true,
     updating = false,
     empty,
     sort,
@@ -116,6 +119,7 @@ function Table<T, TId extends string>({
                 getRowKey={getRowKey}
                 loading={loading}
                 loadingRows={loadingRows}
+                announceLoading={announceLoading}
                 updating={updating}
                 empty={empty}
                 mobileItemRenderer={mobileItemRenderer}
@@ -212,9 +216,11 @@ function Table<T, TId extends string>({
 
     return (
         <div className="overflow-x-auto rounded-xl border">
-            <p role="status" className="sr-only">
-                {loading ? `Loading ${caption.toLowerCase()}` : ''}
-            </p>
+            {announceLoading && (
+                <p role="status" className="sr-only">
+                    {loading ? `Loading ${caption.toLowerCase()}` : ''}
+                </p>
+            )}
             <table className="w-full" aria-busy={loading || stale || undefined}>
                 <caption className="sr-only">{caption}</caption>
                 <thead className="border-b">

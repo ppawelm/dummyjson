@@ -49,16 +49,13 @@ export function ProductList({
             ? undefined
             : list.data;
     const updating = list.isPlaceholderData;
+    const refreshFailed = data !== undefined && list.refetchFailed;
 
     const countText = () => {
         if (list.isError) {
             return null;
         }
-        if (!data) {
-            // The table announces this one.
-            return <span aria-hidden>Loading products…</span>;
-        }
-        return updating
+        return !data || updating
             ? 'Loading products…'
             : countLabel(data.page, pageSize, data.rows.length, data.total);
     };
@@ -101,12 +98,18 @@ export function ProductList({
             >
                 {countText()}
             </Text>
-            {data && list.refetchFailed && (
-                <Alert kind="warning" role="status">
-                    Could not refresh the products. You're seeing the last
-                    loaded list.
-                </Alert>
-            )}
+            {/* Always in the page, because some screen readers skip a live region that arrives with its text. */}
+            <div
+                role="status"
+                className={refreshFailed ? undefined : 'sr-only'}
+            >
+                {refreshFailed && (
+                    <Alert kind="warning">
+                        Could not refresh the products. You're seeing the last
+                        loaded list.
+                    </Alert>
+                )}
+            </div>
             {list.isError ? (
                 <div className="rounded-xl border md:py-2">
                     <EmptyState
@@ -125,6 +128,7 @@ export function ProductList({
                 <ProductTable
                     rows={data?.rows ?? []}
                     loading={!data}
+                    announceLoading={false}
                     updating={updating}
                     empty={
                         <EmptyState

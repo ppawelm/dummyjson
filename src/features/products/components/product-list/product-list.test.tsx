@@ -95,15 +95,13 @@ test('shows the count, the rows and the page buttons', () => {
     expect(button('Page 20')).toBeInTheDocument();
 });
 
-test('loading shows grey rows and no page buttons, and only the table announces it', () => {
+test('loading shows grey rows and no page buttons, and only the count line announces it', () => {
     const { countLine } = setup({ list: pending });
 
-    expect(within(countLine()).getByText('Loading products…')).toHaveAttribute(
-        'aria-hidden',
-        'true',
-    );
-    expect(countLine().children).toHaveLength(1);
-    expect(screen.getByText('Loading products')).toHaveRole('status');
+    expect(countLine()).toHaveTextContent(/^Loading products…$/);
+    expect(countLine().children).toHaveLength(0);
+    expect(screen.getAllByText(/Loading products/)).toEqual([countLine()]);
+    expect(screen.getByRole('table')).toHaveAttribute('aria-busy', 'true');
     expect(screen.getAllByRole('row', { hidden: true })).toHaveLength(6);
     expect(pagination()).toBeNull();
 });
@@ -195,33 +193,28 @@ test('a load error replaces the table: "Try again" loads again and moves focus t
     expect(refetch).toHaveBeenCalledOnce();
     expect(line).toHaveFocus();
 
-    // The same element stays in the page, or focus would be lost here.
+    // The same element goes from empty to this text while it has focus, so screen readers hear it.
     update({ list: pending });
     expect(line).toHaveFocus();
+    expect(line).toHaveTextContent(/^Loading products…$/);
 });
 
-test('a failed refresh shows a warning, and the rows stay usable', async () => {
+test('a failed refresh is announced by a region that was already there, and the rows stay usable', async () => {
     const onDelete = vi.fn();
-    const { user } = setup({
-        list: { ...loaded, refetchFailed: true },
-        onDelete,
-    });
+    const { user, countLine, update } = setup({ onDelete });
+    const regions = screen.getAllByRole('status');
+    expect(regions).toHaveLength(2);
+    const region = regions.find((element) => element !== countLine())!;
+    expect(region).toBeEmptyDOMElement();
 
-    expect(
-        screen.getByText(
-            "Could not refresh the products. You're seeing the last loaded list.",
-        ).parentElement,
-    ).toHaveRole('status');
+    update({ list: { ...loaded, refetchFailed: true } });
+    expect(region).toHaveTextContent(
+        "Could not refresh the products. You're seeing the last loaded list.",
+    );
+    expect(screen.getAllByRole('status')).toEqual([countLine(), region]);
 
     await user.click(button(`Delete ${products[0].title}`));
     expect(onDelete).toHaveBeenCalledExactlyOnceWith(products[0]);
-});
-
-test('a failed refresh while updating keeps both the warning and the rows', () => {
-    setup({ list: { ...updating, refetchFailed: true } });
-
-    expect(screen.getByText(/^Could not refresh/)).toBeInTheDocument();
-    expect(screen.getByText(products[0].title)).toBeInTheDocument();
 });
 
 test('changing the page scrolls to the count line and leaves focus on the button', async () => {

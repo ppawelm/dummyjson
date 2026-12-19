@@ -224,6 +224,14 @@ test('loading is announced', () => {
     expect(screen.getByRole('status')).toBeEmptyDOMElement();
 });
 
+test('with announceLoading off, the page announces the loading, and the table is still busy', () => {
+    renderTable({ loading: true, announceLoading: false });
+
+    expect(screen.queryByRole('status')).toBeNull();
+    expect(screen.queryByText('Loading people')).toBeNull();
+    expect(screen.getByRole('table')).toHaveAttribute('aria-busy', 'true');
+});
+
 test("empty shows when there are no rows and the table isn't loading", () => {
     const { rerender } = renderTable({
         rows: [],
@@ -444,6 +452,16 @@ test('phone loading hides the cards', () => {
         />,
     );
     expect(screen.getAllByText('sk')).toHaveLength(3);
+});
+
+test('phone with announceLoading off does not announce the loading, and the list is still busy', () => {
+    renderPhone({ loading: true, announceLoading: false });
+
+    expect(screen.queryByRole('status')).toBeNull();
+    expect(screen.getByRole('list', { name: 'People' })).toHaveAttribute(
+        'aria-busy',
+        'true',
+    );
 });
 
 test('phone, while updating, the list is inert and faded', () => {

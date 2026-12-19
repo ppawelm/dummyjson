@@ -13,6 +13,7 @@ type TableMobileListProps<T, TId extends string> = {
     getRowKey: (row: T) => Key;
     loading: boolean;
     loadingRows: number;
+    announceLoading: boolean;
     updating: boolean;
     empty?: ReactNode;
     mobileItemRenderer?: (row: T) => ReactNode;
@@ -35,6 +36,7 @@ export function TableMobileList<T, TId extends string>({
     getRowKey,
     loading,
     loadingRows,
+    announceLoading,
     updating,
     empty,
     mobileItemRenderer,
@@ -85,9 +87,11 @@ export function TableMobileList<T, TId extends string>({
 
     return (
         <div>
-            <p role="status" className="sr-only">
-                {loading ? `Loading ${caption.toLowerCase()}` : ''}
-            </p>
+            {announceLoading && (
+                <p role="status" className="sr-only">
+                    {loading ? `Loading ${caption.toLowerCase()}` : ''}
+                </p>
+            )}
             {list()}
         </div>
     );

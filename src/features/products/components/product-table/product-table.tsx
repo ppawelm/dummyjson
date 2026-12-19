@@ -24,6 +24,8 @@ type ProductColumnId = 'image' | 'title' | 'category' | 'price' | 'actions';
 type ProductTableProps = {
     rows: readonly ProductRow[];
     loading?: boolean;
+    /** Tells screen readers about `loading`. Default `true`. Turn it off when the page has its own live region for it. */
+    announceLoading?: boolean;
     /** The rows are from before and new ones are loading: they're faded and can't be used. */
     updating?: boolean;
     /** Shown when there are no products and the table isn't loading. */
@@ -146,6 +148,7 @@ function fromTableSort({
 export function ProductTable({
     rows,
     loading,
+    announceLoading,
     updating,
     empty,
     categoryName,
@@ -160,6 +163,7 @@ export function ProductTable({
             rows={rows}
             getRowKey={(product) => product.id}
             loading={loading}
+            announceLoading={announceLoading}
             updating={updating}
             empty={empty}
             sort={toTableSort(sort)}

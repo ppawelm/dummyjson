@@ -111,22 +111,23 @@ export const Default = meta.story({
         await expect(
             canvas.getByText('Showing 1–10 of 195 products'),
         ).toHaveRole('status');
-        await userEvent.click(
-            canvas.getByRole('button', { name: 'Delete Banana Bread' }),
-        );
+        const deleteButton = canvas.getByRole('button', {
+            name: 'Delete Banana Bread',
+        });
+        await userEvent.click(deleteButton);
         await expect(args.onDelete).toHaveBeenCalledWith(changedPage[0]);
+        deleteButton.blur();
     },
 });
 
-/** Nothing to show yet. The table tells screen readers, so the count line is hidden from them. */
+/** Nothing to show yet. The count line tells screen readers, so the table doesn't. */
 export const Loading = meta.story({
     args: { list: { ...loaded, data: undefined, isPending: true } },
     play: async ({ canvas }) => {
-        await expect(canvas.getByText('Loading products…')).toHaveAttribute(
-            'aria-hidden',
-            'true',
+        await expect(canvas.getByText('Loading products…')).toHaveRole(
+            'status',
         );
-        await expect(canvas.getByText('Loading products')).toHaveRole('status');
+        await expect(canvas.getAllByText(/Loading products/)).toHaveLength(1);
         await expect(
             canvas.queryByRole('navigation', { name: 'Pagination' }),
         ).toBeNull();
@@ -152,8 +153,10 @@ export const Updating = meta.story({
         // Going back to page 1 leaves the story as it is in Figma.
         await userEvent.click(canvas.getByRole('button', { name: 'Next' }));
         await expect(args.onPageChange).toHaveBeenLastCalledWith(2);
-        await userEvent.click(canvas.getByRole('button', { name: 'Previous' }));
+        const previous = canvas.getByRole('button', { name: 'Previous' });
+        await userEvent.click(previous);
         await expect(args.onPageChange).toHaveBeenLastCalledWith(1);
+        previous.blur();
     },
 });
 
@@ -200,7 +203,8 @@ export const LoadError = meta.story({
             canvas.getByRole('button', { name: 'Try again' }),
         );
         await expect(args.list.refetch).toHaveBeenCalled();
-        await expect(canvas.getByRole('status')).toHaveFocus();
+        const [countLine] = canvas.getAllByRole('status');
+        await expect(countLine).toHaveFocus();
     },
 });
 
@@ -208,10 +212,12 @@ export const RefreshFailed = meta.story({
     args: { list: { ...loaded, refetchFailed: true } },
     play: async ({ canvas }) => {
         await expect(
-            canvas.getByText(
-                "Could not refresh the products. You're seeing the last loaded list.",
-            ).parentElement,
-        ).toHaveRole('status');
+            canvas
+                .getByText(
+                    "Could not refresh the products. You're seeing the last loaded list.",
+                )
+                .closest('[role="status"]'),
+        ).toBeVisible();
         await expect(
             canvas.getByText('Showing 1–10 of 195 products'),
         ).toHaveRole('status');

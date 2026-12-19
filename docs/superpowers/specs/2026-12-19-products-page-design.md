@@ -118,8 +118,8 @@ The count has no full stop in the app. Categories show their readable name every
 | Product deleted     | The row is gone at once. The toast comes when the request succeeds                 | The count line                                                                         |
 | Product not deleted | The row is back, with an error toast                                               | Stays on the count line                                                                |
 
-- The count line is a live region, so screen readers hear a new count after a search, a delete or a page change. While
-  the grey rows show, the table announces the loading instead, so it isn't said twice. ‡
+- The count line is a live region, so screen readers hear a new count after a search, a delete or a page change. It
+  also says "Loading products…" itself, while the grey rows or the faded old rows show. The table stays silent. ‡
 - Grey rows are never shown for another page, sort order, category or price. Those keep the old rows (ADR 00007). Today the data
   layer shows grey rows after a price limit is removed, so that gets fixed. A title search never borrows rows. ‡
 - The old rows never have a "New" or "Edited" badge: after a local change the app already holds all products, so another page
