@@ -1,0 +1,73 @@
+import { Toast as ToastPrimitive } from '@base-ui/react/toast';
+import type { ReactNode } from 'react';
+import {
+    CloseIcon,
+    SuccessIcon,
+    WarningIcon,
+} from '@/components/ui/icons/icons';
+
+type ToastMessage = { title: string; description?: string };
+
+const manager = ToastPrimitive.createToastManager();
+
+/** Shows a toast from anywhere in the app. The app needs one `Toaster` around it. */
+const toast = {
+    success: (message: ToastMessage) =>
+        manager.add({ ...message, type: 'success' }),
+    /** Screen readers read it out right away, instead of waiting for a pause. */
+    error: (message: ToastMessage) =>
+        manager.add({ ...message, type: 'error', priority: 'high' }),
+};
+
+function ToastList() {
+    const { toasts } = ToastPrimitive.useToastManager();
+
+    return toasts.map((item) => (
+        <ToastPrimitive.Root
+            key={item.id}
+            toast={item}
+            className="rounded-xl border bg-background shadow-lg transition duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring data-ending-style:opacity-0 data-limited:hidden data-starting-style:translate-y-4 data-starting-style:opacity-0 motion-reduce:transition-none"
+        >
+            <ToastPrimitive.Content className="flex gap-2 p-4">
+                {item.type === 'error' ? (
+                    <WarningIcon
+                        aria-hidden
+                        className="mt-0.5 size-4 shrink-0 text-destructive"
+                    />
+                ) : (
+                    <SuccessIcon
+                        aria-hidden
+                        className="mt-0.5 size-4 shrink-0 text-success"
+                    />
+                )}
+                <div className="flex min-w-0 flex-1 flex-col gap-1">
+                    <ToastPrimitive.Title className="text-label" />
+                    <ToastPrimitive.Description className="text-muted-foreground" />
+                </div>
+                <ToastPrimitive.Close
+                    aria-label="Close"
+                    // The button is larger than its icon, so it's easier to tap.
+                    className="-m-2.5 flex size-9 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+                >
+                    <CloseIcon aria-hidden className="size-4" />
+                </ToastPrimitive.Close>
+            </ToastPrimitive.Content>
+        </ToastPrimitive.Root>
+    ));
+}
+
+/** Goes around the app once, and shows its toasts. They close after 4 seconds, but wait while hovered or focused. */
+function Toaster({ children }: { children?: ReactNode }) {
+    return (
+        <ToastPrimitive.Provider toastManager={manager} timeout={4000}>
+            {children}
+            <ToastPrimitive.Portal>
+                <ToastPrimitive.Viewport className="fixed inset-x-4 bottom-4 z-50 flex flex-col gap-2 md:left-auto md:w-90">
+                    <ToastList />
+                </ToastPrimitive.Viewport>
+            </ToastPrimitive.Portal>
+        </ToastPrimitive.Provider>
+    );
+}
+
+export { toast, Toaster };
