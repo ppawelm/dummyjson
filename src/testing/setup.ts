@@ -2,12 +2,16 @@ import '@testing-library/jest-dom/vitest';
 import { cleanup } from '@testing-library/react';
 import { afterAll, afterEach, beforeAll } from 'vitest';
 import { server } from '@/testing/server';
+import { installMatchMedia, resetViewport } from '@/testing/viewport';
+
+installMatchMedia();
 
 // A request with no fake response is an error, so no test reaches the real API by accident.
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
 
 afterEach(() => {
     cleanup();
+    resetViewport();
     server.resetHandlers();
 });
 
