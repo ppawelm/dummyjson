@@ -45,6 +45,39 @@ and a short architecture overview.
   create, update and delete; confirmation before delete; keyboard operability; labeled fields. Debouncing the title
   search is encouraged.
 
+## Figma comes first for UI components
+
+Every component drawn in Figma must match its code one to one: the same components, names, variants (as props),
+slots, text styles, colors, spacing, corners and states. This covers `src/components/ui`, `src/components/layouts` and
+the components in `src/features/*/components`.
+
+**Whenever a UI component is added, changed, split or removed, update Figma first**, then change the code to match.
+Before calling the work done, screenshot the component's stories and compare them with its Figma node. If they differ,
+fix whichever side is wrong and compare again. Don't let code introduce a variant, prop or look that Figma doesn't have.
+
+Figma file: [dummyjson](https://www.figma.com/design/RzpYL4s3ZIFirMr1mCqTjc) (file key `RzpYL4s3ZIFirMr1mCqTjc`). It
+may not open for everyone. Pages:
+
+- [Foundations (draft)](https://www.figma.com/design/RzpYL4s3ZIFirMr1mCqTjc?node-id=64-2): colors, spacing, corners,
+  typography ([text styles](https://www.figma.com/design/RzpYL4s3ZIFirMr1mCqTjc?node-id=64-96))
+- [Components · Basics (draft)](https://www.figma.com/design/RzpYL4s3ZIFirMr1mCqTjc?node-id=70-2): icons, button,
+  icon button, badge, thumbnail, text link, card, pagination
+- [Components · Forms (draft)](https://www.figma.com/design/RzpYL4s3ZIFirMr1mCqTjc?node-id=76-447): input, select,
+  textarea, field, image URL row, price range
+- [Components · Feedback (draft)](https://www.figma.com/design/RzpYL4s3ZIFirMr1mCqTjc?node-id=76-449): alert, toast,
+  tooltip, [dialog](https://www.figma.com/design/RzpYL4s3ZIFirMr1mCqTjc?node-id=119-51),
+  [confirm dialog](https://www.figma.com/design/RzpYL4s3ZIFirMr1mCqTjc?node-id=74-249), empty state,
+  skeleton
+- [Components · Page parts (draft)](https://www.figma.com/design/RzpYL4s3ZIFirMr1mCqTjc?node-id=76-451): app header,
+  page header
+- [Components · Table (draft)](https://www.figma.com/design/RzpYL4s3ZIFirMr1mCqTjc?node-id=133-706): the generic
+  [table](https://www.figma.com/design/RzpYL4s3ZIFirMr1mCqTjc?node-id=122-200), table header cell, table cell
+- [Components · Product parts (draft)](https://www.figma.com/design/RzpYL4s3ZIFirMr1mCqTjc?node-id=76-453): filter
+  bar, product status badge, [product table](https://www.figma.com/design/RzpYL4s3ZIFirMr1mCqTjc?node-id=123-1026),
+  product card, image gallery, details row
+- [Sketches (draft)](https://www.figma.com/design/RzpYL4s3ZIFirMr1mCqTjc?node-id=0-1): page wireframes
+- [Architecture (draft)](https://www.figma.com/design/RzpYL4s3ZIFirMr1mCqTjc?node-id=16-2): the options in ADR 00002
+
 ## Architecture decisions
 
 Record architecture and technology decisions (tooling, libraries, structure, token storage, caching policy) with the
