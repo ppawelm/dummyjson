@@ -15,3 +15,6 @@ export type ProductUpdate = { id: number; values: ProductValues };
 export function withValues(id: number, values: ProductValues): Product {
     return { ...values, id, thumbnail: values.images[0] ?? '' };
 }
+
+/** Created or edited in this session. DummyJSON doesn't keep these changes. */
+export type ProductStatus = 'new' | 'edited';
