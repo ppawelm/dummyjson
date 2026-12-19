@@ -1,0 +1,14 @@
+{
+    "mcpServers": {
+        "storybook": {
+            "url": "http://localhost:6006/mcp",
+            "type": "http"
+        },
+        "playwright": {
+            "type": "stdio",
+            "command": "npx",
+            "args": ["@playwright/mcp@latest"],
+            "env": {}
+        }
+    }
+}

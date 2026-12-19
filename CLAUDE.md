@@ -78,6 +78,27 @@ may not open for everyone. Pages:
 - [Sketches (draft)](https://www.figma.com/design/RzpYL4s3ZIFirMr1mCqTjc?node-id=0-1): page wireframes
 - [Architecture (draft)](https://www.figma.com/design/RzpYL4s3ZIFirMr1mCqTjc?node-id=16-2): the options in ADR 00002
 
+## Storybook and Playwright MCP servers
+
+Use these to reuse components and to check UI work in a real browser. They don't replace the Vitest tests (ADR 00011).
+
+**Storybook** (`.mcp.json`, served by `@storybook/addon-mcp`) only works while `npm run storybook` is running on port 6006. If its tools are missing, start Storybook, then ask the user to reconnect with `/mcp`.
+
+- Before writing UI, look up existing components and their props with `docs-list` and `docs-show`. Don't guess props or
+  story IDs.
+- After a change, find the affected stories with `stories-changed` or `stories-find-by-component`.
+- Figma still comes first: a component that Storybook lacks gets drawn in Figma before it's coded.
+
+**Playwright** (`.mcp.json`) starts by itself through `npx`. Claude Code asks you to approve it the first time.
+
+- To screenshot a story for the Figma comparison, open
+  `http://localhost:6006/iframe.html?id=<story-id>&viewMode=story`, which shows the story without Storybook's own UI.
+- Set the width with `browser_resize`, because the story's viewport setting doesn't apply there. Check 320 px, and a
+  desktop width too if the layout changes.
+- Use it on the running app (`npm run dev`) to check whole flows: login, filters kept in the URL after a refresh, the
+  create, edit and delete toasts, and keyboard use.
+- Save screenshots in `.playwright-mcp/`, which Git ignores.
+
 ## Architecture decisions
 
 Record architecture and technology decisions (tooling, libraries, structure, token storage, caching policy) with the
