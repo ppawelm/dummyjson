@@ -1,6 +1,6 @@
 ---
-status: proposed # proposed | accepted | rejected | deprecated | superseded by ADR-NNNNN
-date: 2026-12-18 # when the record was last updated
+status: accepted # proposed | accepted | rejected | deprecated | superseded by ADR-NNNNN
+date: 2026-12-19 # when the record was last updated
 decision-makers: pawel
 ---
 
@@ -87,6 +87,8 @@ columns are ever needed. C and D keep the three-way repetition that started this
 
 Chosen option: "A. A hand-written `Table<T>` driven by a column config", because it makes adding a list of other things
 a matter of writing a column config, without a new dependency (decision-maker, 2026-12-18).
+
+The decision-maker accepted this record on 2026-12-19, with the table and its tests in place.
 
 ### Consequences
 
