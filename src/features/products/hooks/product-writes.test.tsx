@@ -500,3 +500,15 @@ test("delete callbacks receive the deleted product's id", async () => {
     await act(() => result.current.mutateAsync(1));
     expect(onSuccess).toHaveBeenCalledWith(1);
 });
+
+test('useDeleteProduct loads the full list only when asked, and once while it is fresh', async () => {
+    const { result } = renderHookWithQuery(() => useDeleteProduct());
+    await settle();
+    expect(fake.requests).toEqual([]);
+
+    act(() => result.current.prefetch());
+    await settle();
+    act(() => result.current.prefetch());
+    await settle();
+    expect(fake.requests).toEqual(['GET /auth/products?limit=0']);
+});
