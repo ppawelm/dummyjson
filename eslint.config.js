@@ -7,6 +7,18 @@ import eslintConfigPrettier from 'eslint-config-prettier/flat';
 import { defineConfig, globalIgnores } from 'eslint/config';
 import boundariesConfig from './eslint.boundaries.js';
 
+const ICONS_FILE = 'src/components/ui/icons/icons.ts';
+
+// ADR 00010: icons come from one file, under the Figma names.
+const iconPackage = {
+    name: 'lucide-react',
+    message:
+        'Import icons from @/components/ui/icons/icons, which uses the Figma names. To add an icon, add it there and in Figma.',
+};
+const iconSubpaths = {
+    group: ['lucide-react/*'],
+    message: 'Import icons from @/components/ui/icons/icons.',
+};
 const cnPackage = {
     name: 'cn',
     message:
@@ -17,8 +29,8 @@ const queryPackage = {
     message:
         'Only lib/, app/ and features/*/api may import TanStack Query (ADR 00002).',
 };
-const restrictImports = (paths) => ({
-    'no-restricted-imports': ['error', { paths }],
+const restrictImports = (paths, patterns) => ({
+    'no-restricted-imports': ['error', { paths, patterns }],
 });
 
 export default defineConfig([
@@ -39,15 +51,19 @@ export default defineConfig([
     // A later no-restricted-imports replaces an earlier one, so each block repeats the ones that still apply.
     {
         files: ['src/**/*.{ts,tsx}'],
-        rules: restrictImports([cnPackage]),
+        ignores: [ICONS_FILE],
+        rules: restrictImports([iconPackage, cnPackage], [iconSubpaths]),
     },
     {
         files: [
             'src/features/*/{components,hooks,stores,model}/**',
             'src/components/**',
         ],
-        ignores: ['**/*.test.{ts,tsx}'],
-        rules: restrictImports([cnPackage, queryPackage]),
+        ignores: ['**/*.test.{ts,tsx}', ICONS_FILE],
+        rules: restrictImports(
+            [iconPackage, cnPackage, queryPackage],
+            [iconSubpaths],
+        ),
     },
     // Turns off ESLint rules that conflict with Prettier, so only the exceptions below may follow it.
     eslintConfigPrettier,
