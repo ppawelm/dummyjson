@@ -62,6 +62,7 @@ async function open(search = '', { strict = false } = {}) {
 
     return {
         result,
+        router,
         /** Every change of the location so far, such as `PUSH /?page=2`. */
         steps,
         url: () =>
@@ -233,6 +234,53 @@ test('Back drops what was typed', async () => {
     ]);
 });
 
+test('a choice after Back builds on the older view', async () => {
+    const page = await open('?category=beauty');
+    await change(page, (state) =>
+        state.changeFilters({ category: 'groceries' }),
+    );
+    await page.go(-1);
+    await change(page, (state) => state.changeSort('price-asc'));
+    expect(page.url()).toBe('/?category=beauty&sortBy=price');
+    expect(page.result.current.values.category).toBe('beauty');
+});
+
+// React can show a change when the next one is already on its way. An `act` that isn't awaited shows what the router has
+// done so far, and leaves the navigation it started unfinished.
+test('a choice that arrives while a newer one is on its way loses nothing', async () => {
+    const page = await open();
+    const { result, router } = page;
+    await type(page, 'red ');
+    act(() => result.current.changeSort('price-asc'));
+    // The router gets there in microtasks, so React has had no time to show it.
+    while (router.state.location.search === '') {
+        await Promise.resolve();
+    }
+    expect(result.current.filters.sortBy).toBeUndefined();
+
+    act(() => result.current.changePageSize(20));
+    expect(result.current.filters).toMatchObject({ sortBy: 'price' });
+    expect(result.current.filters.pageSize).toBeUndefined();
+    await act(async () => {});
+
+    expect(page.url()).toBe('/?q=red&sortBy=price&pageSize=20');
+    expect(result.current.values.search).toBe('red ');
+});
+
+test('correctPage does not stop Back within the list', async () => {
+    const page = await open('?category=beauty');
+    await change(page, (state) =>
+        state.changeFilters({ category: 'groceries' }),
+    );
+
+    act(() => void page.router.navigate(-1));
+    act(() => page.result.current.correctPage(3));
+    await act(async () => {});
+
+    expect(page.url()).toBe('/?category=beauty');
+    expect(page.steps.at(-1)).toBe('POP /?category=beauty');
+});
+
 test('what was typed does not stop a page that loads slowly', async () => {
     const page = await open();
     await type(page, 'red');
@@ -271,6 +319,13 @@ test('correctPage does not undo a choice made just before it', async () => {
         state.correctPage(3);
     });
     expect(page.url()).toBe('/?category=beauty');
+});
+
+test('correctPage still works after a choice has arrived', async () => {
+    const page = await open('?page=99');
+    await change(page, (state) => state.changePage(98));
+    await change(page, (state) => state.correctPage(3));
+    expect(page.steps).toEqual(['PUSH /?page=98', 'REPLACE /?page=3']);
 });
 
 test("a wrong price range keeps the list's prices", async () => {
