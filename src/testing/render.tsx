@@ -3,16 +3,19 @@ import type { ReactElement } from 'react';
 import { MemoryRouter } from 'react-router';
 import { RouterLink } from '@/app/router-link';
 import { LinkProvider } from '@/components/ui/link-provider/link-provider';
+import { TooltipProvider } from '@/components/ui/tooltip/tooltip';
 
 /**
- * Renders a component for a test, with the providers the app has around it: a router at `/`, and the router's link for
- * `TextLink` and `ButtonLink`.
+ * Renders a component for a test, with the providers the app has around it: a router at `/`, the router's link for
+ * `TextLink` and `ButtonLink`, and tooltips. Tooltips open without the hover delay, so tests don't wait.
  */
 function render(ui: ReactElement) {
     return renderWithTestingLibrary(ui, {
         wrapper: ({ children }) => (
             <MemoryRouter>
-                <LinkProvider component={RouterLink}>{children}</LinkProvider>
+                <LinkProvider component={RouterLink}>
+                    <TooltipProvider delay={0}>{children}</TooltipProvider>
+                </LinkProvider>
             </MemoryRouter>
         ),
     });

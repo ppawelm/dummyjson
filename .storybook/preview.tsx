@@ -4,17 +4,20 @@ import { definePreview } from '@storybook/react-vite';
 import { MemoryRouter } from 'react-router';
 import { RouterLink } from '../src/app/router-link';
 import { LinkProvider } from '../src/components/ui/link-provider/link-provider';
+import { TooltipProvider } from '../src/components/ui/tooltip/tooltip';
 import '../src/index.css';
 
 export default definePreview({
     addons: [addonDocs(), addonA11y()],
-    // The app's providers: a router, and the router's link for TextLink and ButtonLink (ADR 00013).
+    // The app's providers: a router, the router's link for TextLink and ButtonLink (ADR 00013), and tooltip timing.
     // Stories don't add their own router, because a router inside a router throws.
     decorators: [
         (Story) => (
             <MemoryRouter>
                 <LinkProvider component={RouterLink}>
-                    <Story />
+                    <TooltipProvider>
+                        <Story />
+                    </TooltipProvider>
                 </LinkProvider>
             </MemoryRouter>
         ),
