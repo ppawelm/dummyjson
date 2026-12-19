@@ -3,7 +3,7 @@ import { NavLink } from 'react-router';
 
 type AppShellProps = {
     links: { to: string; label: string }[];
-    /** Controls shown in the header after the navigation, such as a log out button. */
+    /** Controls shown in the header after the navigation, such as a sign out button. */
     actions?: ReactNode;
     children: ReactNode;
 };

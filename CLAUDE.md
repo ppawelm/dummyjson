@@ -8,9 +8,34 @@ This is a take-home assignment: a React product catalog backed by the DummyJSON 
 `take-home-asignment.txt` (the filename's spelling is intentional; don't rename it). Read it before making scope or
 behavior decisions.
 
-**No application code exists yet**: there's no `package.json`. Once the
-project is scaffolded, replace this section with the real npm scripts (dev, build, lint, format, test, single test)
-and a short architecture overview.
+Scripts (npm only):
+
+- `npm run dev` starts Vite. `npm run build` runs `tsc -b` and then `vite build`. `npm run preview` serves the build.
+- `npm run lint` (ESLint), `npm run format` (Prettier, writes), `npm run format:check`.
+- `npm test` runs Vitest once. One file: `npx vitest run src/app/app-layout.test.tsx`. One test: add `-t "name"`.
+- `npm run storybook` serves Storybook on port 6006. `npm run build-storybook` builds it.
+- A Husky pre-commit hook runs lint, the format check and the tests.
+
+Architecture: feature folders, following Bulletproof React ([ADR 00002](.ADL/00002-application-architecture-and-directory-structure.md)).
+The import rules are enforced by `eslint.boundaries.js` ([ADR 00003](.ADL/00003-architecture-linter.md)), so lint fails on a
+wrong import. The reasons for each choice are in the ADRs in `.ADL/`.
+
+- `src/app`: the entry providers, `router.tsx`, the layouts, the sign-out and session-expiry logic, and `routes/`, one lazy
+  page file per route. Only `router.tsx` imports route files, and only with `import()`.
+- `src/features/<name>/`: `api/` (TanStack Query calls to the server), `hooks/` (the feature's public face), `model/`
+  (plain TypeScript, no npm imports), `components/`, and `stores/` (products only). A feature may not import another
+  feature, and pages and components use `hooks/`, never `api/` or `stores/`.
+- `src/components/ui` and `src/components/layouts`: shared components. They know nothing about features or data.
+- `src/lib`: the API client (only a feature's `api/` may import it), the token in `auth.ts` and the query client.
+  `src/config`: paths and other constants. `src/testing`: the fake API and render helpers, for tests only.
+
+Data flow: a feature's `api/` fetches through `src/lib/api-client`, its `hooks/` combine the result with the session's
+local changes (`stores/`) using the pure functions in `model/`, and routes and components read only the hooks.
+
+Status: the shared components, auth (the token, route guards, session expiry), the login form and the products data layer
+(queries, filtering, local changes, writes) are built. The pages in `src/app/routes` for products, new product, edit
+product and product details are still placeholders that render only a heading, and there is no `e2e/` folder yet. The
+login page is being rebuilt to the Figma design.
 
 ## Fixed requirements from the brief
 
@@ -61,7 +86,7 @@ may not open for everyone. Pages:
 - [Foundations (draft)](https://www.figma.com/design/RzpYL4s3ZIFirMr1mCqTjc?node-id=64-2): colors, spacing, corners,
   typography ([text styles](https://www.figma.com/design/RzpYL4s3ZIFirMr1mCqTjc?node-id=64-96))
 - [Components · Basics (draft)](https://www.figma.com/design/RzpYL4s3ZIFirMr1mCqTjc?node-id=70-2): icons, button,
-  icon button, badge, thumbnail, text link, card, pagination
+  icon button, badge, thumbnail, text link, logo, card, pagination
 - [Components · Forms (draft)](https://www.figma.com/design/RzpYL4s3ZIFirMr1mCqTjc?node-id=76-447): input, select,
   textarea, field, image URL row, price range
 - [Components · Feedback (draft)](https://www.figma.com/design/RzpYL4s3ZIFirMr1mCqTjc?node-id=76-449): alert, toast,
@@ -75,6 +100,9 @@ may not open for everyone. Pages:
 - [Components · Product parts (draft)](https://www.figma.com/design/RzpYL4s3ZIFirMr1mCqTjc?node-id=76-453): filter
   bar, product status badge, [product table](https://www.figma.com/design/RzpYL4s3ZIFirMr1mCqTjc?node-id=123-1026),
   product card, image gallery, details row
+- [Components · Auth parts (draft)](https://www.figma.com/design/RzpYL4s3ZIFirMr1mCqTjc?node-id=163-2): login form
+- [Login (draft)](https://www.figma.com/design/RzpYL4s3ZIFirMr1mCqTjc?node-id=166-2): the login page in 6 states, at
+  desktop and phone size, with the sketch and the reasons for the design
 - [Sketches (draft)](https://www.figma.com/design/RzpYL4s3ZIFirMr1mCqTjc?node-id=0-1): page wireframes
 - [Architecture (draft)](https://www.figma.com/design/RzpYL4s3ZIFirMr1mCqTjc?node-id=16-2): the options in ADR 00002
 

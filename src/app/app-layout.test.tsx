@@ -12,10 +12,10 @@ afterEach(() => {
     setAccessToken(null);
 });
 
-test('Log out clears the session and goes to /login', async () => {
+test('Sign out clears the session and goes to /login', async () => {
     setAccessToken('t');
     const router = renderApp('/');
-    fireEvent.click(await screen.findByRole('button', { name: 'Log out' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Sign out' }));
     await waitFor(() => expect(router.state.location.pathname).toBe('/login'));
     expect(router.state.location.search).toBe('');
     expect(getAccessToken()).toBeNull();

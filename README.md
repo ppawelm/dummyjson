@@ -42,7 +42,7 @@ The app uses TanStack Query. The reasons are in [ADR 00007](.ADL/00007-data-laye
 
 - A product query is removed from the cache 5 minutes after nothing uses it (`gcTime`).
 - Categories are never removed.
-- Log-out clears the whole cache.
+- Signing out clears the whole cache.
 - Nothing survives a page refresh. The cache lives in memory only.
 
 ### How the list loads
@@ -72,35 +72,35 @@ DummyJSON accepts creates, edits and deletes but doesn't save them. The app keep
 - Created products get ids -1, -2 and so on. Editing or deleting one changes it locally and sends no request, because
   DummyJSON doesn't know it.
 - With no sort chosen, products created in this session come first, newest first.
-- Log-out clears the store.
+- Signing out clears the store.
 
 Changes are kept only for this session. DummyJSON doesn't save them, so a page refresh loses them.
 
 ## Authentication
 
-Log in with DummyJSON's demo account: username `emilys`, password `emilyspass`. The login page shows it too. The reasons
+Sign in with DummyJSON's demo account: username `emilys`, password `emilyspass`. The login page shows it too. The reasons
 for the choices below are in [ADR 00008](.ADL/00008-auth-and-token-storage.md).
 
 ### Token storage
 
 - The access token is kept in `sessionStorage`, under the key `catalog.accessToken`. Every product and category request
   sends it as `Authorization: Bearer <token>`.
-- A page refresh keeps you logged in. Closing the tab logs you out. A new tab opened on its own asks you to log in, but
+- A page refresh keeps you signed in. Closing the tab signs you out. A new tab opened on its own asks you to sign in, but
   a duplicated tab, or a page opened from this one with `window.open`, starts with a copy of the login.
-- If `sessionStorage` is unavailable, the token is kept in memory, so you stay logged in until the page is refreshed.
+- If `sessionStorage` is unavailable, the token is kept in memory, so you stay signed in until the page is refreshed.
 - **The trade-off:** any script running on the page can read `sessionStorage`. A script injected through a cross-site
   scripting (XSS) bug could copy the token and use it elsewhere until it expires, for up to 60 minutes. React's escaping
   of rendered text is what guards against that here, and a Content Security Policy would add more. No storage in the
   browser stops an injected script from sending requests while the page is open.
 - `localStorage` was turned down because the token would stay on disk across tabs and restarts. Memory only was turned
-  down because every refresh would mean logging in again.
+  down because every refresh would mean signing in again.
 
 ### Expiry
 
 - There is no refresh token. DummyJSON returns one, but the app ignores it. It lasts 30 days, which would make it a much
   more valuable target than the 60-minute access token.
-- When the token expires, the next request gets a 401. The app logs you out, which clears the token, the cached data and
-  this session's local changes. It then sends you to `/login`, and back to the same page after you log in. The login
+- When the token expires, the next request gets a 401. The app signs you out, which clears the token, the cached data and
+  this session's local changes. It then sends you to `/login`, and back to the same page after you sign in. The login
   page says the session expired and that this session's changes were lost.
 - Every private page checks for a token before it opens. Without one, you're sent to `/login` and brought back
   afterwards. The page to return to must be a path inside the app, so a crafted link can't send you to another site.
@@ -111,5 +111,5 @@ for the choices below are in [ADR 00008](.ADL/00008-auth-and-token-storage.md).
 in `HttpOnly; Secure; SameSite=Strict` cookies, where page scripts can't read them. An injected script would have no token
 to take away. The BFF would use the refresh token, even if it handled only authentication: it would keep the 30-day
 refresh token in its cookie, refresh the access token when it expires, and give the page only short-lived access tokens.
-Users would no longer be logged out every hour and lose their local changes. A BFF's cookie belongs to the whole browser,
-so logins would no longer be limited to one tab.
+Users would no longer be signed out every hour and lose their local changes. A BFF's cookie belongs to the whole browser,
+so a login would no longer be limited to one tab.
