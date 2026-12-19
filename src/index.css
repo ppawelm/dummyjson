@@ -1,112 +1,105 @@
+@import 'tailwindcss';
+
+/*
+ * The color roles from the "Foundations" page in Figma. The values are placeholders until the final
+ * colors are picked.
+ */
 :root {
-    --text: #6b6375;
-    --text-h: #08060d;
-    --bg: #fff;
-    --border: #e5e4e7;
-    --code-bg: #f4f3ec;
-    --accent: #aa3bff;
-    --accent-bg: rgba(170, 59, 255, 0.1);
-    --accent-border: rgba(170, 59, 255, 0.5);
-    --social-bg: rgba(244, 243, 236, 0.5);
-    --shadow:
-        rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
+    --background: var(--color-white);
+    --foreground: var(--color-neutral-950);
+    --muted: var(--color-neutral-100);
+    --muted-foreground: var(--color-neutral-600);
+    --border: var(--color-neutral-200);
+    --input: var(--color-neutral-500);
+    --ring: var(--color-neutral-900);
+    --primary: var(--color-neutral-900);
+    --primary-foreground: var(--color-white);
+    --secondary: var(--color-neutral-100);
+    --secondary-foreground: var(--color-neutral-900);
+    --highlight: var(--color-neutral-200);
+    --highlight-foreground: var(--color-neutral-900);
+    --destructive: var(--color-red-700);
+    --destructive-muted: var(--color-red-50);
+    --success: var(--color-green-700);
+    --success-muted: var(--color-green-50);
+    --info: var(--color-blue-700);
+    --info-muted: var(--color-blue-50);
+    --warning: var(--color-amber-800);
+    --warning-muted: var(--color-amber-50);
 
-    --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
-    --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
-    --mono: ui-monospace, Consolas, monospace;
+    --radius: 0.5rem;
 
-    font: 18px/145% var(--sans);
-    letter-spacing: 0.18px;
-    color-scheme: light dark;
-    color: var(--text);
-    background: var(--bg);
-    font-synthesis: none;
-    text-rendering: optimizeLegibility;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
+    color-scheme: light;
+}
 
-    @media (max-width: 1024px) {
-        font-size: 16px;
+/* Makes each role a Tailwind color, such as `bg-primary` or `text-muted-foreground`. */
+@theme inline {
+    --color-background: var(--background);
+    --color-foreground: var(--foreground);
+    --color-muted: var(--muted);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-border: var(--border);
+    --color-input: var(--input);
+    --color-ring: var(--ring);
+    --color-primary: var(--primary);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-secondary: var(--secondary);
+    --color-secondary-foreground: var(--secondary-foreground);
+    --color-highlight: var(--highlight);
+    --color-highlight-foreground: var(--highlight-foreground);
+    --color-destructive: var(--destructive);
+    --color-destructive-muted: var(--destructive-muted);
+    --color-success: var(--success);
+    --color-success-muted: var(--success-muted);
+    --color-info: var(--info);
+    --color-info-muted: var(--info-muted);
+    --color-warning: var(--warning);
+    --color-warning-muted: var(--warning-muted);
+
+    --radius-sm: calc(var(--radius) * 0.6);
+    --radius-md: calc(var(--radius) * 0.8);
+    --radius-lg: var(--radius);
+    --radius-xl: calc(var(--radius) * 1.4);
+}
+
+/*
+ * The text styles from Figma's Foundations → Typography table (ADR 00012). Each one sets size, line height and weight,
+ * in rem, so text follows the reader's font-size setting. Use them through `Text`, or as classes such as
+ * `text-section-title` where `Text` doesn't fit. Field text stays in the field components.
+ */
+@theme {
+    --text-page-title: 1.5rem;
+    --text-page-title--line-height: 2rem;
+    --text-page-title--font-weight: 600;
+    --text-page-title-desktop: 1.875rem;
+    --text-page-title-desktop--line-height: 2.25rem;
+    --text-page-title-desktop--font-weight: 600;
+    --text-section-title: 1.125rem;
+    --text-section-title--line-height: 1.75rem;
+    --text-section-title--font-weight: 600;
+    --text-body: 0.875rem;
+    --text-body--line-height: 1.25rem;
+    --text-body--font-weight: 400;
+    --text-label: 0.875rem;
+    --text-label--line-height: 1.25rem;
+    --text-label--font-weight: 500;
+    --text-small: 0.75rem;
+    --text-small--line-height: 1rem;
+    --text-small--font-weight: 400;
+}
+
+@layer base {
+    * {
+        @apply border-border;
     }
-}
 
-@media (prefers-color-scheme: dark) {
-    :root {
-        --text: #9ca3af;
-        --text-h: #f3f4f6;
-        --bg: #16171d;
-        --border: #2e303a;
-        --code-bg: #1f2028;
-        --accent: #c084fc;
-        --accent-bg: rgba(192, 132, 252, 0.15);
-        --accent-border: rgba(192, 132, 252, 0.5);
-        --social-bg: rgba(47, 48, 58, 0.5);
-        --shadow:
-            rgba(0, 0, 0, 0.4) 0 10px 15px -3px,
-            rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
+    /* The browser's default size, so 1rem follows the reader's setting. Never set it in px. */
+    html {
+        font-size: 100%;
     }
 
-    #social .button-icon {
-        filter: invert(1) brightness(2);
+    /* Text with no style of its own is body text. */
+    body {
+        @apply bg-background text-body text-foreground;
     }
-}
-
-#root {
-    width: 1126px;
-    max-width: 100%;
-    margin: 0 auto;
-    text-align: center;
-    border-inline: 1px solid var(--border);
-    min-height: 100svh;
-    display: flex;
-    flex-direction: column;
-    box-sizing: border-box;
-}
-
-body {
-    margin: 0;
-}
-
-h1,
-h2 {
-    font-family: var(--heading);
-    font-weight: 500;
-    color: var(--text-h);
-}
-
-h1 {
-    font-size: 56px;
-    letter-spacing: -1.68px;
-    margin: 32px 0;
-    @media (max-width: 1024px) {
-        font-size: 36px;
-        margin: 20px 0;
-    }
-}
-h2 {
-    font-size: 24px;
-    line-height: 118%;
-    letter-spacing: -0.24px;
-    margin: 0 0 8px;
-    @media (max-width: 1024px) {
-        font-size: 20px;
-    }
-}
-p {
-    margin: 0;
-}
-
-code,
-.counter {
-    font-family: var(--mono);
-    display: inline-flex;
-    border-radius: 4px;
-    color: var(--text-h);
-}
-
-code {
-    font-size: 15px;
-    line-height: 135%;
-    padding: 4px 8px;
-    background: var(--code-bg);
 }
