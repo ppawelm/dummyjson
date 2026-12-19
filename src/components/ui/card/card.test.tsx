@@ -32,6 +32,13 @@ test("adds the caller's layout classes", () => {
     );
 });
 
+test('padding 2xl replaces the default padding', () => {
+    render(<Card padding="2xl">Apple</Card>);
+    const card = screen.getByText('Apple');
+    expect(card).toHaveClass('p-12');
+    expect(card).not.toHaveClass('p-4');
+});
+
 // Type rules, checked by `tsc -b` and never run.
 void (() => (
     <>
