@@ -232,6 +232,62 @@ test('no rows and no empty slot renders no body rows', () => {
     expect(screen.getAllByRole('row')).toHaveLength(1);
 });
 
+test('while updating, the rows are inert and the headings still work', async () => {
+    const onSortChange = vi.fn();
+    renderTable({ updating: true, onSortChange });
+
+    const body = screen.getByText('Ada').closest('tbody');
+    expect(body).toHaveAttribute('inert');
+    expect(body).toHaveClass('opacity-50');
+    expect(screen.getByRole('table')).toHaveAttribute('aria-busy', 'true');
+    expect(screen.getByRole('status')).toBeEmptyDOMElement();
+    await userEvent.click(screen.getByRole('button', { name: 'Name' }));
+    expect(onSortChange).toHaveBeenCalledOnce();
+    expect(screen.getByRole('table').querySelector('thead')).not.toHaveClass(
+        'opacity-50',
+    );
+});
+
+test('without updating, the table has no inert, aria-busy or fade', () => {
+    renderTable();
+
+    const body = screen.getByText('Ada').closest('tbody');
+    expect(body).not.toHaveAttribute('inert');
+    expect(body).not.toHaveClass('opacity-50');
+    expect(screen.getByRole('table')).not.toHaveAttribute('aria-busy');
+});
+
+test('updating with no rows keeps the empty slot usable', async () => {
+    const onClick = vi.fn();
+    renderTable({
+        rows: [],
+        updating: true,
+        empty: <button onClick={onClick}>Clear filters</button>,
+    });
+
+    const body = screen
+        .getByRole('button', { name: 'Clear filters' })
+        .closest('tbody');
+    expect(body).not.toHaveAttribute('inert');
+    expect(body).not.toHaveClass('opacity-50');
+    expect(screen.getByRole('table')).not.toHaveAttribute('aria-busy');
+    await userEvent.click(
+        screen.getByRole('button', { name: 'Clear filters' }),
+    );
+    expect(onClick).toHaveBeenCalledOnce();
+});
+
+test('updating together with loading behaves like loading', () => {
+    renderTable({ loading: true, updating: true });
+
+    expect(screen.queryByText('Ada')).toBeNull();
+    const body = screen.getByRole('table').querySelector('tbody');
+    expect(body).not.toHaveAttribute('inert');
+    expect(body).not.toHaveClass('opacity-50');
+    expect(screen.getByRole('status')).toHaveTextContent(/loading people/i);
+    expect(screen.getAllByRole('row', { hidden: true })).toHaveLength(1 + 5);
+});
+
 // Phones: below `md`, the rows are cards.
 
 type PhoneColumnId = PersonColumnId | 'actions';
@@ -367,6 +423,50 @@ test('phone loading hides the cards', () => {
         />,
     );
     expect(screen.getAllByText('sk')).toHaveLength(3);
+});
+
+test('phone, while updating, the list is inert and faded', () => {
+    renderPhone({ updating: true });
+
+    const list = screen.getByRole('list', { name: 'People' });
+    expect(list).toHaveAttribute('inert');
+    expect(list).toHaveAttribute('aria-busy', 'true');
+    expect(list).toHaveClass('opacity-50');
+    expect(screen.getByRole('status')).toBeEmptyDOMElement();
+});
+
+test('phone without updating has no inert, aria-busy or fade', () => {
+    renderPhone();
+
+    const list = screen.getByRole('list', { name: 'People' });
+    expect(list).not.toHaveAttribute('inert');
+    expect(list).not.toHaveAttribute('aria-busy');
+    expect(list).not.toHaveClass('opacity-50');
+});
+
+test('phone updating with no rows keeps the empty slot usable', async () => {
+    const onClick = vi.fn();
+    renderPhone({
+        rows: [],
+        updating: true,
+        empty: <button onClick={onClick}>Clear filters</button>,
+    });
+
+    const button = screen.getByRole('button', { name: 'Clear filters' });
+    expect(button.closest('[inert]')).toBeNull();
+    expect(button.closest('.opacity-50')).toBeNull();
+    await userEvent.click(button);
+    expect(onClick).toHaveBeenCalledOnce();
+});
+
+test('phone updating together with loading behaves like loading', () => {
+    renderPhone({ loading: true, updating: true });
+
+    const list = screen.getByRole('list', { name: 'People', hidden: true });
+    expect(list).not.toHaveAttribute('inert');
+    expect(list).not.toHaveClass('opacity-50');
+    expect(list).toHaveAttribute('aria-busy', 'true');
+    expect(screen.getByRole('status')).toHaveTextContent('Loading people');
 });
 
 test('phone empty shows the empty slot with no list', () => {

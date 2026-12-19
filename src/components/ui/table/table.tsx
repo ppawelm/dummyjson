@@ -56,6 +56,11 @@ type TableProps<T, TId extends string> = {
     /** How many skeleton rows to show. Default 5. */
     loadingRows?: number;
     /**
+     * The rows are from before and new ones are loading: they're faded and can't be used. The headings and the `empty`
+     * slot stay usable. Ignored while `loading`.
+     */
+    updating?: boolean;
+    /**
      * Shown when there are no rows and the table isn't loading: in one full-width row of the table, or in a bordered
      * box on phones.
      */
@@ -84,6 +89,7 @@ function Table<T, TId extends string>({
     getRowKey,
     loading = false,
     loadingRows = 5,
+    updating = false,
     empty,
     sort,
     onSortChange,
@@ -101,6 +107,7 @@ function Table<T, TId extends string>({
                 getRowKey={getRowKey}
                 loading={loading}
                 loadingRows={loadingRows}
+                updating={updating}
                 empty={empty}
                 mobileItemRenderer={mobileItemRenderer}
                 mobileItemSkeleton={mobileItemSkeleton}
@@ -191,17 +198,25 @@ function Table<T, TId extends string>({
         ));
     };
 
+    // Only rows fade and lock. With no rows, `empty` stays usable.
+    const stale = updating && !loading && rows.length > 0;
+
     return (
         <div className="overflow-x-auto rounded-xl border">
             <p role="status" className="sr-only">
                 {loading ? `Loading ${caption.toLowerCase()}` : ''}
             </p>
-            <table className="w-full" aria-busy={loading || undefined}>
+            <table className="w-full" aria-busy={loading || stale || undefined}>
                 <caption className="sr-only">{caption}</caption>
                 <thead className="border-b">
                     <tr>{columns.map(heading)}</tr>
                 </thead>
-                <tbody>{body()}</tbody>
+                <tbody
+                    inert={stale || undefined}
+                    className={stale ? 'opacity-50' : undefined}
+                >
+                    {body()}
+                </tbody>
             </table>
         </div>
     );

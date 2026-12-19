@@ -1,4 +1,5 @@
 import { Fragment, type Key, type ReactNode } from 'react';
+import { cn } from '@/components/ui/cn/cn';
 import { Card } from '@/components/ui/card/card';
 import { Skeleton } from '@/components/ui/skeleton/skeleton';
 import { Text } from '@/components/ui/text/text';
@@ -12,6 +13,7 @@ type TableMobileListProps<T, TId extends string> = {
     getRowKey: (row: T) => Key;
     loading: boolean;
     loadingRows: number;
+    updating: boolean;
     empty?: ReactNode;
     mobileItemRenderer?: (row: T) => ReactNode;
     mobileItemSkeleton?: ReactNode;
@@ -33,6 +35,7 @@ export function TableMobileList<T, TId extends string>({
     getRowKey,
     loading,
     loadingRows,
+    updating,
     empty,
     mobileItemRenderer,
     mobileItemSkeleton,
@@ -61,7 +64,12 @@ export function TableMobileList<T, TId extends string>({
         }
 
         return (
-            <ul aria-label={caption} className="flex flex-col gap-4">
+            <ul
+                aria-label={caption}
+                aria-busy={updating || undefined}
+                inert={updating || undefined}
+                className={cn('flex flex-col gap-4', updating && 'opacity-50')}
+            >
                 {rows.map((row) => (
                     <li key={getRowKey(row)}>
                         {mobileItemRenderer ? (

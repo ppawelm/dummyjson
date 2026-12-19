@@ -64,6 +64,11 @@ export const Loading = meta.story({
     args: { loading: true },
 });
 
+/** The rows are from before and new ones are loading. The rows fade and can't be used. The headings still work. */
+export const Updating = meta.story({
+    args: { updating: true, sort: { column: 'name', direction: 'ascending' } },
+});
+
 export const Empty = meta.story({
     args: {
         rows: [],
@@ -76,6 +81,11 @@ export const Empty = meta.story({
             />
         ),
     },
+});
+
+/** With no rows, `updating` changes nothing: the empty content stays usable. */
+export const UpdatingEmpty = meta.story({
+    args: { ...Empty.input.args, updating: true },
 });
 
 /** On phones, a feature can pass its own card and loading card instead of the default ones. */
