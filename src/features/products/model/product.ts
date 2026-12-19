@@ -16,5 +16,11 @@ export function withValues(id: number, values: ProductValues): Product {
     return { ...values, id, thumbnail: values.images[0] ?? '' };
 }
 
+/** The parts of a product that the list shows. */
+export type ProductSummary = Pick<
+    Product,
+    'id' | 'title' | 'category' | 'price' | 'thumbnail'
+>;
+
 /** Created or edited in this session. DummyJSON doesn't keep these changes. */
 export type ProductStatus = 'new' | 'edited';
