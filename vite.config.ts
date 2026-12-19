@@ -11,5 +11,9 @@ export default defineConfig({
     plugins: [react(), tailwindcss()],
     // Reads the `@/` alias from tsconfig.app.json, so it's defined in one place.
     resolve: { tsconfigPaths: true },
-    test: { environment: 'jsdom' },
+    // Component and integration tests (ADR 00011): jsdom, with a fake API set up in src/testing/setup.ts.
+    test: {
+        environment: 'jsdom',
+        setupFiles: ['./src/testing/setup.ts'],
+    },
 });

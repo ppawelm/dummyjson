@@ -1,5 +1,11 @@
 # React Product Catalog
 
+## Tests
+
+| Command    | What it does                                                                        |
+| ---------- | ----------------------------------------------------------------------------------- |
+| `npm test` | Runs the component and integration tests in Vitest, with jsdom and a fake API (MSW) |
+
 ## Data fetching and caching
 
 The app uses TanStack Query. The reasons are in [ADR 00007](.ADL/00007-data-layer.md).
