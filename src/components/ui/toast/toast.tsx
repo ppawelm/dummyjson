@@ -46,8 +46,8 @@ function ToastList() {
                 </div>
                 <ToastPrimitive.Close
                     aria-label="Close"
-                    // The button is larger than its icon, so it's easier to tap.
-                    className="-m-2.5 flex size-9 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+                    // The button is larger than its icon, so it's easier to tap: 44 px on phones, 36 px from 768 px.
+                    className="-m-3.5 flex size-11 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring md:-m-2.5 md:size-9"
                 >
                     <CloseIcon aria-hidden className="size-4" />
                 </ToastPrimitive.Close>
