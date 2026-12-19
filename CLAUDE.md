@@ -32,9 +32,10 @@ wrong import. The reasons for each choice are in the ADRs in `.ADL/`.
 Data flow: a feature's `api/` fetches through `src/lib/api-client`, its `hooks/` combine the result with the session's
 local changes (`stores/`) using the pure functions in `model/`, and routes and components read only the hooks.
 
-Status: the shared components, auth (the token, route guards, session expiry), the login page and the products data layer
-(queries, filtering, local changes, writes) are built. The pages in `src/app/routes` for products, new product, edit
-product and product details are still placeholders that render only a heading, and there is no `e2e/` folder yet.
+Status: the shared components, auth (the token, route guards, session expiry), the login page, the products data layer
+(queries, filtering, local changes, writes) and the products page (filters in the URL, the list, deleting) are built. The
+pages in `src/app/routes` for new product, edit product and product details are still placeholders that render only a
+heading, and there is no `e2e/` folder yet.
 
 ## Fixed requirements from the brief
 
@@ -102,6 +103,8 @@ may not open for everyone. Pages:
 - [Components · Auth parts (draft)](https://www.figma.com/design/RzpYL4s3ZIFirMr1mCqTjc?node-id=163-2): login form
 - [Login (draft)](https://www.figma.com/design/RzpYL4s3ZIFirMr1mCqTjc?node-id=166-2): the login page in 6 states, at
   desktop and phone size, with the sketch and the reasons for the design
+- [Products (draft)](https://www.figma.com/design/RzpYL4s3ZIFirMr1mCqTjc?node-id=209-2): the products page in 12 states,
+  at desktop and phone size, and its default state at 768 px
 - [Sketches (draft)](https://www.figma.com/design/RzpYL4s3ZIFirMr1mCqTjc?node-id=0-1): page wireframes
 - [Architecture (draft)](https://www.figma.com/design/RzpYL4s3ZIFirMr1mCqTjc?node-id=16-2): the options in ADR 00002
 

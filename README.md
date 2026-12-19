@@ -13,6 +13,36 @@
 | ---------- | ----------------------------------------------------------------------------------- |
 | `npm test` | Runs the component and integration tests in Vitest, with jsdom and a fake API (MSW) |
 
+## Products page
+
+### The URL
+
+The filters, the sorting and the page are in the URL, so a refresh, Back, Forward or a shared link shows the same view.
+
+| Parameter              | Value                             | Left out means    |
+| ---------------------- | --------------------------------- | ----------------- |
+| `q`                    | The text to find in the title     | No search         |
+| `category`             | A category's slug: `mens-shirts`  | All categories    |
+| `minPrice`, `maxPrice` | A price in dollars: `5` or `9.99` | No limit          |
+| `sortBy`               | `title` or `price`                | DummyJSON's order |
+| `order`                | `desc`                            | Ascending         |
+| `page`                 | The page, from 1                  | The first page    |
+| `pageSize`             | `20` or `50` rows per page        | 10 rows per page  |
+
+- A value that makes no sense is ignored, such as a price that isn't a number or a page size of 15. If the minimum is
+  above the maximum, both are ignored.
+- A page past the end shows the last page, and the URL is corrected.
+- Changing a filter, the sorting or the page size goes back to page 1. "Clear filters" keeps the sorting and the page
+  size.
+- Choosing a category, sorting, page or page size adds a step to the browser history. Typing doesn't.
+
+### Typing a title or a price
+
+- What you type applies 300 ms after the last key press, so a search sends one request and not one per letter. Choosing
+  a category, sorting or page before that applies it at once.
+- A price that isn't a number, or a minimum above the maximum, shows a message under the two fields. The list and the URL
+  keep the last valid prices until it's fixed.
+
 ## Data fetching and caching
 
 The app uses TanStack Query. The reasons are in [ADR 00007](.ADL/00007-data-layer.md).
@@ -34,8 +64,9 @@ The app uses TanStack Query. The reasons are in [ADR 00007](.ADL/00007-data-laye
 - There is no polling.
 - Writes don't refetch. The list is updated from the local changes instead.
 - There is no Refresh button.
-- If a background refetch fails, the rows stay on screen. The error state shows only when nothing is cached, and its
-  retry button refetches.
+- The queries of a page on screen run only with a token, so the page you leave by signing out doesn't load its data again.
+- If a background refetch fails, the rows stay on screen, with a warning above them. The error state shows only when
+  nothing is cached, and its retry button refetches.
 - A failed read is retried at most twice, and only for network errors, 429 and 5xx. Writes are never retried.
 
 ### Cache retention
@@ -69,6 +100,10 @@ DummyJSON accepts creates, edits and deletes but doesn't save them. The app keep
 - An edit is stored from the values in the form, never from DummyJSON's response.
 - Writes are optimistic. The change shows at once. If the request fails, only that product's previous entry is
   restored, so another product's successful change is kept.
+- Deleting asks for confirmation first. The row then disappears at once, but the toast waits for DummyJSON's answer: it
+  says that the product was deleted, or that it was put back because the request failed.
+- After the first change, the list needs every product (see "How the list loads"). They start loading when the delete
+  dialog opens, so they're usually ready by the time you confirm.
 - Created products get ids -1, -2 and so on. Editing or deleting one changes it locally and sends no request, because
   DummyJSON doesn't know it.
 - With no sort chosen, products created in this session come first, newest first.
@@ -85,9 +120,12 @@ for the choices below are in [ADR 00008](.ADL/00008-auth-and-token-storage.md).
 
 - The access token is kept in `sessionStorage`, under the key `catalog.accessToken`. Every product and category request
   sends it as `Authorization: Bearer <token>`.
+- The first name from the login response is kept next to it, under `catalog.userName`, and shown in the header
+  on larger screens. It's cleared together with the token.
 - A page refresh keeps you signed in. Closing the tab signs you out. A new tab opened on its own asks you to sign in, but
   a duplicated tab, or a page opened from this one with `window.open`, starts with a copy of the login.
-- If `sessionStorage` is unavailable, the token is kept in memory, so you stay signed in until the page is refreshed.
+- If `sessionStorage` is unavailable, the token and the name are kept in memory, so you stay signed in until the page is
+  refreshed.
 - **The trade-off:** any script running on the page can read `sessionStorage`. A script injected through a cross-site
   scripting (XSS) bug could copy the token and use it elsewhere until it expires, for up to 60 minutes. React's escaping
   of rendered text is what guards against that here, and a Content Security Policy would add more. No storage in the
