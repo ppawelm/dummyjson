@@ -22,15 +22,26 @@ type DialogProps = {
      * never shows the close button: its own buttons are the way out.
      */
     alert?: boolean;
+    /**
+     * Where focus goes when it closes, however it closes. `true`, the default, is where it was before. Use it when
+     * that element may be gone, such as the row's delete button.
+     */
+    finalFocus?: () => HTMLElement | true;
     children: ReactNode;
 };
 
 /**
  * The shell for every dialog: `DialogHeader` (with `DialogTitle` and `DialogDescription`), `DialogBody` and
  * `DialogFooter`, each optional. The title is the dialog's accessible name, so always give it one. Focus moves in
- * when it opens, stays inside, and returns to where it was when it closes.
+ * when it opens, stays inside, and returns to where it was when it closes, unless `finalFocus` says otherwise.
  */
-function Dialog({ open, onOpenChange, alert = false, children }: DialogProps) {
+function Dialog({
+    open,
+    onOpenChange,
+    alert = false,
+    finalFocus,
+    children,
+}: DialogProps) {
     const Root = alert ? AlertDialog.Root : BaseDialog.Root;
 
     return (
@@ -39,7 +50,10 @@ function Dialog({ open, onOpenChange, alert = false, children }: DialogProps) {
                 <BaseDialog.Portal>
                     <BaseDialog.Backdrop className="fixed inset-0 z-40 bg-foreground/40 transition-opacity duration-150 data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:transition-none" />
                     {/* The body scrolls first. The popup scrolls only when the header and footer alone don't fit. */}
-                    <BaseDialog.Popup className="fixed top-1/2 left-1/2 z-40 flex max-h-[calc(100dvh-3rem)] w-[calc(100%-3rem)] max-w-105 -translate-1/2 flex-col gap-6 overflow-y-auto rounded-xl border bg-background p-6 shadow-lg transition-opacity duration-150 focus-visible:outline-2 focus-visible:outline-ring data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:transition-none">
+                    <BaseDialog.Popup
+                        finalFocus={finalFocus}
+                        className="fixed top-1/2 left-1/2 z-40 flex max-h-[calc(100dvh-3rem)] w-[calc(100%-3rem)] max-w-105 -translate-1/2 flex-col gap-6 overflow-y-auto rounded-xl border bg-background p-6 shadow-lg transition-opacity duration-150 focus-visible:outline-2 focus-visible:outline-ring data-ending-style:opacity-0 data-starting-style:opacity-0 motion-reduce:transition-none"
+                    >
                         {children}
                     </BaseDialog.Popup>
                 </BaseDialog.Portal>

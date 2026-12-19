@@ -19,11 +19,13 @@ type ConfirmDialogProps = {
     /** Doesn't close the dialog, so it can stay open while the request runs. */
     onConfirm: () => void;
     pending?: boolean;
+    /** Where focus goes when it closes. The default is where it was, which is gone after a delete. */
+    finalFocus?: () => HTMLElement | true;
 };
 
 /**
  * Asks before something is deleted. A `Dialog` in alert mode with no body. Focus starts on Cancel, and returns to
- * where it was when the dialog closes.
+ * where it was when the dialog closes, unless `finalFocus` says otherwise.
  */
 function ConfirmDialog({
     open,
@@ -33,10 +35,12 @@ function ConfirmDialog({
     confirmLabel,
     onConfirm,
     pending = false,
+    finalFocus,
 }: ConfirmDialogProps) {
     return (
         <Dialog
             alert
+            finalFocus={finalFocus}
             open={open}
             onOpenChange={(nextOpen) => {
                 if (!pending) {
