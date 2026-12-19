@@ -1,8 +1,11 @@
 import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
+import type { ComponentProps } from 'react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { getAccessToken, setAccessToken } from '@/lib/auth';
 import { renderWithQuery } from '@/testing/render-with-query';
 import { LoginForm } from './login-form';
+
+const WRONG_LOGIN = 'Invalid username or password. Please try again.';
 
 const fetchMock = vi.fn<typeof fetch>();
 
@@ -19,9 +22,9 @@ afterEach(() => {
 const json = (body: unknown, status = 200) =>
     new Response(JSON.stringify(body), { status });
 
-function renderForm() {
+function renderForm(props: Partial<ComponentProps<typeof LoginForm>> = {}) {
     const onLoggedIn = vi.fn();
-    renderWithQuery(<LoginForm onLoggedIn={onLoggedIn} />);
+    renderWithQuery(<LoginForm onLoggedIn={onLoggedIn} {...props} />);
     return onLoggedIn;
 }
 
@@ -34,8 +37,19 @@ function fillIn(username: string, password: string) {
     });
 }
 
-const submitButton = () => screen.getByRole('button', { name: 'Log in' });
+const submitButton = () =>
+    screen.getByRole('button', { name: /^Sign(ing)? in/ });
 const submit = () => fireEvent.submit(submitButton().closest('form')!);
+
+/** Submits a login that the server rejects, and returns the alert. */
+async function failToSignIn() {
+    fetchMock.mockResolvedValueOnce(
+        json({ message: 'Invalid credentials' }, 400),
+    );
+    fillIn('emilys', 'wrong');
+    submit();
+    return screen.findByRole('alert');
+}
 
 function expectFieldError(label: string, message: string) {
     const field = screen.getByLabelText(label);
@@ -60,14 +74,12 @@ test('a username of only spaces counts as empty', () => {
     expect(fetchMock).not.toHaveBeenCalled();
 });
 
-test('a wrong password shows the API message', async () => {
+test('a wrong password shows our message', async () => {
     fetchMock.mockResolvedValue(json({ message: 'Invalid credentials' }, 400));
     const onLoggedIn = renderForm();
     fillIn('emilys', 'wrong');
     submit();
-    expect((await screen.findByRole('alert')).textContent).toBe(
-        'Invalid credentials',
-    );
+    expect((await screen.findByRole('alert')).textContent).toBe(WRONG_LOGIN);
     expect(onLoggedIn).not.toHaveBeenCalled();
     expect(getAccessToken()).toBeNull();
 });
@@ -146,4 +158,63 @@ test('the fields are labelled and the demo credentials are shown', () => {
         'password',
     );
     expect(screen.getByText(/emilys \/ emilyspass/)).toBeTruthy();
+});
+
+test('the error alert takes focus, also the second time', async () => {
+    renderForm();
+    const first = await failToSignIn();
+    await waitFor(() => expect(document.activeElement).toBe(first));
+    submitButton().focus();
+    await failToSignIn();
+    await waitFor(() =>
+        expect(document.activeElement).toBe(screen.getByRole('alert')),
+    );
+});
+
+test.each([
+    [500, 'Server is down'],
+    [429, 'Too many requests'],
+])('a %i shows its own message', async (status, message) => {
+    fetchMock.mockResolvedValue(json({ message }, status));
+    renderForm();
+    fillIn('emilys', 'emilyspass');
+    submit();
+    expect((await screen.findByRole('alert')).textContent).toBe(message);
+});
+
+test('an unreachable server is not called a wrong password', async () => {
+    fetchMock.mockRejectedValue(new TypeError('Failed to fetch'));
+    renderForm();
+    fillIn('emilys', 'emilyspass');
+    submit();
+    expect((await screen.findByRole('alert')).textContent).toBe(
+        'Could not reach the server.',
+    );
+});
+
+test('a failed sign-in replaces the session warning for good', async () => {
+    renderForm({ sessionExpired: true });
+    expect(screen.getByRole('status').textContent).toBe(
+        'Your session expired. Sign in again. Changes made in this session were lost.',
+    );
+    await failToSignIn();
+    expect(screen.queryByRole('status')).toBeNull();
+    fetchMock.mockReturnValue(new Promise(() => {}));
+    submit();
+    await screen.findByText('Signing in…');
+    expect(screen.queryByRole('status')).toBeNull();
+});
+
+test('Show reveals the password without submitting', () => {
+    renderForm();
+    fillIn('emilys', 'secret');
+    fireEvent.click(screen.getByRole('button', { name: 'Show password' }));
+    expect(screen.getByLabelText('Password')).toHaveProperty('type', 'text');
+    expect(screen.getByLabelText('Password')).toHaveProperty('value', 'secret');
+    fireEvent.click(screen.getByRole('button', { name: 'Hide password' }));
+    expect(screen.getByLabelText('Password')).toHaveProperty(
+        'type',
+        'password',
+    );
+    expect(fetchMock).not.toHaveBeenCalled();
 });

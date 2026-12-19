@@ -36,7 +36,7 @@ async function logInFrom(url: string) {
     fireEvent.change(screen.getByLabelText('Password'), {
         target: { value: 'emilyspass' },
     });
-    fireEvent.click(screen.getByRole('button', { name: 'Log in' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Sign in' }));
     return router;
 }
 
