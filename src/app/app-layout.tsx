@@ -1,14 +1,11 @@
 import { Outlet, useNavigate } from 'react-router';
-import { AppShell } from '@/components/layouts/app-shell/app-shell';
+import { AppHeader } from '@/components/layouts/app-header/app-header';
 import { TooltipProvider } from '@/components/ui/tooltip/tooltip';
 import { paths } from '@/config/paths';
+import { getUserName } from '@/lib/auth';
 import { logOut } from './log-out';
 
-const links = [
-    { to: paths.products, label: 'Products' },
-    { to: paths.newProduct, label: 'New product' },
-];
-
+/** The pages after login: the header, and the page inside `<main>`. */
 export function AppLayout() {
     const navigate = useNavigate();
 
@@ -19,20 +16,14 @@ export function AppLayout() {
 
     return (
         <TooltipProvider>
-            <AppShell
-                links={links}
-                actions={
-                    <button
-                        type="button"
-                        onClick={handleLogOut}
-                        className="rounded border border-gray-400 px-3 py-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
-                    >
-                        Sign out
-                    </button>
-                }
-            >
+            <AppHeader
+                homeTo={paths.products}
+                userName={getUserName() ?? undefined}
+                onLogOut={handleLogOut}
+            />
+            <main className="mx-auto flex w-full max-w-7xl flex-col gap-6 p-4 md:p-6">
                 <Outlet />
-            </AppShell>
+            </main>
         </TooltipProvider>
     );
 }

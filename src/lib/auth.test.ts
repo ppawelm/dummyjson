@@ -1,9 +1,11 @@
 import { afterEach, expect, test, vi } from 'vitest';
 import {
     getAccessToken,
+    getUserName,
     onUnauthorized,
     reportUnauthorized,
     setAccessToken,
+    setUserName,
 } from './auth';
 
 afterEach(() => {
@@ -71,4 +73,53 @@ test('starts logged out when sessionStorage throws on load', async () => {
     expect(fresh.getAccessToken()).toBeNull();
     fresh.setAccessToken('def');
     expect(fresh.getAccessToken()).toBe('def');
+});
+
+test('clearing the token also clears the name', () => {
+    setAccessToken('t');
+    setUserName('Emily');
+    expect(sessionStorage.getItem('catalog.userName')).toBe('Emily');
+    setAccessToken(null);
+    expect(getUserName()).toBeNull();
+    expect(sessionStorage.length).toBe(0);
+});
+
+test('the name survives a reload of the module', async () => {
+    setAccessToken('t');
+    setUserName('Emily');
+    vi.resetModules();
+    const fresh = await import('./auth');
+    expect(fresh.getUserName()).toBe('Emily');
+});
+
+test('a new name replaces the old one, and null removes it', () => {
+    setUserName('Emily');
+    setUserName('Michael');
+    expect(getUserName()).toBe('Michael');
+    setUserName(null);
+    expect(getUserName()).toBeNull();
+    expect(sessionStorage.getItem('catalog.userName')).toBeNull();
+});
+
+test('the name works in memory when sessionStorage throws', () => {
+    const denied = () => {
+        throw new DOMException('denied', 'SecurityError');
+    };
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(denied);
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(denied);
+    vi.spyOn(Storage.prototype, 'removeItem').mockImplementation(denied);
+    setUserName('Emily');
+    expect(getUserName()).toBe('Emily');
+    setAccessToken(null);
+    expect(getUserName()).toBeNull();
+});
+
+test('has no name when sessionStorage throws on load', async () => {
+    setUserName('Emily');
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+        throw new DOMException('denied', 'SecurityError');
+    });
+    vi.resetModules();
+    const fresh = await import('./auth');
+    expect(fresh.getUserName()).toBeNull();
 });

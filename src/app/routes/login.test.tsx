@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeAll, beforeEach, expect, test, vi } from 'vitest';
-import { setAccessToken } from '@/lib/auth';
+import { getUserName, setAccessToken, setUserName } from '@/lib/auth';
 import { preloadRoutes } from '@/testing/preload-routes';
 import { renderApp } from '@/testing/render-app';
 import { routes } from '../router';
@@ -45,6 +45,14 @@ test('logging in returns to from', async () => {
     await waitFor(() =>
         expect(router.state.location.pathname).toBe('/products/new'),
     );
+    expect(getUserName()).toBe('Emily');
+});
+
+test('a new login replaces an older name', async () => {
+    setUserName('Michael');
+    const router = await logInFrom('/login');
+    await waitFor(() => expect(router.state.location.pathname).toBe('/'));
+    expect(getUserName()).toBe('Emily');
 });
 
 test('logging in with an unsafe from goes to /', async () => {

@@ -1,8 +1,11 @@
-// The access token lives in sessionStorage: it survives a refresh, only in this tab (ADR 00008).
-// The module variable is the fast path, and the only copy when storage is unavailable.
+// The access token and the signed-in user's name live in sessionStorage: they survive a refresh, only in this tab
+// (ADR 00008). The module variables are the fast path, and the only copies when storage is unavailable.
+// Clearing the token also clears the name.
 const STORAGE_KEY = 'catalog.accessToken';
+const USER_NAME_KEY = 'catalog.userName';
 
-let accessToken: string | null = readStoredToken();
+let accessToken: string | null = readStored(STORAGE_KEY);
+let userName: string | null = readStored(USER_NAME_KEY);
 
 const unauthorizedListeners = new Set<() => void>();
 
@@ -12,15 +15,19 @@ export function getAccessToken() {
 
 export function setAccessToken(token: string | null) {
     accessToken = token;
-    try {
-        if (token === null) {
-            sessionStorage.removeItem(STORAGE_KEY);
-        } else {
-            sessionStorage.setItem(STORAGE_KEY, token);
-        }
-    } catch {
-        // Storage is disabled or full. The token stays in memory for this page.
+    store(STORAGE_KEY, token);
+    if (token === null) {
+        setUserName(null);
     }
+}
+
+export function getUserName() {
+    return userName;
+}
+
+export function setUserName(name: string | null) {
+    userName = name;
+    store(USER_NAME_KEY, name);
 }
 
 /** Calls `listener` when a request is rejected for the current token. Returns a function that stops it. */
@@ -44,9 +51,21 @@ export function reportUnauthorized(sentToken: string) {
     }
 }
 
-function readStoredToken(): string | null {
+function store(key: string, value: string | null) {
     try {
-        return sessionStorage.getItem(STORAGE_KEY);
+        if (value === null) {
+            sessionStorage.removeItem(key);
+        } else {
+            sessionStorage.setItem(key, value);
+        }
+    } catch {
+        // Storage is disabled or full. The value stays in memory for this page.
+    }
+}
+
+function readStored(key: string): string | null {
+    try {
+        return sessionStorage.getItem(key);
     } catch {
         return null;
     }
