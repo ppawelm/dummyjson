@@ -49,3 +49,4 @@ This log differs from MADR in a few deliberate ways:
 | [00010](00010-icons.md)                                            | Import icons through one re-export module, under the Figma names                      | accepted | 2026-12-17 |
 | [00011](00011-component-and-integration-tests.md)                  | How to run component and integration tests                                            | proposed | 2026-12-17 |
 | [00012](00012-text-styles.md)                                      | How to apply text styles in code                                                      | accepted | 2026-12-18 |
+| [00013](00013-router-free-ui-links.md)                             | How link components in `components/ui` navigate without importing React Router        | accepted | 2026-12-18 |

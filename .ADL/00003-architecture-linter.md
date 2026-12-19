@@ -111,6 +111,9 @@ Why not the others:
 
 These are ADR 00002's import rules, with its gaps filled in. Changes are in bold.
 
+> **Note (2026-12-17):** [ADR 00013](00013-router-free-ui-links.md) adds a rule this table doesn't show:
+> `components/ui` may not import `react-router`. It's a `no-restricted-imports` rule in `eslint.config.js`.
+
 | Folder               | May import                                                              | npm packages                         |
 | -------------------- | ----------------------------------------------------------------------- | ------------------------------------ |
 | `main.tsx`           | `app/`                                                                  | Any                                  |
