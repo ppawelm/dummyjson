@@ -22,7 +22,9 @@ afterEach(() => {
 const json = (body: unknown, status = 200) =>
     new Response(JSON.stringify(body), { status });
 
-function renderForm(props: Partial<ComponentProps<typeof LoginForm>> = {}) {
+function renderForm(
+    props: Partial<Omit<ComponentProps<typeof LoginForm>, 'onLoggedIn'>> = {},
+) {
     const onLoggedIn = vi.fn();
     renderWithQuery(<LoginForm onLoggedIn={onLoggedIn} {...props} />);
     return onLoggedIn;
@@ -74,15 +76,22 @@ test('a username of only spaces counts as empty', () => {
     expect(fetchMock).not.toHaveBeenCalled();
 });
 
-test('a wrong password shows our message', async () => {
-    fetchMock.mockResolvedValue(json({ message: 'Invalid credentials' }, 400));
-    const onLoggedIn = renderForm();
-    fillIn('emilys', 'wrong');
-    submit();
-    expect((await screen.findByRole('alert')).textContent).toBe(WRONG_LOGIN);
-    expect(onLoggedIn).not.toHaveBeenCalled();
-    expect(getAccessToken()).toBeNull();
-});
+test.each([400, 401])(
+    'a wrong password (%i) shows our message',
+    async (status) => {
+        fetchMock.mockResolvedValue(
+            json({ message: 'Invalid credentials' }, status),
+        );
+        const onLoggedIn = renderForm();
+        fillIn('emilys', 'wrong');
+        submit();
+        expect((await screen.findByRole('alert')).textContent).toBe(
+            WRONG_LOGIN,
+        );
+        expect(onLoggedIn).not.toHaveBeenCalled();
+        expect(getAccessToken()).toBeNull();
+    },
+);
 
 test('a successful login stores the token and calls onLoggedIn', async () => {
     fetchMock.mockResolvedValue(

@@ -39,6 +39,17 @@ test('padding 2xl replaces the default padding', () => {
     expect(card).not.toHaveClass('p-4');
 });
 
+test('a padding class in className wins over the padding prop', () => {
+    render(
+        <Card padding="2xl" className="p-6">
+            Apple
+        </Card>,
+    );
+    const card = screen.getByText('Apple');
+    expect(card).toHaveClass('p-6');
+    expect(card).not.toHaveClass('p-12');
+});
+
 // Type rules, checked by `tsc -b` and never run.
 void (() => (
     <>
