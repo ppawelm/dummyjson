@@ -1,12 +1,15 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { setAccessToken } from '@/lib/auth';
 import { getCategories } from './api';
 
 const fetchMock = vi.fn<typeof fetch>();
 
 beforeEach(() => {
+    setAccessToken('t');
     vi.stubGlobal('fetch', fetchMock);
 });
 afterEach(() => {
+    setAccessToken(null);
     fetchMock.mockReset();
     vi.unstubAllGlobals();
 });

@@ -4,6 +4,7 @@ import { expect, screen, waitFor, within } from 'storybook/test';
 import { Button } from '@/components/ui/button/button';
 import { Text } from '@/components/ui/text/text';
 import { Toaster } from '@/components/ui/toast/toast';
+import { setAccessToken } from '@/lib/auth';
 import preview from '../../../../../.storybook/preview';
 import type { ProductRow } from '../../model/product';
 import { DeleteProduct } from './delete-product';
@@ -83,12 +84,15 @@ const meta = preview.meta({
         if (storiesShown === 0) {
             realFetch = globalThis.fetch;
             globalThis.fetch = fakeDummyJson;
+            // Without a token, no request is sent.
+            setAccessToken('fake');
         }
         storiesShown += 1;
         return () => {
             storiesShown -= 1;
             if (storiesShown === 0) {
                 globalThis.fetch = realFetch;
+                setAccessToken(null);
             }
         };
     },

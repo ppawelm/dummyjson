@@ -12,6 +12,7 @@ const schema = z.object({ id: z.number() });
 const fetchMock = vi.fn<typeof fetch>();
 
 beforeEach(() => {
+    setAccessToken('abc');
     vi.stubGlobal('fetch', fetchMock);
 });
 afterEach(() => {
@@ -33,17 +34,28 @@ test('returns only the fields in the schema', async () => {
     expect(fetchMock.mock.calls[0][0]).toBe('https://api.test/x');
 });
 
-test('sends the token when there is one', async () => {
-    setAccessToken('abc');
+test('sends the token', async () => {
     fetchMock.mockResolvedValue(json({ id: 1 }));
     await request('/x', schema);
     expect(sentHeaders().get('Authorization')).toBe('Bearer abc');
 });
 
-test('sends no Authorization header without a token', async () => {
+test('without a token, a request is refused as a 401 and never sent', async () => {
+    setAccessToken(null);
+    await expect(request('/x', schema)).rejects.toMatchObject({
+        name: 'ApiError',
+        status: 401,
+    });
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(reportUnauthorized).not.toHaveBeenCalled();
+});
+
+test('the login is sent without a token and without an Authorization header', async () => {
+    setAccessToken(null);
     fetchMock.mockResolvedValue(json({ id: 1 }));
-    await request('/x', schema);
+    await request('/x', schema, { needsToken: false });
     expect(sentHeaders().has('Authorization')).toBe(false);
+    expect(fetchMock.mock.calls[0][1]).not.toHaveProperty('needsToken');
 });
 
 test('marks a body as JSON', async () => {
@@ -81,27 +93,27 @@ test.each([
 const expired = () => json({ message: 'Invalid/Expired Token!' }, 401);
 
 test('a 401 reports the token it was sent with', async () => {
-    setAccessToken('abc');
     fetchMock.mockResolvedValue(expired());
     await expect(request('/x', schema)).rejects.toMatchObject({ status: 401 });
     expect(reportUnauthorized).toHaveBeenCalledExactlyOnceWith('abc');
 });
 
-test('a 401 without a token reports nothing', async () => {
+test('a 401 for the login reports nothing', async () => {
+    setAccessToken(null);
     fetchMock.mockResolvedValue(expired());
-    await expect(request('/x', schema)).rejects.toMatchObject({ status: 401 });
+    await expect(
+        request('/x', schema, { needsToken: false }),
+    ).rejects.toMatchObject({ status: 401 });
     expect(reportUnauthorized).not.toHaveBeenCalled();
 });
 
 test('a 403 reports nothing', async () => {
-    setAccessToken('abc');
     fetchMock.mockResolvedValue(json({ message: 'Forbidden' }, 403));
     await expect(request('/x', schema)).rejects.toMatchObject({ status: 403 });
     expect(reportUnauthorized).not.toHaveBeenCalled();
 });
 
 test('a 401 sends no refresh request', async () => {
-    setAccessToken('abc');
     fetchMock.mockResolvedValue(expired());
     await expect(request('/x', schema)).rejects.toMatchObject({ status: 401 });
     expect(fetchMock).toHaveBeenCalledOnce();

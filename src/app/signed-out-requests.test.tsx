@@ -2,7 +2,7 @@ import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeAll, beforeEach, expect, test, vi } from 'vitest';
 import { recordChange } from '@/features/products/stores/local-changes-store';
-import { setAccessToken } from '@/lib/auth';
+import { reportUnauthorized, setAccessToken } from '@/lib/auth';
 import { queryClient } from '@/lib/query-client';
 import {
     createFakeDummyJson,
@@ -112,6 +112,22 @@ async function openDeleteDialog() {
     const dialog = await screen.findByRole('alertdialog');
     return within(dialog).getByRole('button', { name: 'Delete' });
 }
+
+test('"Delete" in a dialog that is still open after a 401 sends nothing', async () => {
+    await openProducts();
+    const confirm = await openDeleteDialog();
+    sent = [];
+
+    act(() => {
+        reportUnauthorized('first');
+        // The login page is still loading.
+        confirm.click();
+    });
+
+    await findLoginPage();
+    expect(sent).toEqual([]);
+    expect(toasts()).toEqual([]);
+});
 
 const toasts = () =>
     within(screen.getByLabelText('Notifications'))
