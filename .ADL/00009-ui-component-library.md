@@ -1,6 +1,6 @@
 ---
-status: proposed # proposed | accepted | rejected | deprecated | superseded by ADR-NNNNN
-date: 2026-12-17 # when the record was last updated
+status: accepted # proposed | accepted | rejected | deprecated | superseded by ADR-NNNNN
+date: 2026-12-19 # when the record was last updated
 decision-makers: pawel
 ---
 
@@ -285,7 +285,8 @@ The exception adds to ADR 00003 without changing its decision, so that record wo
 
 ## Decision Outcome
 
-_Pending the decision-maker's choice._ They want to see option A built before choosing it or trying another library.
+Chosen option: "A. shadcn/ui on Base UI", documented in Storybook 11. The decision-maker wanted to see it built before
+choosing, and accepted this record on 2026-12-19, with the demo in place.
 
 **The demo** (2026-12-16) is on the `demo/shadcn-basics` branch. It has Tailwind, Storybook, and every component from the
 Figma sketches: 19 shared ones in `src/components`, and 8 for products in `src/features/products`.
@@ -326,8 +327,6 @@ Checked in Edge, at 320 and 1280 px:
 
 ### Consequences
 
-_To be confirmed once an option is chosen. For the recommended option:_
-
 - Good, because components can be changed directly, without overriding a library's styles.
 - Good, because focus and keyboard behavior is maintained in Base UI.
 - Good, because every shared component can be seen on its own at phone size.
@@ -338,8 +337,6 @@ _To be confirmed once an option is chosen. For the recommended option:_
 - Neutral, because the `@/` alias has to be repeated in the root `tsconfig.json`. The shadcn command fails without it.
 
 ### Confirmation
-
-_To be confirmed once an option is chosen. For the recommended option:_
 
 - `npm run lint` and `npm run build` pass with the components and stories in place.
 - `npm run storybook` starts, and `npm run build-storybook` finishes. Every file in `components/ui` has a story.
