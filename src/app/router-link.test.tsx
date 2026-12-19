@@ -1,0 +1,39 @@
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import type { ReactNode } from 'react';
+import { createMemoryRouter, RouterProvider } from 'react-router';
+import { expect, test } from 'vitest';
+import { RouterLink } from '@/app/router-link';
+import { ButtonLink } from '@/components/ui/button-link/button-link';
+import { LinkProvider } from '@/components/ui/link-provider/link-provider';
+import { TextLink } from '@/components/ui/text-link/text-link';
+
+function renderAt(link: ReactNode) {
+    const router = createMemoryRouter([
+        {
+            path: '/',
+            element: <LinkProvider component={RouterLink}>{link}</LinkProvider>,
+        },
+        { path: '/next', element: <p>Next page</p> },
+    ]);
+    render(<RouterProvider router={router} />);
+    return router;
+}
+
+test('TextLink with the router link navigates on the client', async () => {
+    const router = renderAt(<TextLink href="/next">Next</TextLink>);
+
+    await userEvent.click(screen.getByRole('link', { name: 'Next' }));
+
+    expect(screen.getByText('Next page')).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/next');
+});
+
+test('ButtonLink with the router link navigates on the client', async () => {
+    const router = renderAt(<ButtonLink href="/next">Next</ButtonLink>);
+
+    await userEvent.click(screen.getByRole('link', { name: 'Next' }));
+
+    expect(screen.getByText('Next page')).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/next');
+});
