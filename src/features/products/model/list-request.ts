@@ -1,6 +1,8 @@
 import type { Product } from './product';
 import {
     normalizeSearch,
+    PAGE_SIZE,
+    type PageSize,
     type ProductFilters,
     type SortBy,
     type SortOrder,
@@ -13,6 +15,7 @@ export type ListRequest =
           sortBy?: SortBy;
           order?: SortOrder;
           page: number;
+          pageSize: PageSize;
       }
     | { kind: 'search'; q: string }
     | { kind: 'all' };
@@ -44,6 +47,6 @@ export function chooseListRequest(
     ) {
         return { kind: 'all' };
     }
-    const { category, sortBy, order, page } = filters;
-    return { kind: 'page', category, sortBy, order, page };
+    const { category, sortBy, order, page, pageSize = PAGE_SIZE } = filters;
+    return { kind: 'page', category, sortBy, order, page, pageSize };
 }

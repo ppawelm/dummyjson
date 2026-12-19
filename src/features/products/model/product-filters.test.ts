@@ -110,4 +110,13 @@ describe('product rules', () => {
         expect(pageInfo(0, 4)).toEqual({ page: 1, pageCount: 1 });
         expect(pageInfo(20, 0)).toEqual({ page: 1, pageCount: 2 });
     });
+
+    test('paginate and pageInfo use the page size they are given', () => {
+        expect(paginate(range(45), 2, 20)).toMatchObject({
+            page: 2,
+            pageCount: 3,
+            rows: range(20).map((i) => i + 20),
+        });
+        expect(pageInfo(45, 9, 50)).toEqual({ page: 1, pageCount: 1 });
+    });
 });

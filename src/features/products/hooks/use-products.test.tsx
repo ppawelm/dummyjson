@@ -159,7 +159,7 @@ test('no request within 10 s for the same key, one on the next focus after that'
 test('an unused entry is removed after 5 minutes', async () => {
     const { result, unmount, client } = renderList();
     await waitFor(() => expect(result.current.data).toBeDefined());
-    const key = productKeys.page({ kind: 'page', page: 1 });
+    const key = productKeys.page({ kind: 'page', page: 1, pageSize: 10 });
 
     vi.useFakeTimers();
     unmount();
@@ -324,4 +324,71 @@ test('after the error state, refetch loads the list again', async () => {
     act(() => result.current.refetch());
     await waitFor(() => expect(result.current.data?.rows).toHaveLength(10));
     expect(result.current.isError).toBe(false);
+});
+
+test('a page size of 20 asks for 20 rows and has its own cache entry', async () => {
+    const { result } = renderList({ pageSize: 20, page: 2 });
+    await waitFor(() => expect(result.current.data).toBeDefined());
+    expect(fake.requests).toEqual(['GET /auth/products?limit=20&skip=20']);
+    expect(result.current.data).toMatchObject({ page: 2, pageCount: 10 });
+    expect(result.current.data?.rows).toHaveLength(20);
+});
+
+test('the default page size and a page size of 10 share one cache entry', async () => {
+    const { result, rerender } = renderList();
+    await waitFor(() => expect(result.current.data).toBeDefined());
+    rerender({ page: 1, pageSize: 10 });
+    await settle();
+    expect(fake.requests).toHaveLength(1);
+    expect(result.current.isPlaceholderData).toBe(false);
+});
+
+test('while a page with another size loads, the previous rows keep their own page count', async () => {
+    const { result, rerender } = renderList();
+    await waitFor(() => expect(result.current.data).toBeDefined());
+    const before = result.current.data;
+
+    rerender({ page: 1, pageSize: 50 });
+    expect(result.current.isPlaceholderData).toBe(true);
+    expect(result.current.data).toEqual(before);
+    expect(result.current.data?.pageCount).toBe(20);
+
+    await waitFor(() => expect(result.current.isPlaceholderData).toBe(false));
+    expect(result.current.data?.pageCount).toBe(4);
+});
+
+test('removing a price limit keeps rows on screen', async () => {
+    const { result, rerender } = renderList({
+        category: 'groceries',
+        maxPrice: 5,
+    });
+    await waitFor(() => expect(result.current.data).toBeDefined());
+
+    rerender({ page: 1, category: 'groceries' });
+    expect(result.current.isPlaceholderData).toBe(true);
+    expect(result.current.data).toBeDefined();
+    expect(
+        result.current.data?.rows.every((p) => p.category === 'groceries'),
+    ).toBe(true);
+    // The full list, filtered for the new view: the price limit is gone from the rows at once.
+    expect(result.current.data?.total).toBe(
+        products.filter((p) => p.category === 'groceries').length,
+    );
+
+    await waitFor(() => expect(result.current.isPlaceholderData).toBe(false));
+    expect(result.current.data?.total).toBe(
+        products.filter((p) => p.category === 'groceries').length,
+    );
+});
+
+test("clearing a search doesn't borrow the search's rows", async () => {
+    const { result, rerender } = renderList({ q: 'phone' });
+    await waitFor(() => expect(result.current.data).toBeDefined());
+    rerender({ page: 1 });
+    expect(result.current).toMatchObject({
+        data: undefined,
+        isPending: true,
+        isPlaceholderData: false,
+    });
+    await waitFor(() => expect(result.current.data?.total).toBe(194));
 });

@@ -9,7 +9,6 @@ import type {
     ListResponse,
     PageRequest,
 } from '@/features/products/model/list-request';
-import { PAGE_SIZE } from '@/features/products/model/product-filters';
 import { productKeys } from './query-keys';
 
 // Each query function returns the model's types, so TypeScript reports it when the API client's `Product` and the
@@ -19,14 +18,14 @@ async function loadPage(
     request: PageRequest,
     signal: AbortSignal,
 ): Promise<ListResponse> {
-    const { category, sortBy, order, page } = request;
+    const { category, sortBy, order, page, pageSize } = request;
     const { products, total } = await getProductPage(
         {
             category,
             sortBy,
             order,
-            skip: (Math.max(1, page) - 1) * PAGE_SIZE,
-            limit: PAGE_SIZE,
+            skip: (Math.max(1, page) - 1) * pageSize,
+            limit: pageSize,
         },
         signal,
     );
@@ -68,18 +67,19 @@ function listQuery(request: ListRequest): ListQuery {
 }
 
 /**
- * The response for one list request. While the next one loads, the previous server page stays on screen for another
- * server page, or for the full list. It is shown as served, unless it is the current view's own page, which then shows
- * the local change applied (see `buildProductList`). A search never borrows rows from another request, because they
- * would be the wrong rows.
+ * The response for one list request. While the next one loads, the previous response stays on screen for another
+ * server page or for the full list: a server page, or the full list, but never a search's matches. A previous server
+ * page is shown as served, unless it is the current view's own page, which then shows the local change applied. A
+ * previous full list is filtered and sorted for the new view (see `buildProductList`). A search never borrows rows from
+ * another request, because they would be the wrong rows.
  */
 export function useProductsQuery(request: ListRequest) {
     return useQuery<ListResponse>({
         ...listQuery(request),
         // A new function on every render, on purpose: TanStack reuses the placeholder while the function stays the
         // same, which would carry a page's rows into a later search.
-        placeholderData: (previous) =>
-            previous?.kind === 'page' && request.kind !== 'search'
+        placeholderData: (previous, previousQuery) =>
+            request.kind !== 'search' && previousQuery?.queryKey[1] !== 'search'
                 ? previous
                 : undefined,
     });

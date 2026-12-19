@@ -212,9 +212,10 @@ test('a failed create removes the product from the list', async () => {
         ).rejects.toMatchObject({ status: 500 });
     });
     await waitFor(() =>
-        expect(result.current.list.data?.rows[0]).toEqual(
-            withValues(-1, values),
-        ),
+        expect(result.current.list.data?.rows[0]).toEqual({
+            ...withValues(-1, values),
+            status: 'new',
+        }),
     );
 
     await release();

@@ -5,7 +5,7 @@ import {
     type PageRequest,
 } from './list-request';
 import { applyLocalChanges, type LocalChanges } from './local-changes';
-import type { Product } from './product';
+import type { Product, ProductRow } from './product';
 import {
     filterProducts,
     pageInfo,
@@ -15,7 +15,7 @@ import {
 } from './product-filters';
 
 export type ProductListPage = {
-    rows: Product[];
+    rows: ProductRow[];
     total: number;
     page: number;
     pageCount: number;
@@ -27,8 +27,20 @@ function isSamePage(a: PageRequest, b: ListRequest): boolean {
         a.category === b.category &&
         a.sortBy === b.sortBy &&
         a.order === b.order &&
-        a.page === b.page
+        a.page === b.page &&
+        a.pageSize === b.pageSize
     );
+}
+
+/** Marks the rows of products that were created or edited in this session. */
+function withStatus(rows: Product[], changes: LocalChanges): ProductRow[] {
+    return rows.map((row) => {
+        const kind = changes[row.id]?.kind;
+        if (kind === 'created') {
+            return { ...row, status: 'new' };
+        }
+        return kind === 'edited' ? { ...row, status: 'edited' } : row;
+    });
 }
 
 export function buildProductList(
@@ -40,13 +52,18 @@ export function buildProductList(
         const changed = applyLocalChanges(response.products, changes);
         const matches = filterProducts(changed, filters);
         const sorted = sortProducts(matches, filters.sortBy, filters.order);
-        return paginate(sorted, filters.page);
+        const paged = paginate(sorted, filters.page, filters.pageSize);
+        return { ...paged, rows: withStatus(paged.rows, changes) };
     }
 
     const { request, products, total } = response;
     if (!isSamePage(request, chooseListRequest(filters, false))) {
         // Another view's page, kept on screen while this one loads: shown exactly as DummyJSON served it.
-        return { rows: products, total, ...pageInfo(total, request.page) };
+        return {
+            rows: products,
+            total,
+            ...pageInfo(total, request.page, request.pageSize),
+        };
     }
 
     // This view's own server page. After a local change it stays until the full list arrives: fix up its rows only.
@@ -61,8 +78,8 @@ export function buildProductList(
     const rows = filterProducts(current, filters);
     const fixedTotal = Math.max(0, total - (products.length - rows.length));
     return {
-        rows,
+        rows: withStatus(rows, changes),
         total: fixedTotal,
-        ...pageInfo(fixedTotal, filters.page),
+        ...pageInfo(fixedTotal, filters.page, request.pageSize),
     };
 }

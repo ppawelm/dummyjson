@@ -24,3 +24,6 @@ export type ProductSummary = Pick<
 
 /** Created or edited in this session. DummyJSON doesn't keep these changes. */
 export type ProductStatus = 'new' | 'edited';
+
+/** A row of the list: a product, marked when it was created or edited in this session. */
+export type ProductRow = Product & { status?: ProductStatus };

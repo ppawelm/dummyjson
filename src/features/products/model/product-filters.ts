@@ -1,6 +1,9 @@
 import type { Product } from './product';
 
-export const PAGE_SIZE = 10;
+export const PAGE_SIZES = [10, 20, 50] as const;
+export type PageSize = (typeof PAGE_SIZES)[number];
+/** The default page size. */
+export const PAGE_SIZE: PageSize = 10;
 
 export type SortBy = 'title' | 'price';
 export type SortOrder = 'asc' | 'desc';
@@ -13,6 +16,8 @@ export type ProductFilters = {
     sortBy?: SortBy;
     order?: SortOrder;
     page: number;
+    /** Rows per page. Left out means `PAGE_SIZE`. */
+    pageSize?: PageSize;
 };
 
 const collator = new Intl.Collator('en', { numeric: true });
@@ -60,17 +65,19 @@ export function sortProducts(
 export function pageInfo(
     total: number,
     page: number,
+    pageSize: number = PAGE_SIZE,
 ): { page: number; pageCount: number } {
-    const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
+    const pageCount = Math.max(1, Math.ceil(total / pageSize));
     return { page: Math.min(Math.max(1, page), pageCount), pageCount };
 }
 
 export function paginate<T>(
     items: T[],
     page: number,
+    pageSize: number = PAGE_SIZE,
 ): { rows: T[]; total: number; page: number; pageCount: number } {
     const total = items.length;
-    const info = pageInfo(total, page);
-    const start = (info.page - 1) * PAGE_SIZE;
-    return { rows: items.slice(start, start + PAGE_SIZE), total, ...info };
+    const info = pageInfo(total, page, pageSize);
+    const start = (info.page - 1) * pageSize;
+    return { rows: items.slice(start, start + pageSize), total, ...info };
 }

@@ -8,7 +8,7 @@ import {
 } from '@/features/products/model/product-list';
 import { useLocalChanges } from '@/features/products/stores/local-changes-store';
 
-export type ProductList = {
+export type ProductListResult = {
     data?: ProductListPage;
     isPending: boolean;
     /** Loading failed with nothing to show: the full error state. Never true while rows are shown. */
@@ -22,7 +22,7 @@ export type ProductList = {
 };
 
 /** One page of rows for the filters in the URL, with the session's local changes applied. */
-export function useProducts(filters: ProductFilters): ProductList {
+export function useProducts(filters: ProductFilters): ProductListResult {
     const changes = useLocalChanges();
     const request = chooseListRequest(filters, Object.keys(changes).length > 0);
     const query = useProductsQuery(request);

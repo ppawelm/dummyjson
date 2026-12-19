@@ -22,7 +22,7 @@ describe('buildProductList', () => {
             buildProductList(
                 {
                     kind: 'page',
-                    request: { kind: 'page', page: 1 },
+                    request: { kind: 'page', page: 1, pageSize: 10 },
                     products,
                     total: 25,
                 },
@@ -119,7 +119,12 @@ describe('buildProductList', () => {
         const result = buildProductList(
             {
                 kind: 'page',
-                request: { kind: 'page', page: 1, category: 'beauty' },
+                request: {
+                    kind: 'page',
+                    page: 1,
+                    pageSize: 10,
+                    category: 'beauty',
+                },
                 products,
                 total: 14,
             },
@@ -130,7 +135,10 @@ describe('buildProductList', () => {
                 3: { kind: 'edited', product: make(3, 'furniture') },
             },
         );
-        expect(result.rows).toEqual([edited, products[3]]);
+        expect(result.rows).toEqual([
+            { ...edited, status: 'edited' },
+            products[3],
+        ]);
         expect(result.total).toBe(12);
         expect(result.pageCount).toBe(2);
     });
@@ -140,7 +148,7 @@ describe('buildProductList', () => {
         const products = range(10).map((id) => make(id, 'beauty'));
         const response = {
             kind: 'page' as const,
-            request: { kind: 'page' as const, page: 1 },
+            request: { kind: 'page' as const, page: 1, pageSize: 10 as const },
             products,
             total: 194,
         };
@@ -166,6 +174,7 @@ describe('buildProductList', () => {
                 request: {
                     kind: 'page',
                     page: 1,
+                    pageSize: 10,
                     sortBy: 'price',
                     order: 'asc',
                 },
@@ -175,7 +184,10 @@ describe('buildProductList', () => {
             { page: 1, sortBy: 'price', order: 'asc' },
             { 1: { kind: 'edited', product: edited } },
         );
-        expect(result.rows).toEqual([edited, products[1]]);
+        expect(result.rows).toEqual([
+            { ...edited, status: 'edited' },
+            products[1],
+        ]);
         expect(result.total).toBe(2);
     });
 
@@ -185,7 +197,7 @@ describe('buildProductList', () => {
         );
         const response = {
             kind: 'page' as const,
-            request: { kind: 'page' as const, page: 1 },
+            request: { kind: 'page' as const, page: 1, pageSize: 10 as const },
             products,
             total: 194,
         };
@@ -221,6 +233,101 @@ describe('buildProductList', () => {
                     },
                 ),
             ).toEqual(served);
+        });
+    });
+
+    describe('status of changed products', () => {
+        const first = make(1, 'beauty');
+        const second = make(2, 'beauty');
+
+        test('rows say what was created or edited, on a full list', () => {
+            const changes: LocalChanges = {
+                [-1]: { kind: 'created', product: { ...first, id: -1 } },
+                [first.id]: { kind: 'edited', product: first },
+            };
+            const full = buildProductList(
+                { kind: 'full', products: [first, second] },
+                { page: 1 },
+                changes,
+            );
+            expect(full.rows.map((row) => row.status)).toEqual([
+                'new',
+                'edited',
+                undefined,
+            ]);
+        });
+
+        test("an edited row on the view's own server page says edited", () => {
+            const result = buildProductList(
+                {
+                    kind: 'page',
+                    request: { kind: 'page', page: 1, pageSize: 10 },
+                    products: [first, second],
+                    total: 2,
+                },
+                { page: 1 },
+                { [first.id]: { kind: 'edited', product: first } },
+            );
+            expect(result.rows.map((row) => row.status)).toEqual([
+                'edited',
+                undefined,
+            ]);
+        });
+
+        test("another view's page has no statuses", () => {
+            const result = buildProductList(
+                {
+                    kind: 'page',
+                    request: { kind: 'page', page: 1, pageSize: 10 },
+                    products: [first, second],
+                    total: 2,
+                },
+                { page: 1, category: 'furniture' },
+                { [first.id]: { kind: 'edited', product: first } },
+            );
+            expect(result.rows.map((row) => row.status)).toEqual([
+                undefined,
+                undefined,
+            ]);
+        });
+
+        test('a row of an unchanged product has no status key', () => {
+            const result = buildProductList(
+                { kind: 'full', products: [first] },
+                { page: 1 },
+                {},
+            );
+            expect(result.rows[0]).not.toHaveProperty('status');
+        });
+    });
+
+    describe('page sizes', () => {
+        const products = range(60).map((id) => make(id, 'beauty'));
+
+        test('a full list is paged by the view page size', () => {
+            const result = buildProductList(
+                { kind: 'full', products },
+                { page: 2, pageSize: 20 },
+                {},
+            );
+            expect(result).toMatchObject({ total: 60, page: 2, pageCount: 3 });
+            expect(result.rows.map((p) => p.id)).toEqual(
+                range(20).map((i) => i + 20),
+            );
+        });
+
+        test("another view's page counts pages by its own page size", () => {
+            const result = buildProductList(
+                {
+                    kind: 'page',
+                    request: { kind: 'page', page: 1, pageSize: 10 },
+                    products: products.slice(0, 10),
+                    total: 60,
+                },
+                { page: 1, pageSize: 50 },
+                {},
+            );
+            expect(result.pageCount).toBe(6);
         });
     });
 });
