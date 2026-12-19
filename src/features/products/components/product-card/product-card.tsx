@@ -8,17 +8,22 @@ import { TextLink } from '@/components/ui/text-link/text-link';
 import { Thumbnail } from '@/components/ui/thumbnail/thumbnail';
 import { paths } from '@/config/paths';
 import { formatPrice } from '../../model/format-price';
-import type { ProductStatus, ProductSummary } from '../../model/product';
+import type { ProductRow } from '../../model/product';
 import { ProductStatusBadge } from '../product-status-badge/product-status-badge';
 
 type ProductCardProps = {
-    product: ProductSummary;
-    status?: ProductStatus;
-    onDelete: (product: ProductSummary) => void;
+    product: ProductRow;
+    /** The readable name of a category, or its slug until the names are loaded. */
+    categoryName: (slug: string) => string;
+    onDelete: (product: ProductRow) => void;
 };
 
 /** One product in the list on phones. */
-export function ProductCard({ product, status, onDelete }: ProductCardProps) {
+export function ProductCard({
+    product,
+    categoryName,
+    onDelete,
+}: ProductCardProps) {
     const params = { id: String(product.id) };
 
     return (
@@ -41,9 +46,11 @@ export function ProductCard({ product, status, onDelete }: ProductCardProps) {
                                 {product.title}
                             </TextLink>
                         </Text>
-                        {status && <ProductStatusBadge status={status} />}
+                        {product.status && (
+                            <ProductStatusBadge status={product.status} />
+                        )}
                     </div>
-                    <Badge>{product.category}</Badge>
+                    <Badge>{categoryName(product.category)}</Badge>
                     <p>{formatPrice(product.price)}</p>
                 </div>
             </div>

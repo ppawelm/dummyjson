@@ -1,36 +1,53 @@
 import preview from '../../../../../.storybook/preview';
+import type { ProductRow } from '../../model/product';
 import { ProductCard } from './product-card';
+
+const names: Record<string, string> = {
+    beauty: 'Beauty',
+    groceries: 'Groceries',
+};
+
+const apple: ProductRow = {
+    id: 16,
+    title: 'Apple',
+    description: 'Fresh and crisp apples',
+    category: 'groceries',
+    price: 1.99,
+    images: [],
+    thumbnail:
+        'https://cdn.dummyjson.com/product-images/groceries/apple/thumbnail.webp',
+};
 
 const meta = preview.meta({
     component: ProductCard,
     args: {
-        product: {
-            id: 16,
-            title: 'Apple',
-            category: 'groceries',
-            price: 1.99,
-            thumbnail:
-                'https://cdn.dummyjson.com/product-images/groceries/apple/thumbnail.webp',
-        },
+        product: apple,
+        categoryName: (slug) => names[slug] ?? slug,
         onDelete: () => {},
     },
 });
 
 export const Default = meta.story({});
 
-export const New = meta.story({ args: { status: 'new' } });
+export const New = meta.story({
+    args: { product: { ...apple, status: 'new' } },
+});
 
-export const Edited = meta.story({ args: { status: 'edited' } });
+export const Edited = meta.story({
+    args: { product: { ...apple, status: 'edited' } },
+});
 
 export const LongTitle = meta.story({
     args: {
         product: {
             id: 1,
             title: 'Essence Mascara Lash Princess, extra long and waterproof',
+            description: '',
             category: 'beauty',
             price: 9.99,
+            images: [],
             thumbnail: '',
+            status: 'edited',
         },
-        status: 'edited',
     },
 });

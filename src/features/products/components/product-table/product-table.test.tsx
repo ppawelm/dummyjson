@@ -4,21 +4,24 @@ import type { ComponentProps } from 'react';
 import { expect, test, vi } from 'vitest';
 import { render, screen } from '@/testing/render';
 import { setViewport } from '@/testing/viewport';
-import type { ProductSummary } from '../../model/product';
+import type { ProductRow } from '../../model/product';
 import { ProductTable } from './product-table';
 
-const apple: ProductSummary = {
+const apple: ProductRow = {
     id: 1,
     title: 'Apple',
+    description: 'Fresh and crisp apples',
     category: 'groceries',
     price: 1.99,
+    images: [],
     thumbnail: '',
 };
 
 function renderTable(props: Partial<ComponentProps<typeof ProductTable>> = {}) {
     return render(
         <ProductTable
-            items={[{ product: apple }]}
+            rows={[apple]}
+            categoryName={(slug) => slug}
             sort="price-asc"
             onSortChange={() => {}}
             onDelete={() => {}}
@@ -44,7 +47,7 @@ test('the title links to the product, and Edit to the edit page', () => {
 });
 
 test('an edited product shows the Edited badge', () => {
-    renderTable({ items: [{ product: apple, status: 'edited' }] });
+    renderTable({ rows: [{ ...apple, status: 'edited' }] });
 
     expect(screen.getByText('Edited')).toBeInTheDocument();
 });
@@ -77,6 +80,26 @@ test('the headings sort by title and price', async () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Title' }));
     expect(onSortChange).toHaveBeenLastCalledWith('title-asc');
+});
+
+test('in the default order no heading is sorted, and a heading asks for ascending', async () => {
+    const onSortChange = vi.fn();
+    renderTable({ sort: 'default', onSortChange });
+
+    expect(heading('Title')).toHaveAttribute('aria-sort', 'none');
+    expect(heading('Price')).toHaveAttribute('aria-sort', 'none');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Price' }));
+    expect(onSortChange).toHaveBeenLastCalledWith('price-asc');
+});
+
+test('updating locks the rows, but not the headings', async () => {
+    const onSortChange = vi.fn();
+    renderTable({ updating: true, onSortChange });
+
+    expect(screen.getByText('Apple').closest('[inert]')).not.toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: 'Title' }));
+    expect(onSortChange).toHaveBeenCalledWith('title-asc');
 });
 
 test("Category and the image column can't be sorted", () => {

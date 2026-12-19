@@ -12,42 +12,46 @@ import { TextLink } from '@/components/ui/text-link/text-link';
 import { Thumbnail } from '@/components/ui/thumbnail/thumbnail';
 import { paths } from '@/config/paths';
 import type { ProductSort } from '../../model/filter-form';
+import { fromProductSort } from '../../model/filters';
 import { formatPrice } from '../../model/format-price';
-import type { ProductStatus, ProductSummary } from '../../model/product';
+import type { ProductRow } from '../../model/product';
 import { ProductCard } from '../product-card/product-card';
 import { ProductCardSkeleton } from '../product-card-skeleton/product-card-skeleton';
 import { ProductStatusBadge } from '../product-status-badge/product-status-badge';
 
-type ProductTableItem = { product: ProductSummary; status?: ProductStatus };
-
 type ProductColumnId = 'image' | 'title' | 'category' | 'price' | 'actions';
 
 type ProductTableProps = {
-    items: readonly ProductTableItem[];
+    rows: readonly ProductRow[];
     loading?: boolean;
+    /** The rows are from before and new ones are loading: they're faded and can't be used. */
+    updating?: boolean;
     /** Shown when there are no products and the table isn't loading. */
     empty?: ReactNode;
+    /** The readable name of a category, or its slug until the names are loaded. */
+    categoryName: (slug: string) => string;
     sort: ProductSort;
     onSortChange: (sort: ProductSort) => void;
-    onDelete: (product: ProductSummary) => void;
+    onDelete: (product: ProductRow) => void;
 };
 
 const productColumns = (
-    onDelete: (product: ProductSummary) => void,
-): TableColumn<ProductTableItem, ProductColumnId>[] => [
+    categoryName: (slug: string) => string,
+    onDelete: (product: ProductRow) => void,
+): TableColumn<ProductRow, ProductColumnId>[] => [
     {
         id: 'image',
         header: 'Image',
         hideHeader: true,
         width: 'thumbnail',
         skeleton: 'thumbnail',
-        cell: ({ product }) => <Thumbnail src={product.thumbnail} alt="" />,
+        cell: (product) => <Thumbnail src={product.thumbnail} alt="" />,
     },
     {
         id: 'title',
         header: 'Title',
         sortable: true,
-        cell: ({ product, status }) => (
+        cell: (product) => (
             <span className="flex items-center gap-2">
                 <TextLink
                     href={generatePath(paths.productDetails, {
@@ -56,7 +60,9 @@ const productColumns = (
                 >
                     {product.title}
                 </TextLink>
-                {status && <ProductStatusBadge status={status} />}
+                {product.status && (
+                    <ProductStatusBadge status={product.status} />
+                )}
             </span>
         ),
     },
@@ -64,21 +70,21 @@ const productColumns = (
         id: 'category',
         header: 'Category',
         skeleton: 'badge',
-        cell: ({ product }) => <Badge>{product.category}</Badge>,
+        cell: (product) => <Badge>{categoryName(product.category)}</Badge>,
     },
     {
         id: 'price',
         header: 'Price',
         sortable: true,
         skeleton: 'short-text',
-        cell: ({ product }) => formatPrice(product.price),
+        cell: (product) => formatPrice(product.price),
     },
     {
         id: 'actions',
         header: 'Actions',
         width: 'fit',
         skeleton: 'buttons',
-        cell: ({ product }) => (
+        cell: (product) => (
             <span className="flex gap-2">
                 <ButtonLink
                     href={generatePath(paths.editProduct, {
@@ -103,14 +109,21 @@ const productColumns = (
     },
 ];
 
-/** `'price-asc'` in the URL is `{ column: 'price', direction: 'ascending' }` in the table. */
-function toTableSort(sort: ProductSort): TableSort<ProductColumnId> {
-    const [column, order] = sort.split('-') as ['title' | 'price', string];
+/**
+ * `'price-asc'` is `{ column: 'price', direction: 'ascending' }` in the table. In the default order, no heading is
+ * sorted.
+ */
+function toTableSort(
+    sort: ProductSort,
+): TableSort<ProductColumnId> | undefined {
+    const { sortBy, order } = fromProductSort(sort);
 
-    return {
-        column,
-        direction: order === 'asc' ? 'ascending' : 'descending',
-    };
+    return (
+        sortBy && {
+            column: sortBy,
+            direction: order === 'desc' ? 'descending' : 'ascending',
+        }
+    );
 }
 
 function fromTableSort({
@@ -129,9 +142,11 @@ function fromTableSort({
  * the filter bar's "Sort by" sorts it.
  */
 export function ProductTable({
-    items,
+    rows,
     loading,
+    updating,
     empty,
+    categoryName,
     sort,
     onSortChange,
     onDelete,
@@ -139,10 +154,11 @@ export function ProductTable({
     return (
         <Table
             caption="Products"
-            columns={productColumns(onDelete)}
-            rows={items}
-            getRowKey={(item) => item.product.id}
+            columns={productColumns(categoryName, onDelete)}
+            rows={rows}
+            getRowKey={(product) => product.id}
             loading={loading}
+            updating={updating}
             empty={empty}
             sort={toTableSort(sort)}
             onSortChange={(next) => {
@@ -151,10 +167,10 @@ export function ProductTable({
                     onSortChange(productSort);
                 }
             }}
-            mobileItemRenderer={({ product, status }) => (
+            mobileItemRenderer={(product) => (
                 <ProductCard
                     product={product}
-                    status={status}
+                    categoryName={categoryName}
                     onDelete={onDelete}
                 />
             )}

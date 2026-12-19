@@ -8,10 +8,18 @@ import { ProductTable } from './product-table';
 const image = (name: string) =>
     `https://cdn.dummyjson.com/product-images/groceries/${name}/thumbnail.webp`;
 
+const groceries = {
+    description: '',
+    category: 'groceries',
+    images: [],
+    thumbnail: '',
+};
+
 const meta = preview.meta({
     component: ProductTable,
     args: {
-        items: [],
+        rows: [],
+        categoryName: (slug) => (slug === 'groceries' ? 'Groceries' : slug),
         sort: 'price-asc',
         onSortChange: () => {},
         onDelete: () => {},
@@ -27,47 +35,42 @@ const meta = preview.meta({
 
 export const WithProducts = meta.story({
     args: {
-        items: [
+        rows: [
             {
-                product: {
-                    id: 30,
-                    title: 'Lemon',
-                    category: 'groceries',
-                    price: 0.79,
-                    thumbnail: image('lemon'),
-                },
+                ...groceries,
+                id: 30,
+                title: 'Lemon',
+                price: 0.79,
+                thumbnail: image('lemon'),
             },
             {
-                product: {
-                    id: -1,
-                    title: 'Banana Bread',
-                    category: 'groceries',
-                    price: 1.25,
-                    thumbnail: '',
-                },
+                ...groceries,
+                id: -1,
+                title: 'Banana Bread',
+                price: 1.25,
                 status: 'new',
             },
             {
-                product: {
-                    id: 16,
-                    title: 'Apple',
-                    category: 'groceries',
-                    price: 1.99,
-                    thumbnail: image('apple'),
-                },
+                ...groceries,
+                id: 16,
+                title: 'Apple',
+                price: 1.99,
+                thumbnail: image('apple'),
                 status: 'edited',
             },
             {
-                product: {
-                    id: 25,
-                    title: 'Organic Free-Range Extra Large Brown Eggs from Happy Hens, Family Pack of Thirty',
-                    category: 'groceries',
-                    price: 12.49,
-                    thumbnail: '',
-                },
+                ...groceries,
+                id: 25,
+                title: 'Organic Free-Range Extra Large Brown Eggs from Happy Hens, Family Pack of Thirty',
+                price: 12.49,
             },
         ],
     },
+});
+
+/** The rows are from before and new ones are loading. They can't be used, but the headings can. */
+export const Updating = meta.story({
+    args: { ...WithProducts.input.args, updating: true },
 });
 
 export const Loading = meta.story({ args: { loading: true } });

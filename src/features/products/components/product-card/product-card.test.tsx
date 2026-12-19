@@ -1,19 +1,29 @@
 import userEvent from '@testing-library/user-event';
 import { expect, test, vi } from 'vitest';
 import { render, screen } from '@/testing/render';
-import type { ProductSummary } from '../../model/product';
+import type { ProductRow } from '../../model/product';
 import { ProductCard } from './product-card';
 
-const apple: ProductSummary = {
+const apple: ProductRow = {
     id: 1,
     title: 'Apple',
+    description: 'Fresh and crisp apples',
     category: 'groceries',
     price: 1.99,
+    images: [],
     thumbnail: '',
 };
 
+const categoryName = (slug: string) => slug;
+
 test('the title is a level-2 heading that links to the product', () => {
-    render(<ProductCard product={apple} onDelete={() => {}} />);
+    render(
+        <ProductCard
+            product={apple}
+            categoryName={categoryName}
+            onDelete={() => {}}
+        />,
+    );
 
     const heading = screen.getByRole('heading', { level: 2, name: 'Apple' });
     const link = screen.getByRole('link', { name: 'Apple' });
@@ -24,7 +34,13 @@ test('the title is a level-2 heading that links to the product', () => {
 
 test('Edit links to the edit page and Delete calls onDelete', async () => {
     const onDelete = vi.fn();
-    render(<ProductCard product={apple} onDelete={onDelete} />);
+    render(
+        <ProductCard
+            product={apple}
+            categoryName={categoryName}
+            onDelete={onDelete}
+        />,
+    );
 
     expect(screen.getByRole('link', { name: 'Edit Apple' })).toHaveAttribute(
         'href',
@@ -35,14 +51,38 @@ test('Edit links to the edit page and Delete calls onDelete', async () => {
 });
 
 test('an edited product shows the Edited badge', () => {
-    render(<ProductCard product={apple} status="edited" onDelete={() => {}} />);
+    render(
+        <ProductCard
+            product={{ ...apple, status: 'edited' }}
+            categoryName={categoryName}
+            onDelete={() => {}}
+        />,
+    );
 
     expect(screen.getByText('Edited')).toBeInTheDocument();
 });
 
 test('a product with no status shows no status badge', () => {
-    render(<ProductCard product={apple} onDelete={() => {}} />);
+    render(
+        <ProductCard
+            product={apple}
+            categoryName={categoryName}
+            onDelete={() => {}}
+        />,
+    );
 
     expect(screen.queryByText('New')).not.toBeInTheDocument();
     expect(screen.queryByText('Edited')).not.toBeInTheDocument();
+});
+
+test('shows the readable name of the category', () => {
+    render(
+        <ProductCard
+            product={{ ...apple, category: 'mens-shirts' }}
+            categoryName={() => 'Mens Shirts'}
+            onDelete={() => {}}
+        />,
+    );
+
+    expect(screen.getByText('Mens Shirts')).toBeInTheDocument();
 });
