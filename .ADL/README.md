@@ -50,3 +50,4 @@ This log differs from MADR in a few deliberate ways:
 | [00011](00011-component-and-integration-tests.md)                  | How to run component and integration tests                                            | proposed | 2026-12-17 |
 | [00012](00012-text-styles.md)                                      | How to apply text styles in code                                                      | accepted | 2026-12-18 |
 | [00013](00013-router-free-ui-links.md)                             | How link components in `components/ui` navigate without importing React Router        | accepted | 2026-12-18 |
+| [00014](00014-config-driven-table.md)                              | How tables are built: a hand-written, config-driven `Table` in `components/ui`        | proposed | 2026-12-18 |
