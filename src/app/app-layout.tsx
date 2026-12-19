@@ -1,5 +1,5 @@
 import { Outlet, useNavigate } from 'react-router';
-import { AppShell } from '@/components/layouts/app-shell';
+import { AppShell } from '@/components/layouts/app-shell/app-shell';
 import { paths } from '@/config/paths';
 import { logOut } from './log-out';
 
