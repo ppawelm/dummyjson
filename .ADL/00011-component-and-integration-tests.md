@@ -1,6 +1,6 @@
 ---
-status: proposed # proposed | accepted | rejected | deprecated | superseded by ADR-NNNNN
-date: 2026-12-17 # when the record was last updated
+status: accepted # proposed | accepted | rejected | deprecated | superseded by ADR-NNNNN
+date: 2026-12-19 # when the record was last updated
 decision-makers: pawel
 ---
 
@@ -142,6 +142,8 @@ Why not the others:
 
 Chosen option: "A. jsdom, with Testing Library, user-event and MSW" (decided 2026-12-17), because `npm install` and
 `npm test` are enough, Base UI works in jsdom, and the brief's integration test is about data, not layout.
+
+The decision-maker accepted this record on 2026-12-19, with the setup and tests in place.
 
 ### Consequences
 
