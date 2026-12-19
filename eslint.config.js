@@ -7,6 +7,20 @@ import eslintConfigPrettier from 'eslint-config-prettier/flat';
 import { defineConfig, globalIgnores } from 'eslint/config';
 import boundariesConfig from './eslint.boundaries.js';
 
+const cnPackage = {
+    name: 'cn',
+    message:
+        'Import cn from @/components/ui/cn/cn, which knows the text styles from ADR 00012. The bare package treats text-body as a color.',
+};
+const queryPackage = {
+    name: '@tanstack/react-query',
+    message:
+        'Only lib/, app/ and features/*/api may import TanStack Query (ADR 00002).',
+};
+const restrictImports = (paths) => ({
+    'no-restricted-imports': ['error', { paths }],
+});
+
 export default defineConfig([
     globalIgnores(['dist', 'storybook-static']),
     {
@@ -22,26 +36,18 @@ export default defineConfig([
         },
     },
     boundariesConfig,
+    // A later no-restricted-imports replaces an earlier one, so each block repeats the ones that still apply.
+    {
+        files: ['src/**/*.{ts,tsx}'],
+        rules: restrictImports([cnPackage]),
+    },
     {
         files: [
             'src/features/*/{components,hooks,stores,model}/**',
             'src/components/**',
         ],
         ignores: ['**/*.test.{ts,tsx}'],
-        rules: {
-            'no-restricted-imports': [
-                'error',
-                {
-                    paths: [
-                        {
-                            name: '@tanstack/react-query',
-                            message:
-                                'Only lib/, app/ and features/*/api may import TanStack Query (ADR 00002).',
-                        },
-                    ],
-                },
-            ],
-        },
+        rules: restrictImports([cnPackage, queryPackage]),
     },
     // Turns off ESLint rules that conflict with Prettier, so only the exceptions below may follow it.
     eslintConfigPrettier,
