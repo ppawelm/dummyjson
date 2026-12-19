@@ -18,8 +18,8 @@ type AppHeaderProps = {
  */
 export function AppHeader({ homeTo, userName, onLogOut }: AppHeaderProps) {
     return (
-        <header className="border-b bg-background">
-            <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between gap-4 px-4 md:px-6">
+        <header className="h-16 border-b bg-background">
+            <div className="mx-auto flex h-full w-full max-w-7xl items-center justify-between gap-4 px-4 md:px-6">
                 <Link
                     to={homeTo}
                     className="rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
