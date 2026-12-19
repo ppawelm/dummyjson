@@ -6,11 +6,17 @@ import { TableMobileList } from './table-mobile';
 import { skeletons, type TableSkeletonShape } from './table-skeletons';
 import { useMediaQuery } from './use-media-query';
 
-// Class names are written in full, so Tailwind finds them.
+// Class names are written in full, so Tailwind finds them. The padding of the cell is included.
 const widths = {
     auto: '',
     fit: 'w-px',
     thumbnail: 'w-16',
+    /** 196 px, for a badge. */
+    badge: 'w-49',
+    /** 106 px, for a price or another short value. */
+    'short-text': 'w-26.5',
+    /** 154 px, for two compact buttons. */
+    buttons: 'w-38.5',
 };
 
 type TableColumnWidth = keyof typeof widths;
@@ -32,7 +38,10 @@ type TableColumn<T, TId extends string = string> = {
     sortable?: boolean;
     /** In the table, screen readers still announce the heading. In a phone card, a `detail` shows only its value. */
     hideHeader?: boolean;
-    /** Default `auto`. */
+    /**
+     * Default `auto`: as wide as the content, plus a share of the space that's left. The columns stay in place when the
+     * rows change if only one of them is `auto`, and none is `fit`.
+     */
     width?: TableColumnWidth;
     /** The shape of this column's cell while loading. Default `text`. */
     skeleton?: TableSkeletonShape;

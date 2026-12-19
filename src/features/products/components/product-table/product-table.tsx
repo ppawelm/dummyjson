@@ -69,6 +69,7 @@ const productColumns = (
     {
         id: 'category',
         header: 'Category',
+        width: 'badge',
         skeleton: 'badge',
         cell: (product) => <Badge>{categoryName(product.category)}</Badge>,
     },
@@ -76,13 +77,14 @@ const productColumns = (
         id: 'price',
         header: 'Price',
         sortable: true,
+        width: 'short-text',
         skeleton: 'short-text',
         cell: (product) => formatPrice(product.price),
     },
     {
         id: 'actions',
         header: 'Actions',
-        width: 'fit',
+        width: 'buttons',
         skeleton: 'buttons',
         cell: (product) => (
             <span className="flex gap-2">

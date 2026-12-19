@@ -109,6 +109,16 @@ test("Category and the image column can't be sorted", () => {
     expect(within(heading('Image')).queryByRole('button')).toBeNull();
 });
 
+test('every column has its own width, and Title takes the rest', () => {
+    renderTable();
+
+    expect(heading('Image')).toHaveClass('w-16');
+    expect(heading('Title').className).not.toMatch(/\bw-/);
+    expect(heading('Category')).toHaveClass('w-49');
+    expect(heading('Price')).toHaveClass('w-26.5');
+    expect(heading('Actions')).toHaveClass('w-38.5');
+});
+
 test('loading shows no products', () => {
     renderTable({ loading: true });
 

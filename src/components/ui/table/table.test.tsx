@@ -187,6 +187,27 @@ test('loading hides the data rows and shows skeleton rows', () => {
     expect(screen.getAllByRole('row', { hidden: true })).toHaveLength(1 + 2);
 });
 
+test.each([
+    ['thumbnail', 'w-16'],
+    ['badge', 'w-49'],
+    ['short-text', 'w-26.5'],
+    ['buttons', 'w-38.5'],
+    ['fit', 'w-px'],
+] as const)(
+    'the %s width reaches the heading, with rows and while loading',
+    (width, className) => {
+        const widthColumns = columns.map((column) =>
+            column.id === 'role' ? { ...column, width } : column,
+        );
+        const { unmount } = renderTable({ columns: widthColumns });
+        expect(heading('Role')).toHaveClass(className);
+        unmount();
+
+        renderTable({ columns: widthColumns, loading: true });
+        expect(heading('Role')).toHaveClass(className);
+    },
+);
+
 test('loading is announced', () => {
     const { rerender } = renderTable({ loading: true });
 
