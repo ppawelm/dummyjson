@@ -60,25 +60,27 @@ async function failToSignIn() {
 }
 
 function expectFieldError(label: string, message: string) {
-    const field = screen.getByLabelText(label);
-    expect(field).toHaveProperty('ariaInvalid', 'true');
-    const describedBy = field.getAttribute('aria-describedby') ?? '';
-    expect(document.getElementById(describedBy)?.textContent).toBe(message);
+    return waitFor(() => {
+        const field = screen.getByLabelText(label);
+        expect(field).toHaveProperty('ariaInvalid', 'true');
+        const describedBy = field.getAttribute('aria-describedby') ?? '';
+        expect(document.getElementById(describedBy)?.textContent).toBe(message);
+    });
 }
 
-test('empty fields show messages tied to their fields', () => {
+test('empty fields show messages tied to their fields', async () => {
     renderForm();
     submit();
-    expectFieldError('Username', 'Enter your username.');
-    expectFieldError('Password', 'Enter your password.');
+    await expectFieldError('Username', 'Enter your username.');
+    await expectFieldError('Password', 'Enter your password.');
     expect(fetchMock).not.toHaveBeenCalled();
 });
 
-test('a username of only spaces counts as empty', () => {
+test('a username of only spaces counts as empty', async () => {
     renderForm();
     fillIn('   ', 'emilyspass');
     submit();
-    expectFieldError('Username', 'Enter your username.');
+    await expectFieldError('Username', 'Enter your username.');
     expect(fetchMock).not.toHaveBeenCalled();
 });
 
@@ -170,13 +172,17 @@ test('the button keeps keyboard focus while pending', async () => {
     expect(document.activeElement).toBe(submitButton());
 });
 
-test('the first invalid field gets focus', () => {
+test('the first invalid field gets focus', async () => {
     renderForm();
     submit();
-    expect(document.activeElement).toBe(screen.getByLabelText('Username'));
+    await waitFor(() =>
+        expect(document.activeElement).toBe(screen.getByLabelText('Username')),
+    );
     fillIn('emilys', '');
     submit();
-    expect(document.activeElement).toBe(screen.getByLabelText('Password'));
+    await waitFor(() =>
+        expect(document.activeElement).toBe(screen.getByLabelText('Password')),
+    );
 });
 
 test('a validation error clears an old API error', async () => {
@@ -188,7 +194,21 @@ test('a validation error clears an old API error', async () => {
     fillIn('emilys', '');
     submit();
     await waitFor(() => expect(screen.queryByRole('alert')).toBeNull());
-    expectFieldError('Password', 'Enter your password.');
+    await expectFieldError('Password', 'Enter your password.');
+});
+
+test('a message goes away as soon as the value is valid', async () => {
+    renderForm();
+    submit();
+    await expectFieldError('Username', 'Enter your username.');
+    fireEvent.change(screen.getByLabelText('Username'), {
+        target: { value: 'emilys' },
+    });
+    await waitFor(() =>
+        expect(screen.queryByText('Enter your username.')).toBeNull(),
+    );
+    await expectFieldError('Password', 'Enter your password.');
+    expect(fetchMock).not.toHaveBeenCalled();
 });
 
 test('the fields are labelled and the demo credentials are shown', () => {
