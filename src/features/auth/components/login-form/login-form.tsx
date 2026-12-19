@@ -25,12 +25,15 @@ export function LoginForm({
     onLoggedIn,
     sessionExpired = false,
 }: LoginFormProps) {
-    const { logIn, isPending, error, clearError } = useLogin();
+    const { logIn, isPending, isSuccess, error, clearError } = useLogin();
+    // Also after a success, because the form stays on screen until the next page's code has loaded.
+    const signingIn = isPending || isSuccess;
     const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
     const [passwordShown, setPasswordShown] = useState(false);
     // Remembered, because `error` is empty during the next attempt and the session warning must not come back then.
     const [hasFailed, setHasFailed] = useState(false);
-    // Set synchronously, because `isPending` updates too late for a second submit in the same tick.
+    // Set synchronously, because `isPending` updates too late for a second submit in the same tick. Only a failure
+    // resets it.
     const submitting = useRef(false);
     const errorAlert = useRef<HTMLDivElement>(null);
 
@@ -73,7 +76,6 @@ export function LoginForm({
         } catch {
             // `error` from the hook shows the reason.
             setHasFailed(true);
-        } finally {
             submitting.current = false;
         }
         // Outside the `try`, so an error from the caller isn't mistaken for a failed login and hidden.
@@ -101,13 +103,20 @@ export function LoginForm({
             )}
             {/* `required` is on the inputs, because on `Field` it would add a star. */}
             <Field label="Username" error={fieldErrors.username}>
-                <Input name="username" autoComplete="username" required />
+                <Input
+                    name="username"
+                    autoComplete="username"
+                    autoCapitalize="none"
+                    required
+                />
             </Field>
             <Field label="Password" error={fieldErrors.password}>
                 <Input
                     name="password"
                     type={passwordShown ? 'text' : 'password'}
                     autoComplete="current-password"
+                    // Matters while the password is shown as text.
+                    autoCapitalize="none"
                     required
                     action={
                         <Button
@@ -125,8 +134,8 @@ export function LoginForm({
                     }
                 />
             </Field>
-            <Button type="submit" pending={isPending}>
-                {isPending ? 'Signing in…' : 'Sign in'}
+            <Button type="submit" pending={signingIn}>
+                {signingIn ? 'Signing in…' : 'Sign in'}
             </Button>
             <Alert>Demo login: emilys / emilyspass</Alert>
         </form>

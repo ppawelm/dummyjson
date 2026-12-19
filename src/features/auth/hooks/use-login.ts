@@ -10,7 +10,8 @@ import { setAccessToken } from '@/lib/auth';
  * refresh (ADR 00008). `logIn` rejects when the login fails, and `error` holds the reason until `clearError`.
  */
 export function useLogin() {
-    const { mutateAsync, isPending, error, reset } = useLoginMutation();
+    const { mutateAsync, isPending, isSuccess, error, reset } =
+        useLoginMutation();
     const logIn = useCallback(
         async (credentials: Credentials) => {
             const { accessToken } = await mutateAsync(credentials);
@@ -18,5 +19,5 @@ export function useLogin() {
         },
         [mutateAsync],
     );
-    return { logIn, isPending, error, clearError: reset };
+    return { logIn, isPending, isSuccess, error, clearError: reset };
 }

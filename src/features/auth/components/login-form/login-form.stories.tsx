@@ -68,6 +68,7 @@ export const FieldErrors = meta.story({
     play: async ({ canvas, userEvent }) => {
         await userEvent.click(canvas.getByRole('button', { name: 'Sign in' }));
         await expect(canvas.getByLabelText('Username')).toHaveFocus();
+        await expect(canvas.getByText('Enter your username.')).toBeVisible();
         await expect(canvas.getByText('Enter your password.')).toBeVisible();
     },
 });
@@ -77,7 +78,11 @@ export const WrongLogin = meta.story({
     play: async ({ canvas, userEvent }) => {
         await fillIn({ canvas, userEvent });
         await userEvent.keyboard('{Enter}');
-        await expect(await canvas.findByRole('alert')).toHaveFocus();
+        const alert = await canvas.findByRole('alert');
+        await expect(alert).toHaveFocus();
+        await expect(alert).toHaveTextContent(
+            'Invalid username or password. Please try again.',
+        );
     },
 });
 
@@ -88,7 +93,9 @@ export const ServerUnreachable = meta.story({
     play: async ({ canvas, userEvent }) => {
         await fillIn({ canvas, userEvent });
         await userEvent.keyboard('{Enter}');
-        await expect(await canvas.findByRole('alert')).toHaveFocus();
+        const alert = await canvas.findByRole('alert');
+        await expect(alert).toHaveFocus();
+        await expect(alert).toHaveTextContent('Could not reach the server.');
     },
 });
 

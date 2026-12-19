@@ -1,4 +1,10 @@
-import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
+import {
+    act,
+    cleanup,
+    fireEvent,
+    screen,
+    waitFor,
+} from '@testing-library/react';
 import type { ComponentProps } from 'react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { getAccessToken, setAccessToken } from '@/lib/auth';
@@ -125,6 +131,32 @@ test('a second submit while pending sends one request', async () => {
     expect(fetchMock).toHaveBeenCalledOnce();
 });
 
+/** Signs in, with an `onLoggedIn` that does nothing, like a next page whose code is still loading. */
+async function signIn() {
+    fetchMock.mockResolvedValue(
+        json({ accessToken: 'abc', firstName: 'Emily', lastName: 'Johnson' }),
+    );
+    const onLoggedIn = renderForm();
+    fillIn('emilys', 'emilyspass');
+    submit();
+    await waitFor(() => expect(onLoggedIn).toHaveBeenCalledOnce());
+}
+
+test('the button stays pending after a successful login', async () => {
+    await signIn();
+    expect(submitButton().textContent).toBe('Signing in…');
+    expect(submitButton().getAttribute('aria-disabled')).toBe('true');
+});
+
+test('a submit after a successful login sends no second request', async () => {
+    await signIn();
+    // Lets a second request start, if there is one.
+    await act(async () => {
+        submit();
+    });
+    expect(fetchMock).toHaveBeenCalledOnce();
+});
+
 test('the button keeps keyboard focus while pending', async () => {
     fetchMock.mockReturnValue(new Promise(() => {}));
     renderForm();
@@ -168,6 +200,16 @@ test('the fields are labelled and the demo credentials are shown', () => {
     );
     expect(screen.getByText(/emilys \/ emilyspass/)).toBeTruthy();
 });
+
+test.each(['Username', 'Password'])(
+    'phone keyboards do not capitalize the %s',
+    (label) => {
+        renderForm();
+        expect(
+            screen.getByLabelText(label).getAttribute('autocapitalize'),
+        ).toBe('none');
+    },
+);
 
 test('the error alert takes focus, also the second time', async () => {
     renderForm();

@@ -14,6 +14,8 @@ type AppHeaderProps = {
 /**
  * The bar at the top of each page. Phones only show the user icon, as in the sketch. How to sign out there is still
  * open.
+ *
+ * Not used in the app yet: it replaces `AppShell`'s header once the product pages are built.
  */
 export function AppHeader({ homeTo, userName, onLogOut }: AppHeaderProps) {
     return (

@@ -12,7 +12,7 @@ test('every route under RootLayout gets client-side links', async () => {
             children: [
                 {
                     index: true,
-                    element: <TextLink href="/login">Log in</TextLink>,
+                    element: <TextLink href="/login">Sign in</TextLink>,
                 },
                 { path: '/login', element: <p>Login page</p> },
             ],
@@ -20,7 +20,7 @@ test('every route under RootLayout gets client-side links', async () => {
     ]);
     render(<RouterProvider router={router} />);
 
-    await userEvent.click(screen.getByRole('link', { name: 'Log in' }));
+    await userEvent.click(screen.getByRole('link', { name: 'Sign in' }));
 
     expect(screen.getByText('Login page')).toBeInTheDocument();
 });
