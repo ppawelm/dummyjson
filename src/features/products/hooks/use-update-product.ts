@@ -6,7 +6,10 @@ import {
     withValues,
     type ProductUpdate,
 } from '@/features/products/model/product';
-import { useSavingIds } from '@/features/products/stores/local-changes-store';
+import {
+    getSessionId,
+    useSavingIds,
+} from '@/features/products/stores/local-changes-store';
 import { saveChange } from './save-change';
 
 /**
@@ -33,7 +36,7 @@ export function useUpdateProduct(
                 }),
                 send,
             ),
-        callbacks,
+        { ...callbacks, getSessionId },
     );
     return { ...mutation, isSaving: (id: number) => saving[id] === true };
 }

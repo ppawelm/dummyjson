@@ -459,6 +459,51 @@ test('a write that settles after log-out leaves the new session alone', async ()
     expect(startSaving(1)).toBe(false);
 });
 
+test.each([
+    ['create', 'succeeds', undefined],
+    ['create', 'fails', 500],
+    ['update', 'succeeds', undefined],
+    ['update', 'fails', 500],
+    ['remove', 'succeeds', undefined],
+    ['remove', 'fails', 500],
+] as const)(
+    'a %s that %s after log-out calls no callback',
+    async (kind, _, status) => {
+        const callbacks = { onSuccess: vi.fn(), onError: vi.fn() };
+        const { result } = renderHookWithQuery(() => ({
+            create: useCreateProduct(callbacks),
+            update: useUpdateProduct(callbacks),
+            remove: useDeleteProduct(callbacks),
+        }));
+        if (status !== undefined) {
+            for (const method of ['POST', 'PATCH', 'DELETE']) {
+                fake.failNext(method, '/auth/products/', status);
+            }
+        }
+        const release = holdWrites();
+        act(() => {
+            const { create, update, remove } = result.current;
+            if (kind === 'create') {
+                create.mutate(product1);
+            } else if (kind === 'update') {
+                update.mutate({ id: 1, values: product1 });
+            } else {
+                remove.mutate(1);
+            }
+        });
+        const id = kind === 'create' ? -1 : 1;
+        await waitFor(() => expect(getLocalChange(id)).toBeDefined());
+
+        act(() => resetLocalChanges());
+        await release();
+
+        await waitFor(() => expect(result.current[kind].isPending).toBe(false));
+        expect(writes()).toHaveLength(1);
+        expect(callbacks.onSuccess).not.toHaveBeenCalled();
+        expect(callbacks.onError).not.toHaveBeenCalled();
+    },
+);
+
 test('useUpdateProduct reports isSaving while its write runs', async () => {
     const { result } = renderHookWithQuery(() => useUpdateProduct());
     expect(result.current.isSaving(1)).toBe(false);

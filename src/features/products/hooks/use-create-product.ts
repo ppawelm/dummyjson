@@ -6,7 +6,10 @@ import {
     withValues,
     type ProductValues,
 } from '@/features/products/model/product';
-import { takeCreatedId } from '@/features/products/stores/local-changes-store';
+import {
+    getSessionId,
+    takeCreatedId,
+} from '@/features/products/stores/local-changes-store';
 import { ALREADY_SAVING, saveChange } from './save-change';
 
 /**
@@ -23,20 +26,26 @@ export function useCreateProduct(
     const prefetch = usePrefetchProducts();
     useEffect(prefetch, [prefetch]);
     const creating = useRef(false);
-    return useAddProductMutation(async (send, values) => {
-        if (creating.current) {
-            throw new Error(ALREADY_SAVING);
-        }
-        creating.current = true;
-        try {
-            const id = takeCreatedId();
-            await saveChange(
-                id,
-                () => ({ kind: 'created', product: withValues(id, values) }),
-                send,
-            );
-        } finally {
-            creating.current = false;
-        }
-    }, callbacks);
+    return useAddProductMutation(
+        async (send, values) => {
+            if (creating.current) {
+                throw new Error(ALREADY_SAVING);
+            }
+            creating.current = true;
+            try {
+                const id = takeCreatedId();
+                await saveChange(
+                    id,
+                    () => ({
+                        kind: 'created',
+                        product: withValues(id, values),
+                    }),
+                    send,
+                );
+            } finally {
+                creating.current = false;
+            }
+        },
+        { ...callbacks, getSessionId },
+    );
 }

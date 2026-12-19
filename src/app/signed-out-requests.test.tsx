@@ -1,4 +1,4 @@
-import { act, screen, waitFor } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeAll, beforeEach, expect, test, vi } from 'vitest';
 import { recordChange } from '@/features/products/stores/local-changes-store';
@@ -20,18 +20,26 @@ let fake: FakeDummyJson;
 /** Every request, with the `Authorization` header it was sent with. */
 let sent: { request: string; authorization: string | null }[];
 let stopListening = () => {};
+/** Holds every DELETE until it settles. */
+let deleteGate: Promise<void> | undefined;
 
 beforeAll(() => preloadRoutes(routes), 30_000);
 
 beforeEach(() => {
     fake = createFakeDummyJson();
     sent = [];
+    deleteGate = undefined;
+    // jsdom has no `scrollIntoView`. It stays after the test, because a confirmed delete calls it from a timer.
+    Element.prototype.scrollIntoView = vi.fn();
     vi.stubGlobal('fetch', (async (input, init) => {
         const { pathname, search } = new URL(String(input));
         sent.push({
             request: `${init?.method ?? 'GET'} ${pathname}${search}`,
             authorization: new Headers(init?.headers).get('Authorization'),
         });
+        if (init?.method === 'DELETE') {
+            await deleteGate;
+        }
         return fake.fetch(input, init);
     }) satisfies typeof fetch);
 });
@@ -96,3 +104,58 @@ test('a 401 with the products open sends no request without a token', async () =
         },
     ]);
 });
+
+async function openDeleteDialog() {
+    await userEvent.click(
+        screen.getByRole('button', { name: 'Delete Red Lipstick' }),
+    );
+    const dialog = await screen.findByRole('alertdialog');
+    return within(dialog).getByRole('button', { name: 'Delete' });
+}
+
+const toasts = () =>
+    within(screen.getByLabelText('Notifications'))
+        .queryAllByRole('heading', { hidden: true })
+        .map((title) => title.textContent);
+
+test.each([
+    ['succeeds', false, undefined],
+    ['fails', false, 500],
+    ['succeeds', true, undefined],
+    ['fails', true, 500],
+])(
+    'a delete that %s after signing out shows no toast (signed in again: %s)',
+    async (_, signInAgain, status) => {
+        const router = await openProducts();
+        let answer = () => {};
+        deleteGate = new Promise((resolve) => {
+            answer = resolve;
+        });
+        if (status !== undefined) {
+            fake.failNext('DELETE', '/auth/products/4', status);
+        }
+        await userEvent.click(await openDeleteDialog());
+        await waitFor(() =>
+            expect(sent.at(-1)?.request).toBe('DELETE /auth/products/4'),
+        );
+        // The rest of the page is hidden from the role tree for a moment after the dialog closes.
+        await userEvent.click(
+            await screen.findByRole('button', { name: 'Sign out' }),
+        );
+        await findLoginPage();
+        if (signInAgain) {
+            setAccessToken('second');
+            await act(() => router.navigate('/'));
+            await screen.findByText('Showing 1–10 of 194 products');
+        }
+
+        const answered = () =>
+            fake.requests.filter((r) => r.startsWith('DELETE')).length;
+        expect(answered()).toBe(0);
+        answer();
+        await waitFor(() => expect(answered()).toBe(1));
+        await act(() => new Promise((resolve) => setTimeout(resolve, 30)));
+
+        expect(toasts()).toEqual([]);
+    },
+);

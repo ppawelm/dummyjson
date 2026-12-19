@@ -1,7 +1,10 @@
 import { useDeleteProductMutation } from '@/features/products/api/delete-product-mutation';
 import { usePrefetchProducts } from '@/features/products/api/prefetch-products';
 import type { WriteCallbacks } from '@/features/products/api/write';
-import { useSavingIds } from '@/features/products/stores/local-changes-store';
+import {
+    getSessionId,
+    useSavingIds,
+} from '@/features/products/stores/local-changes-store';
 import { saveChange } from './save-change';
 
 /**
@@ -22,7 +25,7 @@ export function useDeleteProduct(callbacks: WriteCallbacks<number> = {}) {
                     current?.kind === 'created' ? null : { kind: 'deleted' },
                 send,
             ),
-        callbacks,
+        { ...callbacks, getSessionId },
     );
     return {
         ...mutation,
