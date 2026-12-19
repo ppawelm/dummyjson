@@ -6,7 +6,7 @@ const meta = preview.meta({ component: Alert });
 export const Info = meta.story({
     args: {
         children:
-            'DummyJSON only simulates create, edit and delete. Your changes live in this tab and reset on a full refresh.',
+            'DummyJSON only simulates changes. What you create, edit or delete stays in this tab until you refresh the page or sign out.',
     },
 });
 

@@ -33,7 +33,7 @@ export const LoadError = meta.story({
         icon: WarningIcon,
         title: 'Could not load the products',
         description: 'Check your connection and try again.',
-        action: <Button variant="outline">Retry</Button>,
+        action: <Button variant="outline">Try again</Button>,
     },
 });
 

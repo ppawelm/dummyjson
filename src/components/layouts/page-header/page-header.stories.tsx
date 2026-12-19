@@ -13,7 +13,7 @@ export const WithAction = meta.story({
         action: (
             <ButtonLink href="/products/new">
                 <PlusIcon aria-hidden />
-                New
+                New product
             </ButtonLink>
         ),
     },
