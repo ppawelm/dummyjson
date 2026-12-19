@@ -46,3 +46,4 @@ This log differs from MADR in a few deliberate ways:
 | [00007](00007-data-layer.md)                                       | Use TanStack Query, server pages where possible, and a Zustand store of local changes | accepted | 2026-12-19 |
 | [00008](00008-auth-and-token-storage.md)                           | Keep the access token in sessionStorage, with no refresh token                        | accepted | 2026-12-18 |
 | [00009](00009-ui-component-library.md)                             | Which UI component library and component documentation tool to use                    | proposed | 2026-12-17 |
+| [00010](00010-icons.md)                                            | Import icons through one re-export module, under the Figma names                      | accepted | 2026-12-17 |
