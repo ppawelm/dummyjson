@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button/button';
 import { cn } from '@/components/ui/cn/cn';
 import { Field } from '@/components/ui/field/field';
@@ -21,6 +21,10 @@ type FilterBarProps = {
     sort: ProductSort;
     onSortChange: (sort: ProductSort) => void;
     categories: { slug: string; name: string }[];
+    /** Shows a hint under the category, with a "Try again" button. The other filters still work. */
+    categoriesFailed?: boolean;
+    onRetryCategories?: () => void;
+    /** Says why the typed prices aren't applied. */
     priceError?: string;
 };
 
@@ -32,21 +36,34 @@ export function FilterBar({
     sort,
     onSortChange,
     categories,
+    categoriesFailed = false,
+    onRetryCategories,
     priceError,
 }: FilterBarProps) {
     const [isOpen, setIsOpen] = useState(false);
     const panelId = useId();
-    const hiddenFilters = countHiddenFilters(filters);
+    const categoryRef = useRef<HTMLSelectElement>(null);
+    const hiddenFilters = countHiddenFilters(filters, priceError !== undefined);
+    const isCategoryListed =
+        filters.category === '' ||
+        categories.some(({ slug }) => slug === filters.category);
+
+    function retryCategories() {
+        // The button disappears as soon as the retry starts, so focus moves first.
+        categoryRef.current?.focus();
+        onRetryCategories?.();
+    }
 
     return (
         <div
             role="search"
-            className="grid grid-cols-2 gap-2 md:flex md:flex-wrap md:items-start md:gap-4"
+            className="grid grid-cols-[auto_1fr] gap-2 md:flex md:flex-wrap md:items-start md:gap-4"
         >
+            {/* An item wraps before it shrinks, so this one starts small and grows into the space that's left. */}
             <Field
                 label="Title"
                 labelVisibility="desktop"
-                className="col-span-2 md:w-65"
+                className="col-span-2 md:max-w-65 md:grow md:basis-50"
             >
                 <Input
                     type="search"
@@ -75,21 +92,48 @@ export function FilterBar({
                     isOpen ? 'flex' : 'hidden',
                 )}
             >
-                <Field label="Category" className="md:w-45">
-                    <Select
-                        value={filters.category}
-                        onChange={(event) =>
-                            onFiltersChange({ category: event.target.value })
+                <div className="flex flex-col gap-1 md:w-45">
+                    <Field
+                        label="Category"
+                        hint={
+                            categoriesFailed
+                                ? 'Could not load the categories.'
+                                : undefined
                         }
                     >
-                        <option value="">All categories</option>
-                        {categories.map(({ slug, name }) => (
-                            <option key={slug} value={slug}>
-                                {name}
-                            </option>
-                        ))}
-                    </Select>
-                </Field>
+                        <Select
+                            ref={categoryRef}
+                            value={filters.category}
+                            onChange={(event) =>
+                                onFiltersChange({
+                                    category: event.target.value,
+                                })
+                            }
+                        >
+                            <option value="">All categories</option>
+                            {/* From the URL, while the names are loading or after they failed to load. */}
+                            {!isCategoryListed && (
+                                <option value={filters.category}>
+                                    {filters.category}
+                                </option>
+                            )}
+                            {categories.map(({ slug, name }) => (
+                                <option key={slug} value={slug}>
+                                    {name}
+                                </option>
+                            ))}
+                        </Select>
+                    </Field>
+                    {categoriesFailed && (
+                        <Button
+                            variant="link"
+                            className="self-start"
+                            onClick={retryCategories}
+                        >
+                            Try again
+                        </Button>
+                    )}
+                </div>
                 <div className="md:w-52">
                     <PriceRange
                         label="Price ($)"

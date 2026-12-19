@@ -16,10 +16,13 @@ export type FilterFormValues = {
     maxPrice: string;
 };
 
-/** Counts the filters behind the phone's "Filters" button. The price range is one filter. */
-export const countHiddenFilters = ({
-    category,
-    minPrice,
-    maxPrice,
-}: FilterFormValues) =>
-    Number(category !== '') + Number(minPrice !== '' || maxPrice !== '');
+/**
+ * Counts the filters behind the phone's "Filters" button. The price range is one filter, and a wrong one doesn't count,
+ * because it isn't applied.
+ */
+export const countHiddenFilters = (
+    { category, minPrice, maxPrice }: FilterFormValues,
+    hasPriceError: boolean,
+) =>
+    Number(category !== '') +
+    Number(!hasPriceError && (minPrice !== '' || maxPrice !== ''));

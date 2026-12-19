@@ -71,7 +71,11 @@ function Field({
                 {children}
             </FieldContext>
             {hintId && (
-                <Text id={hintId} className="text-muted-foreground">
+                <Text
+                    id={hintId}
+                    variant="small"
+                    className="text-muted-foreground"
+                >
                     {hint}
                 </Text>
             )}
