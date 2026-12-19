@@ -205,12 +205,13 @@ test('a page past the end is clamped', async () => {
     expect(result.current.data?.page).toBe(20);
 });
 
-test('requests carry the Bearer token to /auth routes', async () => {
+test('without a token no request is sent, and with one it goes out as a Bearer token', async () => {
     setAccessToken(null);
-    const withoutToken = renderList();
-    await waitFor(() => expect(withoutToken.result.current.isError).toBe(true));
-    expect(withoutToken.result.current.error).toMatchObject({ status: 401 });
+    renderList();
+    await settle();
+    expect(fake.requests).toEqual([]);
 
+    // The fake API answers 401 without the `Authorization` header.
     setAccessToken('t');
     const { result } = renderList();
     await waitFor(() => expect(result.current.data).toBeDefined());

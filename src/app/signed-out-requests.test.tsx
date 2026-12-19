@@ -1,0 +1,98 @@
+import { act, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, beforeAll, beforeEach, expect, test, vi } from 'vitest';
+import { recordChange } from '@/features/products/stores/local-changes-store';
+import { setAccessToken } from '@/lib/auth';
+import { queryClient } from '@/lib/query-client';
+import {
+    createFakeDummyJson,
+    type FakeDummyJson,
+} from '@/testing/fake-dummyjson';
+import { preloadRoutes } from '@/testing/preload-routes';
+import { renderApp } from '@/testing/render-app';
+import { logOut } from './log-out';
+import { routes } from './router';
+import { listenForSessionExpiry } from './session-expiry';
+
+// These tests use the app's own query client, because that's the one `logOut` clears.
+
+let fake: FakeDummyJson;
+/** Every request, with the `Authorization` header it was sent with. */
+let sent: { request: string; authorization: string | null }[];
+let stopListening = () => {};
+
+beforeAll(() => preloadRoutes(routes), 30_000);
+
+beforeEach(() => {
+    fake = createFakeDummyJson();
+    sent = [];
+    vi.stubGlobal('fetch', (async (input, init) => {
+        const { pathname, search } = new URL(String(input));
+        sent.push({
+            request: `${init?.method ?? 'GET'} ${pathname}${search}`,
+            authorization: new Headers(init?.headers).get('Authorization'),
+        });
+        return fake.fetch(input, init);
+    }) satisfies typeof fetch);
+});
+afterEach(() => {
+    stopListening();
+    logOut();
+    vi.unstubAllGlobals();
+});
+
+async function openProducts() {
+    setAccessToken('first');
+    const router = renderApp('/', { client: queryClient });
+    stopListening = listenForSessionExpiry(router);
+    await screen.findByText('Showing 1–10 of 194 products');
+    await screen.findByRole('option', { name: 'Groceries' });
+    // With a local change, logging out also changes what the page asks for.
+    act(() => recordChange(1, { kind: 'deleted' }));
+    await screen.findByText('Showing 1–10 of 193 products');
+    sent = [];
+    return router;
+}
+
+const findLoginPage = () =>
+    screen.findByRole('heading', { level: 1, name: 'Sign in' });
+
+test('signing out with the products open sends no request, and the next login loads everything again', async () => {
+    const router = await openProducts();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Sign out' }));
+
+    await findLoginPage();
+    expect(sent).toEqual([]);
+
+    setAccessToken('second');
+    await act(() => router.navigate('/'));
+    await screen.findByText('Showing 1–10 of 194 products');
+    await screen.findByRole('option', { name: 'Groceries' });
+    expect(sent).toEqual([
+        {
+            request: 'GET /auth/products?limit=10&skip=0',
+            authorization: 'Bearer second',
+        },
+        {
+            request: 'GET /auth/products/categories',
+            authorization: 'Bearer second',
+        },
+    ]);
+});
+
+test('a 401 with the products open sends no request without a token', async () => {
+    const router = await openProducts();
+    fake.failNext('GET', '/auth/products/search', 401);
+
+    await act(() => router.navigate('/?q=phone'));
+
+    await findLoginPage();
+    await waitFor(() => expect(router.state.location.pathname).toBe('/login'));
+    expect(sent).toEqual([
+        {
+            request: 'GET /auth/products/search?q=phone&limit=0',
+            authorization: 'Bearer first',
+        },
+    ]);
+});

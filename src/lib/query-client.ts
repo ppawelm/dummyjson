@@ -1,5 +1,6 @@
 import { QueryClient } from '@tanstack/react-query';
 import { ApiError } from '@/lib/api-error';
+import { getAccessToken } from '@/lib/auth';
 
 /** How long a product query response counts as fresh. */
 export const PRODUCT_STALE_TIME = 10_000;
@@ -20,6 +21,9 @@ export function createQueryClient(): QueryClient {
     return new QueryClient({
         defaultOptions: {
             queries: {
+                // Logging out clears the cache while the page is still on screen, until the login page has loaded.
+                // Without this, the page would load everything again, with no token.
+                enabled: () => getAccessToken() !== null,
                 staleTime: PRODUCT_STALE_TIME,
                 gcTime: PRODUCT_GC_TIME,
                 retry: shouldRetry,
