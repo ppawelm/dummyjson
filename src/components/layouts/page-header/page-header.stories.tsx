@@ -1,0 +1,27 @@
+import { PageHeader } from '@/components/layouts/page-header/page-header';
+import { PlusIcon } from '@/components/ui/icons/icons';
+import { ButtonLink } from '@/components/ui/button-link/button-link';
+import preview from '../../../../.storybook/preview';
+
+const meta = preview.meta({
+    component: PageHeader,
+});
+
+export const WithAction = meta.story({
+    args: {
+        title: 'Products',
+        action: (
+            <ButtonLink href="/products/new">
+                <PlusIcon aria-hidden />
+                New
+            </ButtonLink>
+        ),
+    },
+});
+
+export const WithBackLink = meta.story({
+    args: {
+        title: 'Edit Apple',
+        back: { to: '/?category=groceries&page=2', label: 'Back to products' },
+    },
+});
