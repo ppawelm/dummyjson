@@ -57,10 +57,21 @@ const expiredNotice = /Your session expired/;
 test('an expired session is explained on the login page', async () => {
     renderApp('/login?from=%2F&reason=expired');
     const notice = await screen.findByText(expiredNotice);
-    expect(notice.getAttribute('role')).toBe('status');
+    expect(notice.closest('[role="status"]')).not.toBeNull();
     expect(notice.textContent).toBe(
-        'Your session expired. Log in again. Changes made in this session were lost.',
+        'Your session expired. Sign in again. Changes made in this session were lost.',
     );
+});
+
+test('the page names the app and what to do', async () => {
+    renderApp('/login');
+    expect(
+        await screen.findByRole('heading', { level: 1, name: 'Sign in' }),
+    ).toBeTruthy();
+    expect(screen.getByText('Product Catalog')).toBeTruthy();
+    expect(
+        screen.getByText('Use the demo account to look around.'),
+    ).toBeTruthy();
 });
 
 test('a plain visit to the login page has no notice', async () => {

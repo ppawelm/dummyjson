@@ -1,4 +1,7 @@
 import { useNavigate, useSearchParams } from 'react-router';
+import { Card } from '@/components/ui/card/card';
+import { Logo } from '@/components/ui/logo/logo';
+import { Text } from '@/components/ui/text/text';
 import { paths } from '@/config/paths';
 import { LoginForm } from '@/features/auth/components/login-form/login-form';
 import {
@@ -17,15 +20,25 @@ export function Component() {
     }
 
     return (
-        <main className="mx-auto flex max-w-sm flex-col gap-6 p-4">
-            <h1 className="text-2xl font-semibold">Log in</h1>
-            {isSessionExpired(searchParams) && (
-                <p role="status">
-                    Your session expired. Log in again. Changes made in this
-                    session were lost.
-                </p>
-            )}
-            <LoginForm onLoggedIn={goBack} />
+        <main className="flex min-h-dvh flex-col p-4 md:items-center md:justify-center">
+            <Card
+                padding="2xl"
+                className="flex w-full flex-col gap-6 max-md:rounded-none max-md:border-0 max-md:p-0 md:max-w-104"
+            >
+                <Logo />
+                <div className="flex flex-col gap-1">
+                    <Text variant="page-title" tag="h1">
+                        Sign in
+                    </Text>
+                    <Text className="text-muted-foreground">
+                        Use the demo account to look around.
+                    </Text>
+                </div>
+                <LoginForm
+                    onLoggedIn={goBack}
+                    sessionExpired={isSessionExpired(searchParams)}
+                />
+            </Card>
         </main>
     );
 }
