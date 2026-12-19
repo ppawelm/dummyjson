@@ -1,6 +1,6 @@
 ---
-status: proposed # proposed | accepted | rejected | deprecated | superseded by ADR-NNNNN
-date: 2026-12-18 # when the record was last updated
+status: accepted # proposed | accepted | rejected | deprecated | superseded by ADR-NNNNN
+date: 2026-12-19 # when the record was last updated
 decision-makers: pawel
 ---
 
@@ -117,8 +117,13 @@ as a title match if its title contains the query, in any letter case.
 6. **When are local changes cleared?** The brief only covers a page refresh.
    _Answer (2026-12-17): on log-out, together with the query cache. An expired token keeps them, so logging in again
    doesn't lose work._
+   _Changed by [ADR 00008](00008-auth-and-token-storage.md), open question 3 (2026-12-18): an expired or rejected token
+   works like logging out, so it clears the local changes too._
 7. **Does the token-storage record change any of this?** It isn't written yet. If it keeps the token across a refresh,
    the query cache and local changes still won't survive one. The README has to say that.
+   _Answer (2026-12-19): yes, in one way. [ADR 00008](00008-auth-and-token-storage.md) keeps the token across a refresh,
+   while the query cache and local changes are still lost, and the README says so. It also changes the answer to
+   question 6._
 8. **Won't a 10-second `staleTime` send too many requests?** Asked by the decision-maker.
    _Answer (2026-12-17): no, it sends fewer. `staleTime` never sends a request on its own. It only decides whether a
    trigger (mount, window focus, reconnect, a new query key) refetches. With TanStack Query's default, every trigger
@@ -462,7 +467,7 @@ Part 2 was chosen after the decision-maker asked how C behaves when many product
 whether B is simpler (open question 11) and whether DummyJSON's search matches titles only (open question 9). The
 refetch triggers, the search key and the Refresh button were decided in open questions 8, 12 and 13.
 
-The status stays `proposed` until the decision-maker has seen the code and tests working.
+The decision-maker accepted this record on 2026-12-19, with the code and tests in place.
 
 ### Consequences
 
