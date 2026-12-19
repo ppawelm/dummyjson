@@ -3,5 +3,7 @@
     "references": [
         { "path": "./tsconfig.app.json" },
         { "path": "./tsconfig.node.json" }
-    ]
+    ],
+    // Only for the shadcn command, which doesn't follow the references above.
+    "compilerOptions": { "paths": { "@/*": ["./src/*"] } }
 }
