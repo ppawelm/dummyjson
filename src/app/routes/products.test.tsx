@@ -29,9 +29,12 @@ beforeEach(() => {
     resetLocalChanges();
     // jsdom has no `scrollIntoView`. It stays after the test, because a confirmed delete calls it from a timer.
     Element.prototype.scrollIntoView = vi.fn();
+    // Otherwise the router remembers the scroll positions of the test before.
+    sessionStorage.setItem('react-router-scroll-positions', '{}');
 });
 afterEach(() => {
     vi.useRealTimers();
+    vi.restoreAllMocks();
     vi.unstubAllGlobals();
     setAccessToken(null);
     resetLocalChanges();
@@ -114,6 +117,12 @@ function watchFor(text: string) {
         observer.disconnect();
         return seen;
     };
+}
+
+/** jsdom has no layout, so this only pretends. The returned mock records where the app scrolls to. */
+function pretendScrolledTo(y: number) {
+    vi.spyOn(window, 'scrollY', 'get').mockReturnValue(y);
+    return vi.spyOn(window, 'scrollTo').mockReset();
 }
 
 test('the notice, the title and New product are there', async () => {
@@ -278,6 +287,7 @@ test('deleting the only product on the last page shows the new last page', async
 });
 
 test('page 99 shows the last page and corrects the URL', async () => {
+    const scrollTo = pretendScrolledTo(400);
     const { url, goBack } = open(['/products/new', '/?page=99']);
     const sawNoMatch = watchFor(NO_MATCH);
 
@@ -290,6 +300,8 @@ test('page 99 shows the last page and corrects the URL', async () => {
         'GET /auth/products?limit=10&skip=980',
         'GET /auth/products?limit=10&skip=190',
     ]);
+    // Once, when the page opened, and not again for the correction.
+    expect(scrollTo.mock.calls).toEqual([[0, 0]]);
 
     // Without a history step of its own, so Back doesn't return to page 99.
     await goBack();
@@ -310,6 +322,48 @@ test('Back returns to the previous page of the list', async () => {
     await findCount('Showing 1–10 of 194 products');
     expect(url()).toBe('/');
     expect(titles()).toEqual(firstPage);
+});
+
+test.each([
+    ['a product', () => screen.getByRole('link', { name: 'Red Lipstick' })],
+    [
+        'the edit page',
+        () => screen.getByRole('link', { name: 'Edit Red Lipstick' }),
+    ],
+])(
+    '%s opens at the top, and Back keeps the place in the list',
+    async (_, link) => {
+        const { user, goBack } = open('/');
+        await findCount('Showing 1–10 of 194 products');
+
+        const scrollTo = pretendScrolledTo(1602);
+        await user.click(link());
+        await waitFor(() => expect(screen.queryByRole('search')).toBeNull());
+        expect(scrollTo.mock.calls).toEqual([[0, 0]]);
+
+        scrollTo.mockClear();
+        await goBack();
+        await findCount('Showing 1–10 of 194 products');
+        expect(scrollTo.mock.calls).toEqual([[0, 1602]]);
+    },
+);
+
+test('changing the view does not move the page', async () => {
+    const { user, url } = open('/?page=20');
+    await findCount('Showing 191–194 of 194 products');
+    const scrollTo = pretendScrolledTo(400);
+
+    await user.click(button('Previous'));
+    await waitFor(() => expect(url()).toBe('/?page=19'));
+    expect(button('Previous')).toHaveFocus();
+    await user.selectOptions(screen.getByLabelText('Sort by'), 'price-asc');
+    await waitFor(() => expect(url()).toBe('/?sortBy=price'));
+    await user.selectOptions(screen.getByLabelText('Rows per page'), '20');
+    await waitFor(() => expect(url()).toBe('/?sortBy=price&pageSize=20'));
+    await user.type(screen.getByLabelText('Title'), 'red');
+    await waitFor(() => expect(url()).toBe('/?q=red&sortBy=price&pageSize=20'));
+
+    expect(scrollTo).not.toHaveBeenCalled();
 });
 
 test('a second Next while a page loads goes on from the page in the URL', async () => {

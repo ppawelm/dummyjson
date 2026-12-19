@@ -135,7 +135,11 @@ export function useProductFilters(): ProductFiltersState {
                 target,
                 writes: [...next.writes, nextSearch],
             });
-            void navigate({ search: nextSearch }, { replace });
+            // It's still the same page, so it must not jump to the top.
+            void navigate(
+                { search: nextSearch },
+                { replace, preventScrollReset: true },
+            );
         },
         [navigate, updateForm],
     );
