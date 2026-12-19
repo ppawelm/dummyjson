@@ -93,6 +93,9 @@ Thumbs.db
 # Claude Code local settings
 .claude/settings.local.json
 
+# Storybook
+storybook-static
+
 # Vite
 dist-ssr
 *.local

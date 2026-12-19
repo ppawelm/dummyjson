@@ -8,7 +8,7 @@ import { defineConfig, globalIgnores } from 'eslint/config';
 import boundariesConfig from './eslint.boundaries.js';
 
 export default defineConfig([
-    globalIgnores(['dist']),
+    globalIgnores(['dist', 'storybook-static']),
     {
         files: ['**/*.{ts,tsx}'],
         extends: [
