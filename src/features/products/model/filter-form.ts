@@ -1,4 +1,5 @@
 export const sortOptions = [
+    { value: 'default', label: 'Default order' },
     { value: 'title-asc', label: 'Title, A to Z' },
     { value: 'title-desc', label: 'Title, Z to A' },
     { value: 'price-asc', label: 'Price, low to high' },
