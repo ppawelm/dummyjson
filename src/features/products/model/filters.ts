@@ -14,16 +14,18 @@ function isReversed(minPrice?: number, maxPrice?: number): boolean {
     );
 }
 
-/** Reads the two price fields. An empty one has no limit. */
+/** Reads the two price fields. Spaces around a price don't matter, and an empty field has no limit. */
 export function parsePriceRange(
     min: string,
     max: string,
 ): { minPrice?: number; maxPrice?: number } | { error: string } {
-    const minPrice = parsePrice(min);
-    const maxPrice = parsePrice(max);
+    const minText = min.trim();
+    const maxText = max.trim();
+    const minPrice = parsePrice(minText);
+    const maxPrice = parsePrice(maxText);
     if (
-        (min !== '' && minPrice === undefined) ||
-        (max !== '' && maxPrice === undefined)
+        (minText !== '' && minPrice === undefined) ||
+        (maxText !== '' && maxPrice === undefined)
     ) {
         return { error: 'Enter prices as numbers, such as 5 or 9.99.' };
     }

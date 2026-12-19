@@ -56,8 +56,11 @@ test.each([
     ['5.', '9.99', { minPrice: 5, maxPrice: 9.99 }],
     ['0', '.5', { minPrice: 0, maxPrice: 0.5 }],
     ['5', '5', { minPrice: 5, maxPrice: 5 }],
+    ['5 ', ' 50 ', { minPrice: 5, maxPrice: 50 }],
+    ['  ', ' ', {}],
     ['abc', '', { error: 'Enter prices as numbers, such as 5 or 9.99.' }],
     ['9,99', '', { error: 'Enter prices as numbers, such as 5 or 9.99.' }],
+    ['5 0', '', { error: 'Enter prices as numbers, such as 5 or 9.99.' }],
     ['.', '', { error: 'Enter prices as numbers, such as 5 or 9.99.' }],
     ['10', '5', { error: "The minimum can't be higher than the maximum." }],
 ])('prices "%s" to "%s"', (min, max, expected) => {

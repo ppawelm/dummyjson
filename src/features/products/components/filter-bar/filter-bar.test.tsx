@@ -134,6 +134,11 @@ test('the price message describes both prices', () => {
     }
 });
 
+test('"Filters" does not count a price of only spaces', () => {
+    renderFilterBar({ filters: { ...noFilters, minPrice: ' ' } });
+    expect(screen.getByRole('button', { name: 'Filters' })).toBeInTheDocument();
+});
+
 test('"Filters" counts the category and the price range, but not a wrong price range', () => {
     const filters = {
         ...noFilters,

@@ -12,7 +12,8 @@ export type ProductResult = {
     refetch: () => void;
 };
 
-// TanStack's `refetch` ignores `enabled`, so a product the store answers must not call it.
+// The query is skipped for a product the store answers. TanStack's `refetch` would log an error then, and put the query
+// in an error state.
 const noRequest = () => undefined;
 
 /**

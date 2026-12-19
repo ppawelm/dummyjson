@@ -25,4 +25,6 @@ export const countHiddenFilters = (
     hasPriceError: boolean,
 ) =>
     Number(category !== '') +
-    Number(!hasPriceError && (minPrice !== '' || maxPrice !== ''));
+    Number(
+        !hasPriceError && (minPrice.trim() !== '' || maxPrice.trim() !== ''),
+    );
