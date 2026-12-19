@@ -1,10 +1,13 @@
 import addonA11y from '@storybook/addon-a11y';
 import addonDocs from '@storybook/addon-docs';
 import { definePreview } from '@storybook/react-vite';
+import { QueryClientProvider } from '@tanstack/react-query';
+import { useState } from 'react';
 import { MemoryRouter } from 'react-router';
 import { RouterLink } from '../src/app/router-link';
 import { LinkProvider } from '../src/components/ui/link-provider/link-provider';
 import { TooltipProvider } from '../src/components/ui/tooltip/tooltip';
+import { createQueryClient } from '../src/lib/query-client';
 import '../src/index.css';
 
 export default definePreview({
@@ -21,6 +24,16 @@ export default definePreview({
                 </LinkProvider>
             </MemoryRouter>
         ),
+        // A fresh query client per story, so no story sees another one's data.
+        function WithQueryClient(Story) {
+            const [queryClient] = useState(createQueryClient);
+
+            return (
+                <QueryClientProvider client={queryClient}>
+                    <Story />
+                </QueryClientProvider>
+            );
+        },
     ],
     // A docs page for every component.
     tags: ['autodocs'],

@@ -10,7 +10,7 @@ export const Info = meta.story({
     },
 });
 
-/** Not used in the app yet. */
+/** On the login page, when the session has expired. */
 export const Warning = meta.story({
     args: { kind: 'warning', children: 'Warning message' },
 });
