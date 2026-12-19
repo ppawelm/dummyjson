@@ -288,8 +288,9 @@ The exception adds to ADR 00003 without changing its decision, so that record wo
 Chosen option: "A. shadcn/ui on Base UI", documented in Storybook 11. The decision-maker wanted to see it built before
 choosing, and accepted this record on 2026-12-19, with the demo in place.
 
-**The demo** (2026-12-16) is on the `demo/shadcn-basics` branch. It has Tailwind, Storybook, and every component from the
-Figma sketches: 19 shared ones in `src/components`, and 8 for products in `src/features/products`.
+**The demo** (2026-12-16) was built on the `demo/shadcn-basics` branch, which has since been split into commits on `main`
+and deleted. It had Tailwind, Storybook, and every component from the Figma sketches: 19 shared ones in `src/components`,
+and 8 for products in `src/features/products`.
 
 What it showed:
 
