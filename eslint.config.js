@@ -29,6 +29,17 @@ const queryPackage = {
     message:
         'Only lib/, app/ and features/*/api may import TanStack Query (ADR 00002).',
 };
+// ADR 00013: components/ui stays free of the router. Links get the router's link from LinkProvider.
+const routerPackage = {
+    name: 'react-router',
+    message:
+        "ADR 00013: components/ui doesn't import the router. Use TextLink or ButtonLink with href; the app provides the router link.",
+};
+const routerSubpaths = {
+    group: ['react-router/*'],
+    message: "components/ui doesn't import the router (ADR 00013).",
+};
+
 const restrictImports = (paths, patterns) => ({
     'no-restricted-imports': ['error', { paths, patterns }],
 });
@@ -63,6 +74,14 @@ export default defineConfig([
         rules: restrictImports(
             [iconPackage, cnPackage, queryPackage],
             [iconSubpaths],
+        ),
+    },
+    {
+        files: ['src/components/ui/**/*.{ts,tsx}'],
+        ignores: [ICONS_FILE],
+        rules: restrictImports(
+            [iconPackage, cnPackage, queryPackage, routerPackage],
+            [iconSubpaths, routerSubpaths],
         ),
     },
     // Turns off ESLint rules that conflict with Prettier, so only the exceptions below may follow it.

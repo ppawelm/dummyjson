@@ -4,10 +4,12 @@ import { LoadingScreen } from '@/components/layouts/loading-screen/loading-scree
 import { paths } from '@/config/paths';
 import { AppLayout } from './app-layout';
 import { requireLogin, skipLoginWhenLoggedIn } from './auth-middleware';
+import { RootLayout } from './root-layout';
 
 // Each route file exports its page as `Component`, which is the name `lazy` looks for.
 export const routes: RouteObject[] = [
     {
+        Component: RootLayout,
         HydrateFallback: LoadingScreen,
         ErrorBoundary: ErrorScreen,
         children: [

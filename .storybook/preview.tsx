@@ -2,16 +2,20 @@ import addonA11y from '@storybook/addon-a11y';
 import addonDocs from '@storybook/addon-docs';
 import { definePreview } from '@storybook/react-vite';
 import { MemoryRouter } from 'react-router';
+import { RouterLink } from '../src/app/router-link';
+import { LinkProvider } from '../src/components/ui/link-provider/link-provider';
 import '../src/index.css';
 
 export default definePreview({
     addons: [addonDocs(), addonA11y()],
-    // The app's providers: a router.
+    // The app's providers: a router, and the router's link for TextLink and ButtonLink (ADR 00013).
     // Stories don't add their own router, because a router inside a router throws.
     decorators: [
         (Story) => (
             <MemoryRouter>
-                <Story />
+                <LinkProvider component={RouterLink}>
+                    <Story />
+                </LinkProvider>
             </MemoryRouter>
         ),
     ],
