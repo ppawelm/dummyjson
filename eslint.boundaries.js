@@ -125,6 +125,11 @@ const policies = [
             dependency: { nodeKind: 'dynamic-import' },
         },
     },
+    // Stories may import Storybook's preview config.
+    {
+        from: inFiles('story'),
+        allow: files('storybook-preview'),
+    },
     // Tests and test helpers may import anything.
     {
         from: inFolders('testing'),
@@ -170,6 +175,11 @@ export default {
             { category: 'router', pattern: '**/src/app/router.tsx' },
             { category: 'api-client', pattern: '**/src/lib/api-client/**' },
             { category: 'test', pattern: '**/src/**/*.test.{ts,tsx}' },
+            { category: 'story', pattern: '**/src/**/*.stories.tsx' },
+            {
+                category: 'storybook-preview',
+                pattern: '**/.storybook/preview.tsx',
+            },
             { category: 'asset', pattern: '**/src/**/*.{css,svg,png}' },
         ],
     },

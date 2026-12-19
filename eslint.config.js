@@ -50,4 +50,9 @@ export default defineConfig([
         files: ['**/*.{ts,tsx}'],
         rules: { curly: ['error', 'all'] },
     },
+    {
+        // UI files also export their variants, and stories export objects. This rule only affects hot reloading.
+        files: ['src/components/ui/**/*.tsx', '**/*.stories.tsx'],
+        rules: { 'react-refresh/only-export-components': 'off' },
+    },
 ]);

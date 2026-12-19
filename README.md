@@ -1,5 +1,12 @@
 # React Product Catalog
 
+## Component documentation
+
+| Command                   | What it does                                                      |
+| ------------------------- | ----------------------------------------------------------------- |
+| `npm run storybook`       | Opens Storybook, with docs and accessibility checks, on port 6006 |
+| `npm run build-storybook` | Builds it as a static site in `storybook-static/`                 |
+
 ## Tests
 
 | Command    | What it does                                                                        |
