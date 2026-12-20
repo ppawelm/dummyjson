@@ -28,10 +28,14 @@ The app needs an internet connection, because it calls DummyJSON directly. The t
 | `npm run format:check`    | Checks the formatting without changing files                                        |
 | `npm run build`           | Checks the types and builds the app in `dist/`                                      |
 | `npm run preview`         | Serves that build                                                                   |
+| `npm run analyze`         | Builds the app and shows what's in the bundle, on port 9999                         |
 | `npm run storybook`       | Opens Storybook, with docs and accessibility checks, on port 6006                   |
 | `npm run build-storybook` | Builds it as a static site in `storybook-static/`                                   |
 
 Each commit runs lint, the format check and the tests first.
+
+`npm run analyze` uses Vite DevTools. Click the orange Rolldown icon, then the build. "Assets" and "Packages" have a
+treemap of the sizes. Stop it with Ctrl+C.
 
 ## Key assumptions
 

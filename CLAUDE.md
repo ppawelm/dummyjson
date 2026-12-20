@@ -11,6 +11,8 @@ behavior decisions.
 Scripts (npm only):
 
 - `npm run dev` starts Vite. `npm run build` runs `tsc -b` and then `vite build`. `npm run preview` serves the build.
+- `npm run analyze` builds in the mode `analyze` and opens Vite DevTools on port 9999, with the bundle's sizes behind the
+  orange Rolldown icon. It runs until it's stopped.
 - `npm run lint` (ESLint), `npm run format` (Prettier, writes), `npm run format:check`.
 - `npm test` runs Vitest once. One file: `npx vitest run src/app/layouts/app-layout.test.tsx`. One test: add `-t "name"`.
 - `npm run storybook` serves Storybook on port 6006. `npm run build-storybook` builds it.

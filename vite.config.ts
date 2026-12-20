@@ -3,11 +3,9 @@ import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vitest/config';
 
 // https://vite.dev/config/
-export default defineConfig({
-    devtools: {
-        // Remove this `apply` property to enable devtools for build as well
-        apply: 'serve',
-    },
+export default defineConfig(({ mode }) => ({
+    // `npm run analyze` builds in the mode "analyze", which also records the build, for the charts in Vite DevTools.
+    devtools: { apply: mode === 'analyze' ? 'build' : 'serve' },
     plugins: [react(), tailwindcss()],
     // Reads the `@/` alias from tsconfig.app.json, so it's defined in one place.
     resolve: { tsconfigPaths: true },
@@ -16,4 +14,4 @@ export default defineConfig({
         environment: 'jsdom',
         setupFiles: ['./src/testing/setup.ts'],
     },
-});
+}));
