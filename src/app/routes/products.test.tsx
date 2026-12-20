@@ -9,6 +9,7 @@ import {
     type FakeDummyJson,
 } from '@/testing/fake-dummyjson';
 import products from '@/testing/fixtures/products.json';
+import { listedTitles } from '@/testing/open-app';
 import { preloadRoutes } from '@/testing/preload-routes';
 import { renderApp } from '@/testing/render-app';
 import { routes } from '../router';
@@ -55,21 +56,11 @@ function open(entries: string | string[]) {
 /** Waits for the line above the list, such as "Showing 1–10 of 194 products". */
 const findCount = (text: string) => screen.findByText(text);
 
-/** The product titles on screen, from top to bottom. */
-const titles = () =>
-    within(screen.getByRole('table', { name: 'Products' }))
-        .getAllByRole('row')
-        .map((row) => within(row).queryAllByRole('link')[0]?.textContent)
-        .filter((title) => title !== undefined);
-
 const button = (name: string) => screen.getByRole('button', { name });
 
 /** Waits for a toast. By its heading, because an error's text is also in a live region. */
 const findToast = (title: string) =>
     screen.findByRole('heading', { name: title, hidden: true });
-
-const requests = (start: string) =>
-    fake.requests.filter((request) => request.startsWith(start));
 
 async function confirmDelete(
     user: ReturnType<typeof userEvent.setup>,
@@ -80,23 +71,6 @@ async function confirmDelete(
         name: `Delete ${title}?`,
     });
     await user.click(within(dialog).getByRole('button', { name: 'Delete' }));
-}
-
-/** Holds the requests that start with `start`, such as "DELETE", until the returned function is called. */
-function hold(start: string) {
-    let release = () => {};
-    const gate = new Promise<void>((resolve) => {
-        release = resolve;
-    });
-    vi.stubGlobal('fetch', (async (input, init) => {
-        const { pathname, search } = new URL(String(input));
-        const request = `${init?.method ?? 'GET'} ${pathname}${search}`;
-        if (request.startsWith(start)) {
-            await gate;
-        }
-        return fake.fetch(input, init);
-    }) satisfies typeof fetch);
-    return () => act(async () => release());
 }
 
 /** Records if `text` is added to the page, also when it's gone again before the test could look. */
@@ -143,7 +117,7 @@ test('the URL restores the view', async () => {
     open(CHEAP_GROCERIES);
 
     await findCount('Showing 1–10 of 17 products');
-    expect(titles()[0]).toBe('Lemon');
+    expect(listedTitles()[0]).toBe('Lemon');
     await screen.findByRole('option', { name: 'Groceries' });
     expect(screen.getByLabelText('Title')).toHaveValue('');
     expect(screen.getByLabelText('Category')).toHaveValue('groceries');
@@ -170,7 +144,7 @@ test('required by the assignment: an edited product that no longer matches leave
     useFakeApi(server);
     const { user, url } = open(CHEAP_GROCERIES);
     await findCount('Showing 1–10 of 17 products');
-    expect(titles().slice(0, 4)).toEqual([
+    expect(listedTitles().slice(0, 4)).toEqual([
         'Lemon',
         'Green Chili Pepper',
         'Water',
@@ -199,13 +173,13 @@ test('required by the assignment: an edited product that no longer matches leave
     ];
     await findCount('Showing 1–10 of 16 products');
     expect(url()).toBe(CHEAP_GROCERIES);
-    expect(titles()).toEqual(rest);
+    expect(listedTitles()).toEqual(rest);
     expect(await findToast('Product updated')).toBeInTheDocument();
-    expect(requests('PATCH')).toEqual(['PATCH /auth/products/31']);
+    expect(fake.requestsTo('PATCH')).toEqual(['PATCH /auth/products/31']);
 
     // The response is fresh for 10 seconds. After that, returning to the window loads the list again. DummyJSON still
     // has Lemon at its old price. The new name for Water shows when the second response is on screen.
-    const listRequests = () => requests('GET /auth/products?');
+    const listRequests = () => fake.requestsTo('GET /auth/products?');
     expect(listRequests()).toEqual(['GET /auth/products?limit=0']);
     replaceOnServer('Water', { title: 'Sparkling Water' });
     vi.setSystemTime(Date.now() + 11_000);
@@ -216,14 +190,14 @@ test('required by the assignment: an edited product that no longer matches leave
         'GET /auth/products?limit=0',
         'GET /auth/products?limit=0',
     ]);
-    expect(titles()).toEqual(
+    expect(listedTitles()).toEqual(
         rest.map((title) => (title === 'Water' ? 'Sparkling Water' : title)),
     );
     expect(screen.getByText('Showing 1–10 of 16 products')).toBeInTheDocument();
 });
 
 test('deleting removes the row, updates the count and shows a toast', async () => {
-    const release = hold('DELETE');
+    const release = fake.hold('DELETE', '/auth/products/4');
     const { user } = open('/');
     await findCount('Showing 1–10 of 194 products');
 
@@ -231,31 +205,31 @@ test('deleting removes the row, updates the count and shows a toast', async () =
 
     // The row is gone before DummyJSON has answered.
     const count = await findCount('Showing 1–10 of 193 products');
-    expect(titles()).not.toContain('Red Lipstick');
-    expect(titles()).toHaveLength(10);
+    expect(listedTitles()).not.toContain('Red Lipstick');
+    expect(listedTitles()).toHaveLength(10);
     await waitFor(() => expect(count).toHaveFocus());
     expect(screen.queryByText('Product deleted')).toBeNull();
 
-    await release();
+    await act(async () => release());
     expect(await findToast('Product deleted')).toBeInTheDocument();
-    expect(requests('DELETE')).toEqual(['DELETE /auth/products/4']);
+    expect(fake.requestsTo('DELETE')).toEqual(['DELETE /auth/products/4']);
 });
 
 test('a failed delete brings the row back', async () => {
-    const release = hold('DELETE');
+    const release = fake.hold('DELETE', '/auth/products/4');
     fake.failNext('DELETE', '/auth/products/4', 500);
     const { user } = open('/');
     await findCount('Showing 1–10 of 194 products');
-    const before = titles();
+    const before = listedTitles();
 
     await confirmDelete(user, 'Red Lipstick');
     await findCount('Showing 1–10 of 193 products');
-    expect(titles()).not.toContain('Red Lipstick');
+    expect(listedTitles()).not.toContain('Red Lipstick');
 
-    await release();
+    await act(async () => release());
     expect(await findToast('Product not deleted')).toBeInTheDocument();
     await findCount('Showing 1–10 of 194 products');
-    expect(titles()).toEqual(before);
+    expect(listedTitles()).toEqual(before);
 });
 
 test('Cancel keeps the product', async () => {
@@ -267,8 +241,8 @@ test('Cancel keeps the product', async () => {
 
     await waitFor(() => expect(button('Delete Red Lipstick')).toHaveFocus());
     expect(screen.queryByRole('alertdialog')).toBeNull();
-    expect(titles()).toContain('Red Lipstick');
-    expect(requests('DELETE')).toEqual([]);
+    expect(listedTitles()).toContain('Red Lipstick');
+    expect(fake.requestsTo('DELETE')).toEqual([]);
 });
 
 test('deleting the only product on the last page shows the new last page', async () => {
@@ -281,7 +255,7 @@ test('deleting the only product on the last page shows the new last page', async
 
     await findCount('Showing 10 of 10 products');
     await waitFor(() => expect(url()).toBe('/'));
-    expect(titles()).toHaveLength(10);
+    expect(listedTitles()).toHaveLength(10);
     expect(sawNoMatch()).toBe(false);
 });
 
@@ -292,10 +266,12 @@ test('page 99 shows the last page and corrects the URL', async () => {
 
     await findCount('Showing 191–194 of 194 products');
     expect(url()).toBe('/?page=20');
-    expect(titles()).toEqual(products.slice(190).map(({ title }) => title));
+    expect(listedTitles()).toEqual(
+        products.slice(190).map(({ title }) => title),
+    );
     expect(button('Page 20')).toHaveAttribute('aria-current', 'page');
     expect(sawNoMatch()).toBe(false);
-    expect(requests('GET /auth/products?')).toEqual([
+    expect(fake.requestsTo('GET /auth/products?')).toEqual([
         'GET /auth/products?limit=10&skip=980',
         'GET /auth/products?limit=10&skip=190',
     ]);
@@ -310,17 +286,17 @@ test('page 99 shows the last page and corrects the URL', async () => {
 test('Back returns to the previous page of the list', async () => {
     const { user, url, goBack } = open('/');
     await findCount('Showing 1–10 of 194 products');
-    const firstPage = titles();
+    const firstPage = listedTitles();
 
     await user.click(button('Next'));
     await findCount('Showing 11–20 of 194 products');
     expect(url()).toBe('/?page=2');
-    expect(titles()).not.toEqual(firstPage);
+    expect(listedTitles()).not.toEqual(firstPage);
 
     await goBack();
     await findCount('Showing 1–10 of 194 products');
     expect(url()).toBe('/');
-    expect(titles()).toEqual(firstPage);
+    expect(listedTitles()).toEqual(firstPage);
 });
 
 test.each([
@@ -366,7 +342,7 @@ test('changing the view does not move the page', async () => {
 });
 
 test('a second Next while a page loads goes on from the page in the URL', async () => {
-    const release = hold('GET /auth/products?limit=10&skip=10');
+    const release = fake.hold('GET', '/auth/products?limit=10&skip=10');
     const { user, url } = open('/');
     await findCount('Showing 1–10 of 194 products');
 
@@ -377,7 +353,7 @@ test('a second Next while a page loads goes on from the page in the URL', async 
 
     await findCount('Showing 21–30 of 194 products');
     expect(url()).toBe('/?page=3');
-    await release();
+    await act(async () => release());
     expect(
         screen.getByText('Showing 21–30 of 194 products'),
     ).toBeInTheDocument();
@@ -405,13 +381,13 @@ test('the fields, the headings and the page size change the list and the URL', a
             screen.getByRole('columnheader', { name: 'Title' }),
         ).toHaveAttribute('aria-sort', 'ascending'),
     );
-    expect(titles()[0]).toBe('Apple');
+    expect(listedTitles()[0]).toBe('Apple');
     await user.click(
         within(screen.getByRole('columnheader', { name: 'Title' })).getByRole(
             'button',
         ),
     );
-    await waitFor(() => expect(titles()[0]).toBe('Water'));
+    await waitFor(() => expect(listedTitles()[0]).toBe('Water'));
     expect(screen.getByLabelText('Sort by')).toHaveValue('title-desc');
 
     await user.selectOptions(screen.getByLabelText('Rows per page'), '50');
@@ -495,5 +471,5 @@ test('if the categories fail, the list still works, and "Try again" loads them',
     expect(table.getAllByText('Mens Shirts')).toHaveLength(shirts);
     expect(screen.queryByText('Could not load the categories.')).toBeNull();
     expect(screen.getByLabelText('Category')).toHaveValue('mens-shirts');
-    expect(requests('GET /auth/products/categories')).toHaveLength(4);
+    expect(fake.requestsTo('GET /auth/products/categories')).toHaveLength(4);
 });

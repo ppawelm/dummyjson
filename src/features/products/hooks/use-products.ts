@@ -38,23 +38,20 @@ export function useProducts(filters: ProductFilters): ProductListResult {
                 : buildProductList(response, filters, changes),
         [response, filters, changes],
     );
-    const rows = data?.rows;
     // Only the rows being saved get a new object, so the others keep theirs between renders.
     const markedData = useMemo(
         () =>
-            data &&
-            rows &&
-            (Object.keys(saving).length === 0
+            data === undefined || Object.keys(saving).length === 0
                 ? data
                 : {
                       ...data,
-                      rows: rows.map((row) =>
+                      rows: data.rows.map((row) =>
                           saving[row.id] === true
                               ? { ...row, saving: true as const }
                               : row,
                       ),
-                  }),
-        [data, rows, saving],
+                  },
+        [data, saving],
     );
     return {
         data: markedData,

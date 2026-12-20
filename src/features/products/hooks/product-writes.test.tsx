@@ -721,3 +721,45 @@ test('a created product is marked as saving while its request runs', async () =>
         expect(result.current.list.data?.rows[0]).not.toHaveProperty('saving'),
     );
 });
+
+test('a failed write clears the mark on the row', async () => {
+    const { result } = renderHookWithQuery(() => ({
+        list: useProducts({ page: 1 }),
+        update: useUpdateProduct(),
+    }));
+    await waitFor(() => expect(result.current.list.data).toBeDefined());
+    const row = () => result.current.list.data?.rows.find((r) => r.id === 2);
+    fake.failNext('PATCH', '/auth/products/2', 500);
+
+    const release = holdWrites();
+    act(() => {
+        result.current.update.mutate({
+            id: 2,
+            values: { ...product2, title: 'Renamed' },
+        });
+    });
+    await waitFor(() =>
+        expect(row()).toMatchObject({ title: 'Renamed', saving: true }),
+    );
+
+    await release();
+    await waitFor(() => expect(result.current.update.isError).toBe(true));
+    await waitFor(() => expect(row()).toEqual(products[1]));
+});
+
+test('rows that are not being saved keep their object when another row starts saving', async () => {
+    const { result } = renderHookWithQuery(() => useProducts({ page: 1 }));
+    await waitFor(() => expect(result.current.data).toBeDefined());
+    const before = result.current.data!.rows;
+
+    act(() => void startSaving(before[1].id));
+
+    const after = result.current.data!.rows;
+    expect(after[1]).toEqual({ ...before[1], saving: true });
+    expect(after).toHaveLength(before.length);
+    after.forEach((row, index) => {
+        if (index !== 1) {
+            expect(row).toBe(before[index]);
+        }
+    });
+});

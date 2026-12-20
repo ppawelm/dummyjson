@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ReactNode } from 'react';
 import { createMemoryRouter, RouterProvider } from 'react-router';
@@ -59,5 +59,17 @@ test('a link puts the page it is on in the history state', async () => {
 
     expect(router.state.location.state).toEqual({
         from: '/?category=beauty&page=2',
+    });
+});
+
+test('the page in the state follows the address', async () => {
+    const router = renderAt(<TextLink href="/next">Next</TextLink>);
+    await act(() => router.navigate('/?category=beauty'));
+    await act(() => router.navigate('/?category=beauty&page=3'));
+
+    await userEvent.click(screen.getByRole('link', { name: 'Next' }));
+
+    expect(router.state.location.state).toEqual({
+        from: '/?category=beauty&page=3',
     });
 });
