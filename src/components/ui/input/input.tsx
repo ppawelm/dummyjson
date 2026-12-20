@@ -36,7 +36,7 @@ function Input({
             <input
                 className={cn(
                     controlClasses,
-                    'h-11 md:h-10',
+                    'h-11 text-ellipsis md:h-10',
                     Icon && 'pl-9',
                     prefix && 'pl-7',
                     action && 'pr-16',
