@@ -40,8 +40,8 @@ from every page.
 
 Status: the shared components, auth (the token, route guards, session expiry), the login page, the products data layer
 (queries, filtering, local changes, writes), the products page (filters in the URL, the list, deleting), the product
-details page, the product form (new product and edit product) and the 404 page are built. The error screen and the loading
-screen have no styling, and there is no `e2e/` folder yet.
+details page, the product form (new product and edit product), the 404 page, the error screens and the loading screen are
+built. There is no `e2e/` folder yet.
 
 ## Fixed requirements from the brief
 
@@ -100,7 +100,7 @@ may not open for everyone. Pages:
   [confirm dialog](https://www.figma.com/design/RzpYL4s3ZIFirMr1mCqTjc?node-id=74-249), empty state,
   skeleton
 - [Components · Page parts (draft)](https://www.figma.com/design/RzpYL4s3ZIFirMr1mCqTjc?node-id=76-451): app header,
-  page header
+  page header, page error, error screen, loading screen
 - [Components · Table (draft)](https://www.figma.com/design/RzpYL4s3ZIFirMr1mCqTjc?node-id=133-706): the generic
   [table](https://www.figma.com/design/RzpYL4s3ZIFirMr1mCqTjc?node-id=122-200), table header cell, table cell
 - [Components · Product parts (draft)](https://www.figma.com/design/RzpYL4s3ZIFirMr1mCqTjc?node-id=76-453): filter

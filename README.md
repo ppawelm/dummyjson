@@ -87,8 +87,8 @@ The filters, the sorting and the page are in the URL, so a refresh, Back, Forwar
 
 ## Product details
 
-A product's title in the list opens its own page (`/products/:id`), with its images, category, price, description and
-details, and the buttons "Edit product" and "Delete".
+A product's title in the list, or "View" in the table, opens its own page (`/products/:id`), with its images, category,
+price, description and details, and the buttons "Edit product" and "Delete".
 
 - **The details** are the rating, the stock, the shipping, the warranty and the returns. They come from DummyJSON and can't
   be edited. One that is missing has no row.
@@ -144,6 +144,13 @@ One form creates a product (`/products/new`) and edits one (`/products/:id/edit`
 - If the session expired during a save, the next person who signs in, in the same tab, gets the form with the typed
   values, also if it's someone else. The values that "Try again" brought back stay in their entry after you sign out
   too: the next person in that tab can see them with Back.
+
+## When a page fails
+
+- If a page crashes, or its code doesn't load, a message takes its place. The header and the toasts stay. The logo leads
+  back to the list without a reload, so this session's changes are kept.
+- "Reload the page" usually fixes it, but it loses those changes. The message says so.
+- The login page has no header, so there the message fills the window.
 
 ## Data fetching and caching
 
