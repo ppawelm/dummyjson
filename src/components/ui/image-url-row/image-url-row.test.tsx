@@ -169,4 +169,23 @@ describe('the preview', () => {
 
         expect(preview(container)).toHaveAttribute('src', next);
     });
+
+    test('does not bring back an old picture after the field was emptied', () => {
+        const next = 'https://cdn.example/b.webp';
+        const row = (url: string) => (
+            <ImageUrlRow
+                position={1}
+                url={url}
+                onUrlChange={() => {}}
+                onRemove={() => {}}
+            />
+        );
+        const { container, rerender } = render(row(address));
+
+        rerender(row(''));
+        rerender(row(next));
+        expect(preview(container)).toBeNull();
+        act(() => vi.advanceTimersByTime(300));
+        expect(preview(container)).toHaveAttribute('src', next);
+    });
 });

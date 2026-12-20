@@ -34,6 +34,11 @@ function ImageUrlRow({
     // The picture follows the field after a pause, so a key press doesn't load one.
     const [settled, setSettled] = useState(isFull ? url : '');
 
+    // An address that is not full drops the picture, so an older one never comes back.
+    if (!isFull && settled !== '') {
+        setSettled('');
+    }
+
     useEffect(() => {
         if (!isFull || url === settled) {
             return;
