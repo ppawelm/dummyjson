@@ -6,7 +6,13 @@ import {
     useRef,
     useState,
 } from 'react';
-import { useLocation, useNavigate, useNavigation } from 'react-router';
+import {
+    useBlocker,
+    useLocation,
+    useNavigate,
+    useNavigation,
+    type BlockerFunction,
+} from 'react-router';
 import type {
     FilterFormValues,
     ProductSort,
@@ -180,15 +186,34 @@ export function useProductFilters(): ProductFiltersState {
         (navigation.location.pathname !== pathname ||
             !form.writes.includes(navigation.location.search));
 
+    // React learns about a navigation a moment after it starts, and a write in that moment would cancel it too. The
+    // router asks a blocker right at the start, so this one never blocks and only remembers where the navigation goes.
+    const isLeaving = useRef(false);
+    const noteNavigation = useCallback<BlockerFunction>(
+        ({ nextLocation }) => {
+            isLeaving.current =
+                nextLocation.pathname !== pathname ||
+                !latestForm.current.writes.includes(nextLocation.search);
+            return false;
+        },
+        [pathname],
+    );
+    useBlocker(noteNavigation);
+    // From here on, the render knows. `key` is for a navigation that arrives before React shows that it started.
+    useLayoutEffect(() => {
+        isLeaving.current = isGoingElsewhere;
+    }, [key, isGoingElsewhere]);
+
     const { values, isWaiting } = form;
     useEffect(() => {
         if (!isWaiting || isGoingElsewhere) {
             return;
         }
-        const timer = setTimeout(
-            () => apply(latestForm.current.values, {}, true),
-            TYPING_PAUSE_MS,
-        );
+        const timer = setTimeout(() => {
+            if (!isLeaving.current) {
+                apply(latestForm.current.values, {}, true);
+            }
+        }, TYPING_PAUSE_MS);
         return () => clearTimeout(timer);
     }, [values, isWaiting, isGoingElsewhere, apply]);
 
@@ -222,7 +247,11 @@ export function useProductFilters(): ProductFiltersState {
         (page: number) => {
             const current = latestForm.current;
             // A newer view is on its way, so the correction is about an old one.
-            if (isGoingElsewhere || current.writes.length > 0) {
+            if (
+                isGoingElsewhere ||
+                isLeaving.current ||
+                current.writes.length > 0
+            ) {
                 return;
             }
             writeUrl(current, { ...current.target, page }, true);

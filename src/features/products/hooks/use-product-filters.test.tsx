@@ -293,6 +293,38 @@ test('what was typed does not stop a page that loads slowly', async () => {
     expect(page.steps).toEqual(['PUSH /slow']);
 });
 
+// The router starts a navigation at once, but React shows it a moment later. The timer can run in between.
+test('a link pressed right before the typed title applies is followed', async () => {
+    const page = await open();
+    await type(page, 'red');
+    await wait(299);
+    await act(async () => {
+        void page.router.navigate('/slow');
+        vi.advanceTimersByTime(1);
+    });
+    await page.finishLoading();
+    expect(page.url()).toBe('/slow');
+    expect(page.steps).toEqual(['PUSH /slow']);
+});
+
+test('correctPage does not stop a link pressed right before it', async () => {
+    const page = await open('?page=99');
+    await act(async () => {
+        void page.router.navigate('/slow');
+        page.result.current.correctPage(3);
+    });
+    await page.finishLoading();
+    expect(page.steps).toEqual(['PUSH /slow']);
+});
+
+test('typing still applies after a link to the same list', async () => {
+    const page = await open('?q=red');
+    await page.go('/?q=red');
+    await type(page, 'blue');
+    await wait(300);
+    expect(page.url()).toBe('/?q=blue');
+});
+
 test('correctPage does not stop a page that loads slowly', async () => {
     const page = await open('?page=99');
     await page.go('/slow');
