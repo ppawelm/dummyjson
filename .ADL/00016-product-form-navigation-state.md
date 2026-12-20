@@ -28,6 +28,10 @@ gone by then. Where do the return address and the typed values live between page
 
 1. **Should a form opened in a new tab also know its list?** With Ctrl+click, option A leads back to `/`, and option B to the
    filtered list. Recommended: no, it's a small loss.
+2. **May the next person who signs in, in the same tab, see the typed values?** With option A, the values stay with their
+   history entry after signing out. Someone else can see them with Back, if "Try again" was used before, or by signing in
+   after a session that expired during a save. Recommended: yes, because a product's text isn't secret and the tab is the
+   same. The alternative is to keep the user's name with the values, and ignore them for anyone else.
 
 ## Considered Options
 
@@ -58,9 +62,10 @@ gone by then. Where do the return address and the typed values live between page
 - The form's URL stays clean, so a shared link doesn't carry someone else's filters.
 - One line in `RouterLink` covers every link, also the ones on the future details page, and `components/ui` still knows
   nothing about the router.
-- What it costs: a form opened in a new tab leads back to `/`, and TypeScript sees the state as `any`, so it's checked with Zod
-  when it's read. The address goes through `safeReturnPath` and has to be the list's own path, although nothing outside the
-  app can set it.
+- What it costs: a form opened in a new tab leads back to `/`. Signing out doesn't clear the typed values, so the next
+  person who signs in, in the same tab, can see them (open question 2). And TypeScript sees the state as `any`, so it's
+  checked with Zod when it's read. The address goes through `safeReturnPath` and has to be the list's own path, although
+  nothing outside the app can set it.
 
 Choose B if a new tab must know its list too. C is the weakest: one value for all history entries gives a wrong answer after
 Back.
@@ -79,6 +84,8 @@ If A is chosen:
 - Good, because a refresh of the form keeps both the way back and the restored values.
 - Bad, because the state isn't visible in the URL, so a bug report with only the URL doesn't show it.
 - Bad, because a form in a new tab leads back to the unfiltered list.
+- Bad, because the typed values stay with the history entry after signing out. The next person who signs in, in the same
+  tab, can see them: with Back after "Try again", or by signing in after a session that expired during a save.
 
 ### Confirmation
 
@@ -92,6 +99,7 @@ again" after a failed save, an expired session, a form without state, and a `fro
 - Good, because it's React Router's own feature for this, and ADR 00004 already chose the router.
 - Good, because nothing outside the app can set it.
 - Bad, because it's untyped.
+- Bad, because signing out can't clear it.
 
 ### B. A query parameter and a store
 
