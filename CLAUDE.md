@@ -33,9 +33,9 @@ Data flow: a feature's `api/` fetches through `src/lib/api-client`, its `hooks/`
 local changes (`stores/`) using the pure functions in `model/`, and routes and components read only the hooks.
 
 Status: the shared components, auth (the token, route guards, session expiry), the login page, the products data layer
-(queries, filtering, local changes, writes) and the products page (filters in the URL, the list, deleting) are built. The
-pages in `src/app/routes` for new product, edit product and product details are still placeholders that render only a
-heading, and there is no `e2e/` folder yet.
+(queries, filtering, local changes, writes), the products page (filters in the URL, the list, deleting) and the product
+form (new product and edit product) are built. The product details page in `src/app/routes` is still a placeholder that
+renders only a heading, the 404 page and the error screen have no styling, and there is no `e2e/` folder yet.
 
 ## Fixed requirements from the brief
 
@@ -88,9 +88,9 @@ may not open for everyone. Pages:
 - [Components · Basics (draft)](https://www.figma.com/design/RzpYL4s3ZIFirMr1mCqTjc?node-id=70-2): icons, button,
   icon button, badge, thumbnail, text link, logo, card, pagination
 - [Components · Forms (draft)](https://www.figma.com/design/RzpYL4s3ZIFirMr1mCqTjc?node-id=76-447): input, select,
-  textarea, field, image URL row, price range
-- [Components · Feedback (draft)](https://www.figma.com/design/RzpYL4s3ZIFirMr1mCqTjc?node-id=76-449): alert, toast,
-  tooltip, [dialog](https://www.figma.com/design/RzpYL4s3ZIFirMr1mCqTjc?node-id=119-51),
+  textarea, field, image URL row (filled, empty, invalid), price range
+- [Components · Feedback (draft)](https://www.figma.com/design/RzpYL4s3ZIFirMr1mCqTjc?node-id=76-449): alert, toast
+  (also with a button), tooltip, [dialog](https://www.figma.com/design/RzpYL4s3ZIFirMr1mCqTjc?node-id=119-51),
   [confirm dialog](https://www.figma.com/design/RzpYL4s3ZIFirMr1mCqTjc?node-id=74-249), empty state,
   skeleton
 - [Components · Page parts (draft)](https://www.figma.com/design/RzpYL4s3ZIFirMr1mCqTjc?node-id=76-451): app header,
@@ -99,12 +99,16 @@ may not open for everyone. Pages:
   [table](https://www.figma.com/design/RzpYL4s3ZIFirMr1mCqTjc?node-id=122-200), table header cell, table cell
 - [Components · Product parts (draft)](https://www.figma.com/design/RzpYL4s3ZIFirMr1mCqTjc?node-id=76-453): filter
   bar, product status badge, [product table](https://www.figma.com/design/RzpYL4s3ZIFirMr1mCqTjc?node-id=123-1026),
-  product card, image gallery, details row
+  product card, product list, delete product,
+  [product form](https://www.figma.com/design/RzpYL4s3ZIFirMr1mCqTjc?node-id=252-4250) with its skeleton, loader and
+  toasts, image gallery, details row
 - [Components · Auth parts (draft)](https://www.figma.com/design/RzpYL4s3ZIFirMr1mCqTjc?node-id=163-2): login form
 - [Login (draft)](https://www.figma.com/design/RzpYL4s3ZIFirMr1mCqTjc?node-id=166-2): the login page in 6 states, at
   desktop and phone size, with the sketch and the reasons for the design
 - [Products (draft)](https://www.figma.com/design/RzpYL4s3ZIFirMr1mCqTjc?node-id=209-2): the products page in 12 states,
   at desktop and phone size, and its default state at 768 px
+- [Product form (draft)](https://www.figma.com/design/RzpYL4s3ZIFirMr1mCqTjc?node-id=259-2): the new and edit pages in 12
+  states, at desktop and phone size, and the edit form at 768 px
 - [Sketches (draft)](https://www.figma.com/design/RzpYL4s3ZIFirMr1mCqTjc?node-id=0-1): page wireframes
 - [Architecture (draft)](https://www.figma.com/design/RzpYL4s3ZIFirMr1mCqTjc?node-id=16-2): the options in ADR 00002
 

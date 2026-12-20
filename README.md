@@ -45,6 +45,45 @@ The filters, the sorting and the page are in the URL, so a refresh, Back, Forwar
 - A price that isn't a number, or a minimum above the maximum, shows a message under the two fields. The list and the URL
   keep the last valid prices until it's fixed.
 
+## Product form
+
+One form creates a product (`/products/new`) and edits one (`/products/:id/edit`).
+
+### The fields
+
+| Field       | Rule                                                                                           |
+| ----------- | ---------------------------------------------------------------------------------------------- |
+| Title       | Required                                                                                       |
+| Price       | Required, a number above 0 with at most 2 decimals                                             |
+| Category    | Required, one from the list. An edited product can keep a category that isn't in the list      |
+| Description | Optional                                                                                       |
+| Images      | At least one, each a full address with `https://` or `http://`. The first one is the thumbnail |
+
+- The form is checked when you press the main button. After that, each message follows what you type. Spaces at the start
+  and the end don't count.
+- An empty image row is an error, not ignored. Fill it in, or remove it.
+
+### Saving
+
+- The list opens at once and already shows the change. A toast with the result follows when DummyJSON answers.
+- If the save fails, the change is undone, and the toast has a "Try again" button. It opens the form again with what you
+  typed, also when you have moved on to another page. This toast stays until you close it.
+- The whole product is sent, not only the fields you changed, because the app's own copy needs whole products.
+- A second press of the button does nothing, so one form saves once.
+- If your session expires during a save, the login page opens. After you sign in, the form is back with what you typed.
+- There is no warning when you leave the form with unsaved changes. They are lost.
+
+### The way back to the list
+
+- "Back to products", "Cancel" and a save lead to the list you came from, with its filters, sorting and page. A form
+  opened from its address, or in a new tab, leads to the list without filters.
+- After a save, the list takes the form's place in the browser history, so Back doesn't open the form again. The list
+  starts at its top.
+- The way back and the typed values are kept with the page's entry in the browser history. The reasons are in
+  [ADR 00016](.ADL/00016-product-form-navigation-state.md), which is proposed and not accepted yet.
+- The values that "Try again" brought back stay in that entry, also after you sign out. The next person who signs in, in
+  the same tab, can see them with Back.
+
 ## Data fetching and caching
 
 The app uses TanStack Query. The reasons are in [ADR 00007](.ADL/00007-data-layer.md).
@@ -102,11 +141,14 @@ DummyJSON accepts creates, edits and deletes but doesn't save them. The app keep
 - An edit is stored from the values in the form, never from DummyJSON's response.
 - Writes are optimistic. The change shows at once. If the request fails, only that product's previous entry is
   restored, so another product's successful change is kept.
-- Deleting asks for confirmation first. The row then disappears at once, but the toast waits for DummyJSON's answer: it
-  says that the product was deleted, or that it was put back because the request failed. If you have been signed out in
-  the meantime, there is no toast.
+- While a product is being saved, its "Edit" and "Delete" buttons in the list are blocked.
+- Deleting asks for confirmation first. The row then disappears at once.
+- The toast waits for DummyJSON's answer. It says that the change was made, or that it was undone because the request
+  failed. After a failed create or edit, it has a "Try again" button (see "Product form"). Signing out closes the toasts,
+  and no new one shows after it.
 - After the first change, the list needs every product, except during a title search (see "How the list loads"). They
-  start loading when the delete dialog opens, so they're usually ready by the time you confirm.
+  start loading when the delete dialog or the product form opens, so they're usually ready by the time you confirm or
+  save.
 - Created products get ids -1, -2 and so on. Editing or deleting one changes it locally and sends no request, because
   DummyJSON doesn't know it.
 - With no sort chosen, products created in this session come first, newest first.
@@ -143,6 +185,8 @@ for the choices below are in [ADR 00008](.ADL/00008-auth-and-token-storage.md).
 - When the token expires, the next request gets a 401. The app signs you out, which clears the token, the cached data and
   this session's local changes. It then sends you to `/login`, and back to the same page after you sign in. The login
   page says the session expired and that this session's changes were lost.
+- If that happens while a product form is being saved, signing in opens the form again with what you typed. The changes
+  you made earlier in the session are still lost.
 - Every private page checks for a token before it opens. Without one, you're sent to `/login` and brought back
   afterwards. The page to return to must be a path inside the app, so a crafted link can't send you to another site.
 
