@@ -71,11 +71,11 @@ test('a new product is in the list before the answer, and a toast confirms it', 
     await screen.findByText(COUNT_AFTER_CREATE);
     expect(app.url()).toBe(LIST);
     expect(listedTitles()).toContain('Banana Bread');
-    for (const name of ['Edit Banana Bread', 'Delete Banana Bread']) {
-        expect(screen.getByRole('button', { name })).toHaveAttribute(
-            'aria-disabled',
-            'true',
-        );
+    for (const control of [
+        link('Edit Banana Bread'),
+        screen.getByRole('button', { name: 'Delete Banana Bread' }),
+    ]) {
+        expect(control).toHaveAttribute('aria-disabled', 'true');
     }
     expect(toasts()).toEqual([]);
 
@@ -86,6 +86,7 @@ test('a new product is in the list before the answer, and a toast confirms it', 
         'href',
         '/products/-1/edit',
     );
+    expect(link('Edit Banana Bread')).not.toHaveAttribute('aria-disabled');
     expect(app.requests('POST')).toEqual([`POST ${ADD}`]);
 
     // The list took the place of the form, so Back doesn't open the form again.

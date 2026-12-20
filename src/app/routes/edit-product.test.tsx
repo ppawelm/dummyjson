@@ -128,8 +128,11 @@ test('a change is in the list before the answer, and a toast confirms it', async
     expect(app.url()).toBe(LIST);
     expect(screen.getByText(LIST_COUNT)).toBeVisible();
     expect(listedTitles()).not.toContain('Eggs');
-    for (const name of ['Edit Duck Eggs', 'Delete Duck Eggs']) {
-        expect(button(name)).toHaveAttribute('aria-disabled', 'true');
+    for (const control of [
+        link('Edit Duck Eggs'),
+        button('Delete Duck Eggs'),
+    ]) {
+        expect(control).toHaveAttribute('aria-disabled', 'true');
     }
     expect(toasts()).toEqual([]);
 
@@ -137,10 +140,12 @@ test('a change is in the list before the answer, and a toast confirms it', async
 
     await waitFor(() => expect(toasts()).toEqual([UPDATED]));
     expect(link('Edit Duck Eggs')).toHaveAttribute('href', FORM);
-    expect(button('Delete Duck Eggs')).not.toHaveAttribute(
-        'aria-disabled',
-        'true',
-    );
+    for (const control of [
+        link('Edit Duck Eggs'),
+        button('Delete Duck Eggs'),
+    ]) {
+        expect(control).not.toHaveAttribute('aria-disabled');
+    }
     expect(app.requests('PATCH')).toEqual([`PATCH ${API}`]);
 
     // The list took the place of the form, so Back doesn't open the form again.

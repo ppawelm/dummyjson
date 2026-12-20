@@ -58,7 +58,7 @@ export const SavingNew = meta.story({
     args: { product: { ...apple, status: 'new', saving: true } },
     play: async ({ canvas }) => {
         await expect(
-            canvas.getByRole('button', { name: 'Edit Apple' }),
+            canvas.getByRole('link', { name: 'Edit Apple' }),
         ).toHaveAttribute('aria-disabled', 'true');
         await expect(
             canvas.getByRole('button', { name: 'Delete Apple' }),

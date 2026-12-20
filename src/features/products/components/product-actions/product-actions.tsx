@@ -13,38 +13,27 @@ type ProductActionsProps = {
 
 /**
  * The Edit and Delete buttons of one product, for the table and the card. While the product is being saved, both
- * are `aria-disabled` (ADR 00007, part 4). Edit then becomes a `Button`, because a link can't be disabled.
+ * are `aria-disabled` (ADR 00007, part 4).
  */
 export function ProductActions({
     product,
     size,
     onDelete,
 }: ProductActionsProps) {
-    const editLabel = `Edit ${product.title}`;
-
     return (
         <>
-            {product.saving ? (
-                <Button
-                    variant="outline"
-                    size={size}
-                    aria-label={editLabel}
-                    aria-disabled
-                >
-                    Edit
-                </Button>
-            ) : (
-                <ButtonLink
-                    href={generatePath(paths.editProduct, {
-                        id: String(product.id),
-                    })}
-                    variant="outline"
-                    size={size}
-                    aria-label={editLabel}
-                >
-                    Edit
-                </ButtonLink>
-            )}
+            {/* Always the same element, so focus stays on it when a save starts or ends. */}
+            <ButtonLink
+                href={generatePath(paths.editProduct, {
+                    id: String(product.id),
+                })}
+                variant="outline"
+                size={size}
+                aria-label={`Edit ${product.title}`}
+                aria-disabled={product.saving}
+            >
+                Edit
+            </ButtonLink>
             <Button
                 variant="outline"
                 size={size}

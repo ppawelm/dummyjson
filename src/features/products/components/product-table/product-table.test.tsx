@@ -165,8 +165,7 @@ test('a saving product has Edit and Delete that are disabled and do nothing', as
     const onDelete = vi.fn();
     renderTable({ rows: [{ ...apple, saving: true }], onDelete });
 
-    expect(screen.queryByRole('link', { name: 'Edit Apple' })).toBeNull();
-    const edit = screen.getByRole('button', { name: 'Edit Apple' });
+    const edit = screen.getByRole('link', { name: 'Edit Apple' });
     const del = screen.getByRole('button', { name: 'Delete Apple' });
     expect(edit).toHaveAttribute('aria-disabled', 'true');
     expect(del).toHaveAttribute('aria-disabled', 'true');
