@@ -10,7 +10,7 @@ const thumbnailVariants = cva(
             size: {
                 small: 'size-10 rounded-md',
                 medium: 'size-18 rounded-md',
-                large: 'size-60 rounded-lg',
+                large: 'aspect-square w-full rounded-lg',
             },
             selected: { true: 'border-2 border-ring' },
         },
@@ -22,7 +22,10 @@ type ThumbnailProps = {
     src?: string;
     /** Describes the image. Use an empty string when the product's name is right next to it. */
     alt: string;
-    /** `small` is for table rows, `medium` for cards and the gallery, `large` for the main image. */
+    /**
+     * `small` is for table rows and form rows, `medium` for cards and the gallery's small images. `large` is for the
+     * gallery's main image. It's as wide as its parent, so the parent sets its size.
+     */
     size?: NonNullable<VariantProps<typeof thumbnailVariants>['size']>;
     /** Marks the open image in a gallery. It's only visual, so the button around it needs `aria-pressed`. */
     selected?: boolean;
@@ -53,7 +56,7 @@ function Thumbnail({
                 />
             ) : (
                 <ImageIcon
-                    className="size-4"
+                    className={size === 'large' ? 'size-10' : 'size-4'}
                     {...(alt
                         ? { role: 'img', 'aria-label': alt }
                         : { 'aria-hidden': true })}

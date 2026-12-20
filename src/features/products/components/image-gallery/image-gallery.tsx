@@ -7,14 +7,17 @@ type ImageGalleryProps = {
     productTitle: string;
 };
 
-/** A large image, with small ones under it to switch between. The small ones are hidden if there's only one. */
+/**
+ * A large image, with small ones under it to switch between. The small ones are hidden if there's only one. It's as
+ * wide as its parent, up to 480 px.
+ */
 export function ImageGallery({ images, productTitle }: ImageGalleryProps) {
     const [selected, setSelected] = useState(0);
     // An edit can remove images, so the selected one may be gone.
     const current = selected < images.length ? selected : 0;
 
     return (
-        <div className="flex w-fit max-w-60 flex-col gap-2">
+        <div className="flex w-full max-w-120 flex-col gap-2">
             <Thumbnail
                 src={images[current]}
                 size="large"

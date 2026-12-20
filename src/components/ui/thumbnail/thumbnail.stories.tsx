@@ -17,7 +17,17 @@ export const Selected = meta.story({
     args: { size: 'medium', selected: true },
 });
 
-export const Large = meta.story({ args: { size: 'large' } });
+/** As wide as its parent, which is 240 px here. */
+export const Large = meta.story({
+    args: { size: 'large' },
+    decorators: [
+        (Story) => (
+            <div className="w-60">
+                <Story />
+            </div>
+        ),
+    ],
+});
 
 export const NoImage = meta.story({
     args: { size: 'medium', src: undefined },
