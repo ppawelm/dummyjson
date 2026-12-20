@@ -3,6 +3,7 @@ import {
     getAccessToken,
     getUserName,
     hasSessionExpired,
+    onSessionChange,
     onUnauthorized,
     reportUnauthorized,
     setAccessToken,
@@ -167,4 +168,24 @@ test('a new login forgets that the last session expired', () => {
     setAccessToken('def');
     expect(hasSessionExpired('abc')).toBe(false);
     expect(hasSessionExpired('def')).toBe(false);
+});
+
+test('a listener hears about a new token and a new name, until it stops listening', () => {
+    const seen: (string | null)[][] = [];
+    const stop = onSessionChange(() =>
+        seen.push([getAccessToken(), getUserName()]),
+    );
+
+    setAccessToken('abc');
+    setUserName('Emily');
+    setAccessToken(null);
+    expect(seen).toEqual([
+        ['abc', null],
+        ['abc', 'Emily'],
+        [null, null],
+    ]);
+
+    stop();
+    setAccessToken('def');
+    expect(seen).toHaveLength(3);
 });

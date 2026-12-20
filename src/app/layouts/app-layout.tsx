@@ -1,8 +1,9 @@
-import { Outlet, useLocation, useNavigate } from 'react-router';
+import { useSyncExternalStore } from 'react';
+import { Outlet, useNavigate } from 'react-router';
 import { AppHeader } from '@/components/layouts/app-header/app-header';
 import { TooltipProvider } from '@/components/ui/tooltip/tooltip';
 import { paths } from '@/config/paths';
-import { getAccessToken, getUserName } from '@/lib/auth';
+import { getAccessToken, getUserName, onSessionChange } from '@/lib/auth';
 import { logOut } from '@/app/session/log-out';
 
 /**
@@ -11,9 +12,9 @@ import { logOut } from '@/app/session/log-out';
  */
 export function AppLayout() {
     const navigate = useNavigate();
-    // Renders the header again after each navigation. A sign-in can finish while the 404 page is open, and the name and
-    // "Sign out" would otherwise stay away.
-    useLocation();
+    // Subscribed, because a sign-in can finish while the 404 page is open.
+    const accessToken = useSyncExternalStore(onSessionChange, getAccessToken);
+    const userName = useSyncExternalStore(onSessionChange, getUserName);
 
     function handleLogOut() {
         logOut();
@@ -24,8 +25,8 @@ export function AppLayout() {
         <TooltipProvider>
             <AppHeader
                 homeTo={paths.products}
-                userName={getUserName() ?? undefined}
-                onLogOut={getAccessToken() ? handleLogOut : undefined}
+                userName={userName ?? undefined}
+                onLogOut={accessToken ? handleLogOut : undefined}
             />
             <main className="mx-auto flex w-full max-w-7xl flex-col gap-6 p-4 md:p-6">
                 <Outlet />

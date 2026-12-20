@@ -11,6 +11,7 @@ let userName: string | null = readStored(USER_NAME_KEY);
 let expiredToken: string | null = null;
 
 const unauthorizedListeners = new Set<() => void>();
+const sessionListeners = new Set<() => void>();
 
 export function getAccessToken() {
     return accessToken;
@@ -23,6 +24,7 @@ export function setAccessToken(token: string | null) {
         setUserName(null);
     } else {
         expiredToken = null;
+        notifySessionListeners();
     }
 }
 
@@ -41,6 +43,18 @@ export function getUserName() {
 export function setUserName(name: string | null) {
     userName = name;
     store(USER_NAME_KEY, name);
+    notifySessionListeners();
+}
+
+/**
+ * Calls `listener` when the token or the name is set or cleared, for `useSyncExternalStore`. A component that only calls
+ * the getters while it renders can keep showing old values. Returns a function that stops it.
+ */
+export function onSessionChange(listener: () => void): () => void {
+    sessionListeners.add(listener);
+    return () => {
+        sessionListeners.delete(listener);
+    };
 }
 
 /** Calls `listener` when a request is rejected for the current token. Returns a function that stops it. */
@@ -62,6 +76,12 @@ export function reportUnauthorized(sentToken: string) {
     // Before the listeners, because they log out, and the token is gone then.
     expiredToken = sentToken;
     for (const listener of unauthorizedListeners) {
+        listener();
+    }
+}
+
+function notifySessionListeners() {
+    for (const listener of sessionListeners) {
         listener();
     }
 }

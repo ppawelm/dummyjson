@@ -1,4 +1,10 @@
-import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
+import {
+    act,
+    cleanup,
+    fireEvent,
+    screen,
+    waitFor,
+} from '@testing-library/react';
 import { afterEach, beforeAll, expect, test } from 'vitest';
 import {
     getAccessToken,
@@ -54,4 +60,21 @@ test('signing out forgets the name', async () => {
     renderApp('/');
     fireEvent.click(await screen.findByRole('button', { name: 'Sign out' }));
     await waitFor(() => expect(getUserName()).toBeNull());
+});
+
+test('the header follows the session without a navigation', async () => {
+    renderApp('/nope');
+    await screen.findByRole('heading', { name: 'Page not found' });
+    expect(screen.queryByRole('button', { name: 'Sign out' })).toBeNull();
+
+    act(() => {
+        setAccessToken('t');
+        setUserName('Emily');
+    });
+    expect(screen.getByText('Emily')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Sign out' })).toBeVisible();
+
+    act(() => setAccessToken(null));
+    expect(screen.queryByText('Emily')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Sign out' })).toBeNull();
 });
