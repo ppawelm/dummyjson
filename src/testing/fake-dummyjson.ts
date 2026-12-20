@@ -7,9 +7,15 @@ export type FakeDummyJson = {
     requests: string[];
     /** The next request with this method whose path starts with `pathStart` fails. `null` is a network failure. */
     failNext(method: string, pathStart: string, status: number | null): void;
+    /**
+     * From now on, requests with this method whose path starts with `pathStart` wait for their answer until the returned
+     * function is called. They are in `requests` at once. A failure is looked up when the answer is sent.
+     */
+    hold(method: string, pathStart: string): () => void;
 };
 
 type Failure = { method: string; pathStart: string; status: number | null };
+type Hold = { method: string; pathStart: string; released: Promise<void> };
 type Reply = { status: number; body: unknown };
 
 const PRODUCTS = '/auth/products';
@@ -24,6 +30,7 @@ export function createFakeDummyJson(
 ): FakeDummyJson {
     const requests: string[] = [];
     const failures: Failure[] = [];
+    const holds: Hold[] = [];
 
     const fakeFetch: typeof fetch = async (input, init) => {
         const url = new URL(String(input));
@@ -31,6 +38,14 @@ export function createFakeDummyJson(
         const path = url.pathname + url.search;
         requests.push(`${method} ${path}`);
         init?.signal?.throwIfAborted();
+
+        const hold = holds.find(
+            (h) => h.method === method && path.startsWith(h.pathStart),
+        );
+        if (hold) {
+            await hold.released;
+            init?.signal?.throwIfAborted();
+        }
 
         const failure = failures.findIndex(
             (f) => f.method === method && path.startsWith(f.pathStart),
@@ -60,6 +75,14 @@ export function createFakeDummyJson(
         requests,
         failNext(method, pathStart, status) {
             failures.push({ method, pathStart, status });
+        },
+        hold(method, pathStart) {
+            let release = () => {};
+            const released = new Promise<void>((resolve) => {
+                release = resolve;
+            });
+            holds.push({ method, pathStart, released });
+            return release;
         },
     };
 }
