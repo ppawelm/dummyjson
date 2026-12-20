@@ -33,11 +33,14 @@ wrong import. The reasons for each choice are in the ADRs in `.ADL/`.
 Data flow: a feature's `api/` fetches through `src/lib/api-client`, its `hooks/` combine the result with the session's
 local changes (`stores/`) using the pure functions in `model/`, and routes and components read only the hooks.
 
+The way back: every link stores the address of the filtered list in the history entry's state: on the list its own, on any
+other page the one that the page received (`src/app/use-list-href.ts`, ADR 00016). So "Back to products" works from every
+page.
+
 Status: the shared components, auth (the token, route guards, session expiry), the login page, the products data layer
-(queries, filtering, local changes, writes), the products page (filters in the URL, the list, deleting), the product form
-(new product and edit product) and the 404 page are built. The product details page in `src/app/routes` is still a
-placeholder that renders only a heading, the error screen and the loading screen have no styling, and there is no `e2e/`
-folder yet.
+(queries, filtering, local changes, writes), the products page (filters in the URL, the list, deleting), the product
+details page, the product form (new product and edit product) and the 404 page are built. The error screen and the loading
+screen have no styling, and there is no `e2e/` folder yet.
 
 ## Fixed requirements from the brief
 
@@ -102,8 +105,9 @@ may not open for everyone. Pages:
 - [Components · Product parts (draft)](https://www.figma.com/design/RzpYL4s3ZIFirMr1mCqTjc?node-id=76-453): filter
   bar, product status badge, [product table](https://www.figma.com/design/RzpYL4s3ZIFirMr1mCqTjc?node-id=123-1026),
   product card, product list, delete product,
-  [product form](https://www.figma.com/design/RzpYL4s3ZIFirMr1mCqTjc?node-id=252-4250) with its skeleton, loader and
-  toasts, image gallery, details row
+  [product form](https://www.figma.com/design/RzpYL4s3ZIFirMr1mCqTjc?node-id=252-4250) with its skeleton and toasts,
+  [product details](https://www.figma.com/design/RzpYL4s3ZIFirMr1mCqTjc?node-id=284-4609) with its skeleton, the product
+  loader that both pages use, image gallery, details row
 - [Components · Auth parts (draft)](https://www.figma.com/design/RzpYL4s3ZIFirMr1mCqTjc?node-id=163-2): login form
 - [Login (draft)](https://www.figma.com/design/RzpYL4s3ZIFirMr1mCqTjc?node-id=166-2): the login page in 6 states, at
   desktop and phone size, with the sketch and the reasons for the design
@@ -111,6 +115,8 @@ may not open for everyone. Pages:
   at desktop and phone size, and its default state at 768 px
 - [Product form (draft)](https://www.figma.com/design/RzpYL4s3ZIFirMr1mCqTjc?node-id=259-2): the new and edit pages in 12
   states, at desktop and phone size, and the edit form at 768 px
+- [Product details (draft)](https://www.figma.com/design/RzpYL4s3ZIFirMr1mCqTjc?node-id=286-2): the page of one product in
+  10 states, at desktop and phone size, and its default state at 768 px
 - [Not found (draft)](https://www.figma.com/design/RzpYL4s3ZIFirMr1mCqTjc?node-id=277-5149): the 404 page, signed in and
   signed out, at desktop and phone size
 - [Sketches (draft)](https://www.figma.com/design/RzpYL4s3ZIFirMr1mCqTjc?node-id=0-1): page wireframes
