@@ -172,6 +172,8 @@ export default {
         // `**/` is for Windows, where `e:\` and `E:\` don't match and the full path is compared instead.
         'boundaries/files': [
             { category: 'entry', pattern: '**/src/main.tsx' },
+            // The types of the variables in .env.
+            { category: 'env-types', pattern: '**/src/vite-env.d.ts' },
             { category: 'router', pattern: '**/src/app/router.tsx' },
             { category: 'api-client', pattern: '**/src/lib/api-client/**' },
             { category: 'test', pattern: '**/src/**/*.test.{ts,tsx}' },
