@@ -24,14 +24,14 @@ export const Destructive = meta.story({
 });
 
 /** For a button that asks before it deletes. The dialog's own button is `destructive`. */
-export const DestructiveMuted = meta.story({
-    args: { variant: 'destructive-muted', children: 'Delete' },
+export const DestructiveOutline = meta.story({
+    args: { variant: 'destructive-outline', children: 'Delete' },
 });
 
 /** The same button while its product is being saved. */
-export const DestructiveMutedDisabled = meta.story({
+export const DestructiveOutlineDisabled = meta.story({
     args: {
-        variant: 'destructive-muted',
+        variant: 'destructive-outline',
         'aria-disabled': true,
         children: 'Delete',
     },

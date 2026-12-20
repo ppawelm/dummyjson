@@ -95,6 +95,22 @@ test('aria-disabled keeps focus and the tooltip, and ignores clicks', async () =
     expect(onClick).not.toHaveBeenCalled();
 });
 
+test('destructive-outline looks the same as on a Button', () => {
+    render(
+        <IconButton
+            icon={CloseIcon}
+            label="Delete"
+            variant="destructive-outline"
+        />,
+    );
+
+    expect(screen.getByRole('button', { name: 'Delete' })).toHaveClass(
+        'border-destructive',
+        'bg-background',
+        'text-destructive',
+    );
+});
+
 // Type rules, checked by `tsc -b` and never run.
 void (() => (
     <>

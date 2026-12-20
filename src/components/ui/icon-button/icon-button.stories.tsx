@@ -18,6 +18,11 @@ export const Outline = meta.story({
 
 export const Destructive = meta.story({ args: { variant: 'destructive' } });
 
+/** For a button that asks before it deletes. */
+export const DestructiveOutline = meta.story({
+    args: { variant: 'destructive-outline', label: 'Delete' },
+});
+
 /** No background or border until it's hovered. The icon shows it can be pressed. */
 export const Ghost = meta.story({ args: { variant: 'ghost' } });
 

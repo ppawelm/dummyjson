@@ -147,7 +147,7 @@ test('the product can be edited and deleted', async () => {
     );
 
     const del = screen.getByRole('button', { name: 'Delete' });
-    expect(del).toHaveClass('bg-destructive-muted', 'text-destructive');
+    expect(del).toHaveClass('border-destructive', 'text-destructive');
     await userEvent.click(del);
     expect(onDelete).toHaveBeenCalledOnce();
 });

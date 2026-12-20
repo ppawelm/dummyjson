@@ -46,12 +46,12 @@ function renderActions(first: ProductRow) {
     return (product: ProductRow) => act(() => setProduct(product));
 }
 
-test('Delete is soft red, because it asks first', () => {
+test('Delete is a red outline, because it asks first', () => {
     renderActions(apple);
 
     expect(screen.getByRole('button', { name: 'Delete Apple' })).toHaveClass(
         'border-destructive',
-        'bg-destructive-muted',
+        'bg-background',
         'text-destructive',
     );
 });
