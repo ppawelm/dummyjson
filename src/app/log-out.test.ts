@@ -6,7 +6,7 @@ import {
     waitFor,
 } from '@testing-library/react';
 import { createElement } from 'react';
-import { expect, test, vi } from 'vitest';
+import { expect, onTestFinished, test, vi } from 'vitest';
 import { toast, Toaster } from '@/components/ui/toast/toast';
 import { getAccessToken, setAccessToken } from '@/lib/auth';
 import { queryClient } from '@/lib/query-client';
@@ -53,6 +53,9 @@ test('a press on the button of a toast after logOut calls nothing', () => {
             },
         ],
     });
+    onTestFinished(() => {
+        Reflect.deleteProperty(Element.prototype, 'getAnimations');
+    });
     render(createElement(Toaster));
     const onClick = vi.fn();
     act(() => {
@@ -68,5 +71,4 @@ test('a press on the button of a toast after logOut calls nothing', () => {
     act(() => logOut());
     fireEvent.click(button);
     expect(onClick).not.toHaveBeenCalled();
-    Reflect.deleteProperty(Element.prototype, 'getAnimations');
 });

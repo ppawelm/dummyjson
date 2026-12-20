@@ -12,9 +12,9 @@ import { renderApp } from './render-app';
 type User = ReturnType<typeof userEvent.setup>;
 
 /**
- * Opens the app, signed in, as it runs in the browser: with its own query client, and a 401 that ends the session. Use
- * `renderApp` when neither matters. Prepare `fake` first for an answer that is needed at once. Everything is undone when
- * the test ends.
+ * Opens the app, signed in, as it runs in the browser: with its own query client, and a 401 that ends the session.
+ * Use `renderApp` when neither matters. Prepare `fake` first for an answer that is needed at once. Everything is undone
+ * when the test ends.
  */
 export function openApp(
     entries: string | string[],

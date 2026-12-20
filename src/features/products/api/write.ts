@@ -9,8 +9,8 @@ export type WriteCallbacks<V> = {
     onSuccess?: (variables: V) => void;
     onError?: (error: Error, variables: V) => void;
     /**
-     * The session expired before this write was answered, so the change is lost, also if DummyJSON accepted it. Neither of
-     * the other two is called then, and a 401 never reaches `onError`.
+     * The session expired before this write was answered, so the change is lost, also if DummyJSON accepted it. Neither
+     * of the other two is called then, and a 401 never reaches `onError`.
      */
     onSessionExpired?: (variables: V) => void;
 };

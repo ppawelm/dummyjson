@@ -65,7 +65,8 @@ afterEach(() => {
     vi.unstubAllGlobals();
 });
 
-// A high-priority toast is aria-hidden until it has focus: a live region announces it. So the queries ask for hidden elements.
+// A high-priority toast is aria-hidden until it has focus: a live region announces it. So the queries ask for hidden
+// elements.
 function showWithAction(onClick = vi.fn()) {
     act(() => {
         toast.error({
@@ -183,9 +184,13 @@ test('a keyboard user reaches the button and presses it with Enter', async () =>
     await user.tab();
     // Focus is in the toast now, so it is no longer aria-hidden.
     const button = await screen.findByRole('button', { name: 'Try again' });
-    while (document.activeElement !== button) {
+    for (let presses = 0; presses < 10; presses++) {
+        if (document.activeElement === button) {
+            break;
+        }
         await user.tab();
     }
+    expect(button, 'Tab reaches "Try again" in 10 presses').toHaveFocus();
     await user.keyboard('{Enter}');
     expect(onClick).toHaveBeenCalledTimes(1);
 });
