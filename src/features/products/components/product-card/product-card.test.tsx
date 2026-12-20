@@ -86,3 +86,23 @@ test('shows the readable name of the category', () => {
 
     expect(screen.getByText('Mens Shirts')).toBeInTheDocument();
 });
+
+test('a saving product has Edit and Delete that are disabled and do nothing', async () => {
+    const onDelete = vi.fn();
+    render(
+        <ProductCard
+            product={{ ...apple, saving: true }}
+            categoryName={categoryName}
+            onDelete={onDelete}
+        />,
+    );
+
+    expect(screen.queryByRole('link', { name: 'Edit Apple' })).toBeNull();
+    const edit = screen.getByRole('button', { name: 'Edit Apple' });
+    const del = screen.getByRole('button', { name: 'Delete Apple' });
+    expect(edit).toHaveAttribute('aria-disabled', 'true');
+    expect(del).toHaveAttribute('aria-disabled', 'true');
+    await userEvent.click(edit);
+    await userEvent.click(del);
+    expect(onDelete).not.toHaveBeenCalled();
+});

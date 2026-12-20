@@ -1,3 +1,4 @@
+import { expect } from 'storybook/test';
 import preview from '../../../../../.storybook/preview';
 import type { ProductRow } from '../../model/product';
 import { ProductCard } from './product-card';
@@ -50,4 +51,21 @@ export const LongTitle = meta.story({
             status: 'edited',
         },
     },
+});
+
+/** A write is running: Edit and Delete are `aria-disabled` until it settles. */
+export const SavingNew = meta.story({
+    args: { product: { ...apple, status: 'new', saving: true } },
+    play: async ({ canvas }) => {
+        await expect(
+            canvas.getByRole('button', { name: 'Edit Apple' }),
+        ).toHaveAttribute('aria-disabled', 'true');
+        await expect(
+            canvas.getByRole('button', { name: 'Delete Apple' }),
+        ).toHaveAttribute('aria-disabled', 'true');
+    },
+});
+
+export const SavingEdited = meta.story({
+    args: { product: { ...apple, status: 'edited', saving: true } },
 });

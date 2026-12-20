@@ -1,8 +1,6 @@
 import type { ReactNode } from 'react';
 import { generatePath } from 'react-router';
 import { Badge } from '@/components/ui/badge/badge';
-import { Button } from '@/components/ui/button/button';
-import { ButtonLink } from '@/components/ui/button-link/button-link';
 import {
     Table,
     type TableColumn,
@@ -15,6 +13,7 @@ import type { ProductSort } from '../../model/filter-form';
 import { fromProductSort } from '../../model/filters';
 import { formatPrice } from '../../model/format-price';
 import type { ProductRow } from '../../model/product';
+import { ProductActions } from '../product-actions/product-actions';
 import { ProductCard } from '../product-card/product-card';
 import { ProductCardSkeleton } from '../product-card-skeleton/product-card-skeleton';
 import { ProductStatusBadge } from '../product-status-badge/product-status-badge';
@@ -90,24 +89,11 @@ const productColumns = (
         skeleton: 'buttons',
         cell: (product) => (
             <span className="flex gap-2">
-                <ButtonLink
-                    href={generatePath(paths.editProduct, {
-                        id: String(product.id),
-                    })}
-                    variant="outline"
+                <ProductActions
+                    product={product}
                     size="compact"
-                    aria-label={`Edit ${product.title}`}
-                >
-                    Edit
-                </ButtonLink>
-                <Button
-                    variant="outline"
-                    size="compact"
-                    aria-label={`Delete ${product.title}`}
-                    onClick={() => onDelete(product)}
-                >
-                    Delete
-                </Button>
+                    onDelete={onDelete}
+                />
             </span>
         ),
     },

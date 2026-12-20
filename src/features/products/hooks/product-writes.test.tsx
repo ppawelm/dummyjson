@@ -215,6 +215,7 @@ test('a failed create removes the product from the list', async () => {
         expect(result.current.list.data?.rows[0]).toEqual({
             ...withValues(-1, values),
             status: 'new',
+            saving: true,
         }),
     );
 
@@ -556,4 +557,67 @@ test('useDeleteProduct loads the full list only when asked, and once while it is
     act(() => result.current.prefetch());
     await settle();
     expect(fake.requests).toEqual(['GET /auth/products?limit=0']);
+});
+
+test('only the row whose write is running is marked as saving, until the write settles', async () => {
+    const { result } = renderHookWithQuery(() => ({
+        list: useProducts({ page: 1 }),
+        update: useUpdateProduct(),
+    }));
+    await waitFor(() => expect(result.current.list.data).toBeDefined());
+    expect(result.current.list.data?.rows.some((r) => 'saving' in r)).toBe(
+        false,
+    );
+
+    const release = holdWrites();
+    act(() => {
+        result.current.update.mutate({
+            id: 2,
+            values: { ...product2, title: 'Renamed' },
+        });
+    });
+    await waitFor(() =>
+        expect(
+            result.current.list.data?.rows
+                .filter((r) => r.saving)
+                .map((r) => r.id),
+        ).toEqual([2]),
+    );
+    const others = result.current.list.data?.rows.filter((r) => r.id !== 2);
+    expect(others?.every((r) => !('saving' in r))).toBe(true);
+
+    await release();
+    await waitFor(() => expect(result.current.update.isSuccess).toBe(true));
+    await waitFor(() =>
+        expect(result.current.list.data?.rows.some((r) => 'saving' in r)).toBe(
+            false,
+        ),
+    );
+    expect(
+        result.current.list.data?.rows.find((r) => r.id === 2),
+    ).toMatchObject({ title: 'Renamed', status: 'edited' });
+});
+
+test('a created product is marked as saving while its request runs', async () => {
+    const { result } = renderHookWithQuery(() => ({
+        list: useProducts({ page: 1 }),
+        create: useCreateProduct(),
+    }));
+    await waitFor(() => expect(result.current.list.data).toBeDefined());
+
+    const release = holdWrites();
+    act(() => {
+        result.current.create.mutate({ ...product1, title: 'Fresh' });
+    });
+    await waitFor(() =>
+        expect(result.current.list.data?.rows[0]).toMatchObject({
+            id: -1,
+            status: 'new',
+            saving: true,
+        }),
+    );
+    await release();
+    await waitFor(() =>
+        expect(result.current.list.data?.rows[0]).not.toHaveProperty('saving'),
+    );
 });

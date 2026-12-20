@@ -19,5 +19,8 @@ export function withValues(id: number, values: ProductValues): Product {
 /** Created or edited in this session. DummyJSON doesn't keep these changes. */
 export type ProductStatus = 'new' | 'edited';
 
-/** A row of the list: a product, marked when it was created or edited in this session. */
-export type ProductRow = Product & { status?: ProductStatus };
+/**
+ * A row of the list: a product, marked when it was created or edited in this session. `saving` is there only while a
+ * write to it is running, and then Edit and Delete are blocked (ADR 00007, part 4).
+ */
+export type ProductRow = Product & { status?: ProductStatus; saving?: true };

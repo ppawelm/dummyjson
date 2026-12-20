@@ -6,7 +6,10 @@ import {
     buildProductList,
     type ProductListPage,
 } from '@/features/products/model/product-list';
-import { useLocalChanges } from '@/features/products/stores/local-changes-store';
+import {
+    useLocalChanges,
+    useSavingIds,
+} from '@/features/products/stores/local-changes-store';
 
 export type ProductListResult = {
     data?: ProductListPage;
@@ -24,6 +27,7 @@ export type ProductListResult = {
 /** One page of rows for the filters in the URL, with the session's local changes applied. */
 export function useProducts(filters: ProductFilters): ProductListResult {
     const changes = useLocalChanges();
+    const saving = useSavingIds();
     const request = chooseListRequest(filters, Object.keys(changes).length > 0);
     const query = useProductsQuery(request);
     const response = query.data;
@@ -34,8 +38,26 @@ export function useProducts(filters: ProductFilters): ProductListResult {
                 : buildProductList(response, filters, changes),
         [response, filters, changes],
     );
+    const rows = data?.rows;
+    // Only the rows being saved get a new object, so the others keep theirs between renders.
+    const markedData = useMemo(
+        () =>
+            data &&
+            rows &&
+            (Object.keys(saving).length === 0
+                ? data
+                : {
+                      ...data,
+                      rows: rows.map((row) =>
+                          saving[row.id] === true
+                              ? { ...row, saving: true as const }
+                              : row,
+                      ),
+                  }),
+        [data, rows, saving],
+    );
     return {
-        data,
+        data: markedData,
         isPending: query.isPending,
         isError: query.isLoadingError,
         error: query.error,

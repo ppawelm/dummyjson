@@ -68,6 +68,16 @@ export const WithProducts = meta.story({
     },
 });
 
+/** A write to Apple is running: its Edit and Delete are `aria-disabled`. Open at 768 px or wider to see the table. */
+export const Saving = meta.story({
+    args: {
+        rows: [
+            WithProducts.input.args.rows[0],
+            { ...WithProducts.input.args.rows[2], saving: true },
+        ],
+    },
+});
+
 /** The rows are from before and new ones are loading. They can't be used, but the headings can. */
 export const Updating = meta.story({
     args: { ...WithProducts.input.args, updating: true },

@@ -160,3 +160,17 @@ test('phone loading shows card skeletons', () => {
     expect(screen.getAllByRole('listitem', { hidden: true })).toHaveLength(5);
     expect(screen.queryByText('Apple')).toBeNull();
 });
+
+test('a saving product has Edit and Delete that are disabled and do nothing', async () => {
+    const onDelete = vi.fn();
+    renderTable({ rows: [{ ...apple, saving: true }], onDelete });
+
+    expect(screen.queryByRole('link', { name: 'Edit Apple' })).toBeNull();
+    const edit = screen.getByRole('button', { name: 'Edit Apple' });
+    const del = screen.getByRole('button', { name: 'Delete Apple' });
+    expect(edit).toHaveAttribute('aria-disabled', 'true');
+    expect(del).toHaveAttribute('aria-disabled', 'true');
+    await userEvent.click(edit);
+    await userEvent.click(del);
+    expect(onDelete).not.toHaveBeenCalled();
+});

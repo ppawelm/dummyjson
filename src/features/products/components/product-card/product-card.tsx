@@ -1,14 +1,13 @@
 import { generatePath } from 'react-router';
 import { Badge } from '@/components/ui/badge/badge';
-import { Button } from '@/components/ui/button/button';
 import { Card } from '@/components/ui/card/card';
-import { ButtonLink } from '@/components/ui/button-link/button-link';
 import { Text } from '@/components/ui/text/text';
 import { TextLink } from '@/components/ui/text-link/text-link';
 import { Thumbnail } from '@/components/ui/thumbnail/thumbnail';
 import { paths } from '@/config/paths';
 import { formatPrice } from '../../model/format-price';
 import type { ProductRow } from '../../model/product';
+import { ProductActions } from '../product-actions/product-actions';
 import { ProductStatusBadge } from '../product-status-badge/product-status-badge';
 
 type ProductCardProps = {
@@ -55,20 +54,11 @@ export function ProductCard({
                 </div>
             </div>
             <div className="grid grid-cols-2 gap-2">
-                <ButtonLink
-                    href={generatePath(paths.editProduct, params)}
-                    variant="outline"
-                    aria-label={`Edit ${product.title}`}
-                >
-                    Edit
-                </ButtonLink>
-                <Button
-                    variant="outline"
-                    aria-label={`Delete ${product.title}`}
-                    onClick={() => onDelete(product)}
-                >
-                    Delete
-                </Button>
+                <ProductActions
+                    product={product}
+                    size="default"
+                    onDelete={onDelete}
+                />
             </div>
         </Card>
     );
