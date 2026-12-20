@@ -2,10 +2,7 @@ import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeAll, beforeEach, expect, test, vi } from 'vitest';
 import type { Product } from '@/features/products/model/product';
-import {
-    recordChange,
-    resetLocalChanges,
-} from '@/features/products/stores/local-changes-store';
+import { resetLocalChanges } from '@/features/products/stores/local-changes-store';
 import { setAccessToken } from '@/lib/auth';
 import {
     createFakeDummyJson,
@@ -162,8 +159,8 @@ test('the URL restores the view', async () => {
 
 // The integration test that the assignment requires: with a filter active, a product is edited so it no longer matches.
 // It leaves the filtered list, and after a refetch it's still gone and the list is correct.
-// The edit page doesn't exist yet, so the test records the edit in the store itself. The edit form will do this.
-test('an edited product that no longer matches leaves the list, also after a refetch', async () => {
+// It goes the way a user does: "Edit" in the list, a new price in the form, and "Save changes".
+test('required by the assignment: an edited product that no longer matches leaves the list, also after a refetch', async () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     const server: Product[] = [...products];
     const replaceOnServer = (title: string, change: Partial<Product>) => {
@@ -171,7 +168,7 @@ test('an edited product that no longer matches leaves the list, also after a ref
         server[index] = { ...server[index], ...change };
     };
     useFakeApi(server);
-    open(CHEAP_GROCERIES);
+    const { user, url } = open(CHEAP_GROCERIES);
     await findCount('Showing 1–10 of 17 products');
     expect(titles().slice(0, 4)).toEqual([
         'Lemon',
@@ -180,13 +177,12 @@ test('an edited product that no longer matches leaves the list, also after a ref
         'Green Bell Pepper',
     ]);
 
-    const lemon = products.find(({ title }) => title === 'Lemon')!;
-    act(() =>
-        recordChange(lemon.id, {
-            kind: 'edited',
-            product: { ...lemon, price: 50 },
-        }),
-    );
+    await user.click(screen.getByRole('link', { name: 'Edit Lemon' }));
+    const price = await screen.findByRole('textbox', { name: 'Price ($)' });
+    expect(price).toHaveValue('0.79');
+    await user.clear(price);
+    await user.type(price, '50');
+    await user.click(button('Save changes'));
 
     // The other 16 stay, in the same order. The first page has the 10 cheapest.
     const rest = [
@@ -202,7 +198,10 @@ test('an edited product that no longer matches leaves the list, also after a ref
         'Tissue Paper Box',
     ];
     await findCount('Showing 1–10 of 16 products');
+    expect(url()).toBe(CHEAP_GROCERIES);
     expect(titles()).toEqual(rest);
+    expect(await findToast('Product updated')).toBeInTheDocument();
+    expect(requests('PATCH')).toEqual(['PATCH /auth/products/31']);
 
     // The response is fresh for 10 seconds. After that, returning to the window loads the list again. DummyJSON still
     // has Lemon at its old price. The new name for Water shows when the second response is on screen.
