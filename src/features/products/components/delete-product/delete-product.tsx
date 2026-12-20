@@ -7,10 +7,18 @@ import type { ProductRow } from '../../model/product';
 type DeleteProductProps = {
     /** The product to ask about. The dialog is open while this isn't `null`. */
     product: ProductRow | null;
+    /**
+     * Called once, when the delete is confirmed and before the request is answered. The product is still there, so a
+     * page that shows it can keep a copy. `onClose` still follows.
+     */
+    onConfirm?: () => void;
     /** Called on Cancel and Escape, and on "Delete" before the request is answered. */
     onClose: () => void;
-    /** Gets focus after a confirmed delete, because the button that opened the dialog is gone with its row. */
-    focusAfterDelete: RefObject<HTMLElement | null>;
+    /**
+     * Gets focus after a confirmed delete, when the button that opened the dialog goes away with the product, as in the
+     * list. Without it, focus returns to that button, as it does on Cancel.
+     */
+    focusAfterDelete?: RefObject<HTMLElement | null>;
 };
 
 /**
@@ -19,6 +27,7 @@ type DeleteProductProps = {
  */
 export function DeleteProduct({
     product,
+    onConfirm,
     onClose,
     focusAfterDelete,
 }: DeleteProductProps) {
@@ -66,13 +75,15 @@ export function DeleteProduct({
         }
         confirmed.current = true;
         deleting.current.set(product.id, product);
+        // Before the mutation, which takes the product away.
+        onConfirm?.();
         mutate(product.id);
         onClose();
     }
 
     function finalFocus() {
-        const target = confirmed.current ? focusAfterDelete.current : null;
-        if (target === null) {
+        const target = confirmed.current ? focusAfterDelete?.current : null;
+        if (!target) {
             return true;
         }
         // The dialog focuses without scrolling. It also unlocks the page in a timer of its own, started earlier, and

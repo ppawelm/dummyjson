@@ -69,10 +69,12 @@ function Opener({
 /** The part of the products page that this component needs: rows with a delete button, and the count line. */
 function Page({
     rows,
+    onConfirm,
     onClose,
     withCountLine,
 }: {
     rows: ProductRow[];
+    onConfirm: () => void;
     onClose: () => void;
     withCountLine: boolean;
 }) {
@@ -96,11 +98,12 @@ function Page({
             <button onClick={() => setLeft(true)}>Leave</button>
             <DeleteProduct
                 product={product}
+                onConfirm={onConfirm}
                 onClose={() => {
                     onClose();
                     setProduct(null);
                 }}
-                focusAfterDelete={countRef}
+                focusAfterDelete={withCountLine ? countRef : undefined}
             />
         </>
     );
@@ -109,12 +112,22 @@ function Page({
 function setup({
     rows = [apple, beefSteak],
     withCountLine = true,
-}: { rows?: ProductRow[]; withCountLine?: boolean } = {}) {
+    onConfirm = vi.fn(),
+}: {
+    rows?: ProductRow[];
+    withCountLine?: boolean;
+    onConfirm?: () => void;
+} = {}) {
     const onClose = vi.fn();
     const user = userEvent.setup();
     renderWithQuery(
         <Toaster>
-            <Page rows={rows} onClose={onClose} withCountLine={withCountLine} />
+            <Page
+                rows={rows}
+                onConfirm={onConfirm}
+                onClose={onClose}
+                withCountLine={withCountLine}
+            />
         </Toaster>,
     );
     const opener = (title: string) =>
@@ -130,7 +143,7 @@ function setup({
             ).toHaveFocus(),
         );
     };
-    return { user, onClose, opener, open, press };
+    return { user, onConfirm, onClose, opener, open, press };
 }
 
 /** Holds every DELETE until `release(id)` is called. Reads go through at once. */
@@ -231,7 +244,7 @@ test.each([
         (user: ReturnType<typeof userEvent.setup>) => user.keyboard('{Escape}'),
     ],
 ])('%s sends nothing and returns focus to the opener', async (_name, leave) => {
-    const { user, open, opener, onClose } = setup();
+    const { user, open, opener, onConfirm, onClose } = setup();
     await open('Apple');
 
     await leave(user);
@@ -239,6 +252,7 @@ test.each([
     await waitFor(() => expect(opener('Apple')).toHaveFocus());
     expect(onClose).toHaveBeenCalledOnce();
     await settle();
+    expect(onConfirm).not.toHaveBeenCalled();
     expect(deletes()).toEqual([]);
     expect(getLocalChange(16)).toBeUndefined();
     expect(scrollIntoView).not.toHaveBeenCalled();
@@ -389,7 +403,7 @@ test('while the dialog fades out it keeps the name, and a second click does noth
 });
 
 test('two clicks in the same tick send one request and show one toast', async () => {
-    const { open, onClose } = setup();
+    const { open, onConfirm, onClose } = setup();
     await open('Apple');
     const button = screen.getByRole('button', { name: 'Delete' });
 
@@ -403,8 +417,34 @@ test('two clicks in the same tick send one request and show one toast', async ()
     await settle();
     expect(toasts()).toEqual([APPLE_DELETED]);
     expect(deletes()).toEqual(['DELETE /auth/products/16']);
+    expect(onConfirm).toHaveBeenCalledOnce();
     expect(onClose).toHaveBeenCalledOnce();
 });
+
+test.each([apple, bananaBread])(
+    'onConfirm comes while $title is still there, and before onClose',
+    async (product) => {
+        if (product.status === 'new') {
+            recordChange(product.id, { kind: 'created', product });
+        }
+        const before = getLocalChange(product.id);
+        const seen: unknown[] = [];
+        const { open, press, onConfirm, onClose } = setup({
+            rows: [product],
+            onConfirm: vi.fn(() => seen.push(getLocalChange(product.id))),
+        });
+        await open(product.title);
+        expect(onConfirm).not.toHaveBeenCalled();
+
+        await press('Delete');
+
+        expect(seen).toEqual([before]);
+        expect(onConfirm).toHaveBeenCalledBefore(onClose);
+        await waitFor(() =>
+            expect(getLocalChange(product.id)).not.toEqual(before),
+        );
+    },
+);
 
 test('without a focus target, a confirmed delete falls back to the default', async () => {
     // Its button stays in this test page, so the default has somewhere to go.

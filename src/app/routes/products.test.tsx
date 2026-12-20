@@ -9,7 +9,7 @@ import {
     type FakeDummyJson,
 } from '@/testing/fake-dummyjson';
 import products from '@/testing/fixtures/products.json';
-import { listedTitles } from '@/testing/open-app';
+import { listedTitles, watchFor } from '@/testing/open-app';
 import { preloadRoutes } from '@/testing/preload-routes';
 import { renderApp } from '@/testing/render-app';
 import { routes } from '../router';
@@ -71,23 +71,6 @@ async function confirmDelete(
         name: `Delete ${title}?`,
     });
     await user.click(within(dialog).getByRole('button', { name: 'Delete' }));
-}
-
-/** Records if `text` is added to the page, also when it's gone again before the test could look. */
-function watchFor(text: string) {
-    let seen = false;
-    const look = (records: MutationRecord[]) => {
-        seen ||= records.some(({ addedNodes }) =>
-            [...addedNodes].some((node) => node.textContent?.includes(text)),
-        );
-    };
-    const observer = new MutationObserver(look);
-    observer.observe(document.body, { childList: true, subtree: true });
-    return () => {
-        look(observer.takeRecords());
-        observer.disconnect();
-        return seen;
-    };
 }
 
 /** jsdom has no layout, so this only pretends. The returned mock records where the app scrolls to. */

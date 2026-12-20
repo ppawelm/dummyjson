@@ -69,6 +69,23 @@ export const toastButton = () =>
 export const settle = () =>
     act(() => new Promise((resolve) => setTimeout(resolve, 30)));
 
+/** Records if `text` is added to the page, also when it's gone again before the test could look. */
+export function watchFor(text: string) {
+    let seen = false;
+    const look = (records: MutationRecord[]) => {
+        seen ||= records.some(({ addedNodes }) =>
+            [...addedNodes].some((node) => node.textContent?.includes(text)),
+        );
+    };
+    const observer = new MutationObserver(look);
+    observer.observe(document.body, { childList: true, subtree: true });
+    return () => {
+        look(observer.takeRecords());
+        observer.disconnect();
+        return seen;
+    };
+}
+
 const textField = (name: string) =>
     screen.getByRole<HTMLInputElement>('textbox', { name });
 const categoryField = () =>

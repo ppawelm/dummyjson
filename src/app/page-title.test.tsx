@@ -33,7 +33,8 @@ test.each([
     ['/products/1/edit', 'Edit product · Product Catalog'],
     // No product has this address, and the page says so.
     ['/products/abc/edit', 'Edit product · Product Catalog'],
-    ['/products/1', 'Product details · Product Catalog'],
+    ['/products/1', 'Essence Mascara Lash Princess · Product Catalog'],
+    ['/products/abc', 'Product details · Product Catalog'],
 ])('the tab of %s says "%s"', async (address, title) => {
     setAccessToken('t');
     renderApp(address);
