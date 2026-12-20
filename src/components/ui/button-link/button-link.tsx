@@ -1,4 +1,5 @@
 import {
+    blockClicks,
     buttonVariants,
     type ButtonVariant,
 } from '@/components/ui/button/button-base';
@@ -18,17 +19,29 @@ type ButtonLinkProps = Omit<LinkComponentProps, 'className'> & {
 /**
  * A link that looks like a button, for opening a page. It's a real link, so it can be opened in a new tab. In the app
  * it's the router's link, through `LinkProvider` (ADR 00013).
+ *
+ * `aria-disabled` blocks it, as it does a `Button`: it doesn't open the page, but keeps its `href` and keyboard focus.
  */
 function ButtonLink({
     className,
     variant = 'primary',
     size = 'default',
+    'aria-disabled': ariaDisabled,
+    onClick,
     ...props
 }: ButtonLinkProps) {
+    const blocking = blockClicks({ pending: false, ariaDisabled, onClick });
+
     return (
         <ProvidedLink
             {...props}
-            className={cn(buttonVariants({ variant, size }), className)}
+            className={cn(
+                buttonVariants({ variant, size }),
+                'aria-disabled:pointer-events-none',
+                className,
+            )}
+            aria-disabled={blocking['aria-disabled']}
+            onClick={blocking.onClick}
         />
     );
 }

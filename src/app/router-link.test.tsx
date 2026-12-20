@@ -38,6 +38,22 @@ test('ButtonLink with the router link navigates on the client', async () => {
     expect(router.state.location.pathname).toBe('/next');
 });
 
+test('a ButtonLink with aria-disabled does not navigate, but keeps focus', async () => {
+    const router = renderAt(
+        <ButtonLink href="/next" aria-disabled>
+            Next
+        </ButtonLink>,
+    );
+    const link = screen.getByRole('link', { name: 'Next' });
+
+    await userEvent.tab();
+    await userEvent.click(link);
+    await userEvent.keyboard('{Enter}');
+
+    expect(router.state.location.pathname).toBe('/');
+    expect(link).toHaveFocus();
+});
+
 test('a link puts the page it is on in the history state', async () => {
     const router = createMemoryRouter(
         [

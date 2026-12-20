@@ -5,8 +5,8 @@ import { linkUnderline } from '@/components/ui/text-link/link-underline';
 /**
  * The look shared by `Button`, `IconButton` and `ButtonLink`. Only `components/ui` uses it.
  *
- * It doesn't decide whether a blocked button reacts to the mouse: `Button` turns that off, and `IconButton` keeps it,
- * so its tooltip still opens.
+ * It doesn't decide whether a blocked button reacts to the mouse: `Button` and `ButtonLink` turn that off, and
+ * `IconButton` keeps it, so its tooltip still opens.
  */
 const buttonVariants = cva(
     "inline-flex shrink-0 items-center justify-center gap-2 rounded-lg border border-transparent text-label whitespace-nowrap transition-colors select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-50 aria-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
@@ -53,16 +53,17 @@ type IconButtonVariant =
 
 /**
  * While a request runs (`pending`) or the button is unavailable (`aria-disabled`), clicks do nothing but the button
- * keeps keyboard focus. Cancelling the click also stops a submit button from sending its form, including with Enter.
+ * keeps keyboard focus. Cancelling the click also stops a submit button from sending its form, and a link from opening
+ * its page, including with Enter.
  */
-function blockClicks({
+function blockClicks<E extends HTMLElement>({
     pending,
     ariaDisabled,
     onClick,
 }: {
     pending: boolean;
     ariaDisabled: boolean | 'true' | 'false' | undefined;
-    onClick: MouseEventHandler<HTMLButtonElement> | undefined;
+    onClick: MouseEventHandler<E> | undefined;
 }) {
     const blocked = pending || ariaDisabled === true || ariaDisabled === 'true';
 
@@ -70,7 +71,7 @@ function blockClicks({
         blocked,
         'aria-disabled': blocked || undefined,
         onClick: blocked
-            ? (event: MouseEvent<HTMLButtonElement>) => event.preventDefault()
+            ? (event: MouseEvent<E>) => event.preventDefault()
             : onClick,
     };
 }
