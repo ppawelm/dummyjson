@@ -602,7 +602,7 @@ countLabel(page: number, pageSize: number, rowCount: number, total: number): str
       FAIL.
 - [ ] **Step 3:** Implement. The count line has `tabIndex={-1}`, `role="status"` and a focus ring, and stays in the page in every
       state. It is only as wide as its text, so the ring doesn't run across the page, and has `scroll-mt-4`, so scrolling to it doesn't cut the ring
-      off. While `loading`, its visible "Loading products…" is `aria-hidden`, because `Table` announces it.
+      off. While `loading`, it announces "Loading products…" itself, and `Table` stays silent (`announceLoading={false}`).
 - [ ] **Step 4:** Run the same command. Expected: PASS. Add one story for each of the 6 states, named as in Figma. Each play
       function checks the exact text. Compare with Figma at 390 and 1280 px.
 - [ ] **Step 5:** Commit: `feat: add the product list with all its states`

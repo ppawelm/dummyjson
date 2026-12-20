@@ -25,21 +25,23 @@ The filters, the sorting and the page are in the URL, so a refresh, Back, Forwar
 | `category`             | A category's slug: `mens-shirts`  | All categories    |
 | `minPrice`, `maxPrice` | A price in dollars: `5` or `9.99` | No limit          |
 | `sortBy`               | `title` or `price`                | DummyJSON's order |
-| `order`                | `desc`                            | Ascending         |
+| `order`                | `desc`, together with `sortBy`    | Ascending         |
 | `page`                 | The page, from 1                  | The first page    |
 | `pageSize`             | `20` or `50` rows per page        | 10 rows per page  |
 
 - A value that makes no sense is ignored, such as a price that isn't a number or a page size of 15. If the minimum is
-  above the maximum, both are ignored.
+  above the maximum, both are ignored. A category that doesn't exist isn't ignored: the list shows no products.
 - A page past the end shows the last page, and the URL is corrected.
 - Changing a filter, the sorting or the page size goes back to page 1. "Clear filters" keeps the sorting and the page
   size.
-- Choosing a category, sorting, page or page size adds a step to the browser history. Typing doesn't.
+- Choosing a category, sorting, page or page size, or pressing "Clear filters", adds a step to the browser history.
+  Typing doesn't.
+- Opening a product or a form starts at the top of that page. Back returns to the same place in the list.
 
 ### Typing a title or a price
 
-- What you type applies 300 ms after the last key press, so a search sends one request and not one per letter. Choosing
-  a category, sorting or page before that applies it at once.
+- What you type applies 300 ms after the last key press, so a search sends one request and not one per letter. If you
+  choose a category, sorting, page or page size before that, what you typed applies right away, together with your choice.
 - A price that isn't a number, or a minimum above the maximum, shows a message under the two fields. The list and the URL
   keep the last valid prices until it's fixed.
 
@@ -64,7 +66,7 @@ The app uses TanStack Query. The reasons are in [ADR 00007](.ADL/00007-data-laye
 - There is no polling.
 - Writes don't refetch. The list is updated from the local changes instead.
 - There is no Refresh button.
-- The queries of a page on screen run only with a token, so the page you leave by signing out doesn't load its data again.
+- No product or category request is sent without a token, so the page you leave by signing out doesn't load its data again.
 - If a background refetch fails, the rows stay on screen, with a warning above them. The error state shows only when
   nothing is cached, and its retry button refetches.
 - A failed read is retried at most twice, and only for network errors, 429 and 5xx. Writes are never retried.
@@ -101,9 +103,10 @@ DummyJSON accepts creates, edits and deletes but doesn't save them. The app keep
 - Writes are optimistic. The change shows at once. If the request fails, only that product's previous entry is
   restored, so another product's successful change is kept.
 - Deleting asks for confirmation first. The row then disappears at once, but the toast waits for DummyJSON's answer: it
-  says that the product was deleted, or that it was put back because the request failed.
-- After the first change, the list needs every product (see "How the list loads"). They start loading when the delete
-  dialog opens, so they're usually ready by the time you confirm.
+  says that the product was deleted, or that it was put back because the request failed. If you have been signed out in
+  the meantime, there is no toast.
+- After the first change, the list needs every product, except during a title search (see "How the list loads"). They
+  start loading when the delete dialog opens, so they're usually ready by the time you confirm.
 - Created products get ids -1, -2 and so on. Editing or deleting one changes it locally and sends no request, because
   DummyJSON doesn't know it.
 - With no sort chosen, products created in this session come first, newest first.
