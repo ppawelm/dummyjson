@@ -1,4 +1,4 @@
-import { Outlet, useNavigate } from 'react-router';
+import { Outlet, useLocation, useNavigate } from 'react-router';
 import { AppHeader } from '@/components/layouts/app-header/app-header';
 import { TooltipProvider } from '@/components/ui/tooltip/tooltip';
 import { paths } from '@/config/paths';
@@ -11,6 +11,9 @@ import { logOut } from './log-out';
  */
 export function AppLayout() {
     const navigate = useNavigate();
+    // Renders the header again after each navigation. A sign-in can finish while the 404 page is open, and the name and
+    // "Sign out" would otherwise stay away.
+    useLocation();
 
     function handleLogOut() {
         logOut();

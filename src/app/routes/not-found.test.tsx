@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { act, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeAll, beforeEach, expect, test, vi } from 'vitest';
 import { getAccessToken, setAccessToken, setUserName } from '@/lib/auth';
@@ -79,4 +79,22 @@ test('"Go to products" leads a signed-out visitor through the login to the list'
     await screen.findByText('Showing 1–10 of 194 products');
     expect(router.state.location.pathname).toBe('/');
     expect(listedTitles()).toHaveLength(10);
+});
+
+test('a sign-in that finishes on the 404 page brings back the name and "Sign out"', async () => {
+    const fake = createFakeDummyJson();
+    vi.stubGlobal('fetch', fake.fetch);
+    const answerLogin = fake.hold('POST', '/auth/login');
+    const user = userEvent.setup();
+    const router = renderApp(['/nope', '/login']);
+    await signIn(user);
+    await act(() => router.navigate(-1));
+    await findPage();
+    expect(signOutButton()).not.toBeInTheDocument();
+
+    answerLogin();
+
+    await screen.findByText('Showing 1–10 of 194 products');
+    expect(signOutButton()).toBeVisible();
+    expect(screen.getByText('Signed in as')).toBeInTheDocument();
 });
