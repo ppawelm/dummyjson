@@ -46,13 +46,9 @@ export const SixImages = meta.story({
     },
 });
 
-/** Images that don't load keep their place, and show an icon. */
+/** Images that don't load keep their place, and show an icon. The addresses hold no image, and send no request. */
 export const BrokenImage = meta.story({
     args: {
-        images: [
-            '/does-not-exist-1.webp',
-            '/does-not-exist-2.webp',
-            '/does-not-exist-3.webp',
-        ],
+        images: ['data:image/webp,1', 'data:image/webp,2', 'data:image/webp,3'],
     },
 });

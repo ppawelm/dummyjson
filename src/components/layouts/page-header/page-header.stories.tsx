@@ -1,3 +1,4 @@
+import { expect } from 'storybook/test';
 import { PageHeader } from '@/components/layouts/page-header/page-header';
 import { Badge } from '@/components/ui/badge/badge';
 import { PlusIcon } from '@/components/ui/icons/icons';
@@ -41,5 +42,9 @@ export const LongTitleWithBadge = meta.story({
         title: 'Applepie'.repeat(10),
         back: { to: '/', label: 'Back to products' },
         badge: <Badge variant="info">Edited</Badge>,
+    },
+    play: async () => {
+        const { scrollWidth, clientWidth } = document.documentElement;
+        await expect(scrollWidth).toBe(clientWidth);
     },
 });

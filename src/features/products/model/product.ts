@@ -20,7 +20,7 @@ export function withValues(id: number, values: ProductValues): Product {
 export type ProductStatus = 'new' | 'edited';
 
 /**
- * A row of the list: a product, marked when it was created or edited in this session. `saving` is there only while a
- * write to it is running, and then Edit and Delete are blocked (ADR 00007, part 4).
+ * A product as the list and the details page show it, marked when it was created or edited in this session. `saving`
+ * is there only while a write to it is running, and then Edit and Delete are blocked (ADR 00007, part 4).
  */
 export type ProductRow = Product & { status?: ProductStatus; saving?: true };
