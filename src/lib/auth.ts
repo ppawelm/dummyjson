@@ -7,6 +7,9 @@ const USER_NAME_KEY = 'catalog.userName';
 let accessToken: string | null = readStored(STORAGE_KEY);
 let userName: string | null = readStored(USER_NAME_KEY);
 
+/** The token whose 401 ended the last session, until the next login. Signing out by hand leaves it empty. */
+let expiredToken: string | null = null;
+
 const unauthorizedListeners = new Set<() => void>();
 
 export function getAccessToken() {
@@ -18,7 +21,17 @@ export function setAccessToken(token: string | null) {
     store(STORAGE_KEY, token);
     if (token === null) {
         setUserName(null);
+    } else {
+        expiredToken = null;
     }
+}
+
+/**
+ * Whether a 401, and not a sign-out by hand, ended the session of `token`. `null` asks about the last session, for work
+ * that started after it ended, while the page was still on screen. False again after the next login.
+ */
+export function hasSessionExpired(token: string | null): boolean {
+    return expiredToken !== null && (token === null || token === expiredToken);
 }
 
 export function getUserName() {
@@ -46,6 +59,8 @@ export function reportUnauthorized(sentToken: string) {
     if (sentToken !== accessToken) {
         return;
     }
+    // Before the listeners, because they log out, and the token is gone then.
+    expiredToken = sentToken;
     for (const listener of unauthorizedListeners) {
         listener();
     }

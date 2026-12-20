@@ -2,7 +2,7 @@ import { focusManager, onlineManager } from '@tanstack/react-query';
 import { act, cleanup, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { ApiError } from '@/lib/api-error';
-import { setAccessToken } from '@/lib/auth';
+import { onUnauthorized, reportUnauthorized, setAccessToken } from '@/lib/auth';
 import { useProducts } from '@/features/products/hooks/use-products';
 import {
     withValues,
@@ -504,6 +504,106 @@ test.each([
         expect(callbacks.onError).not.toHaveBeenCalled();
     },
 );
+
+/** Signs out on a 401, as `listenForSessionExpiry` does in the app. Returns a function that stops it. */
+const logOutOn401 = () =>
+    onUnauthorized(() => {
+        setAccessToken(null);
+        resetLocalChanges();
+    });
+
+function renderWrites() {
+    const callbacks = {
+        onSuccess: vi.fn(),
+        onError: vi.fn(),
+        onSessionExpired: vi.fn(),
+    };
+    const { result } = renderHookWithQuery(() => ({
+        create: useCreateProduct(callbacks),
+        update: useUpdateProduct(callbacks),
+    }));
+    return { result, callbacks };
+}
+
+test.each([
+    ['its own 401', 401, false],
+    ['a 401 after another request got one', 401, true],
+    ['a success after another request got a 401', undefined, true],
+    ['a server error after another request got a 401', 500, true],
+])(
+    'a write that ends with %s calls only onSessionExpired, with the typed values',
+    async (_, status, otherFirst) => {
+        const stop = logOutOn401();
+        const { result, callbacks } = renderWrites();
+        if (status !== undefined) {
+            fake.failNext('PATCH', '/auth/products/1', status);
+        }
+        const release = holdWrites();
+        act(() => result.current.update.mutate({ id: 1, values: product1 }));
+        await waitFor(() => expect(getLocalChange(1)).toBeDefined());
+
+        if (otherFirst) {
+            act(() => reportUnauthorized('t'));
+        }
+        await release();
+
+        await waitFor(() =>
+            expect(callbacks.onSessionExpired.mock.calls).toEqual([
+                [{ id: 1, values: product1 }],
+            ]),
+        );
+        expect(callbacks.onSuccess).not.toHaveBeenCalled();
+        expect(callbacks.onError).not.toHaveBeenCalled();
+        expect(getLocalChange(1)).toBeUndefined();
+        stop();
+    },
+);
+
+test.each([
+    ['a 401 is an expired session', () => reportUnauthorized('t'), 1],
+    ['signing out by hand is not', () => {}, 0],
+])(
+    'a save on a page that is still open after the session ended: %s',
+    async (_, end, times) => {
+        const stop = logOutOn401();
+        const { result, callbacks } = renderWrites();
+        act(() => {
+            end();
+            setAccessToken(null);
+            resetLocalChanges();
+        });
+
+        act(() => result.current.create.mutate(product1));
+
+        await waitFor(() => expect(result.current.create.isError).toBe(true));
+        expect(callbacks.onSessionExpired).toHaveBeenCalledTimes(times);
+        expect(callbacks.onError).not.toHaveBeenCalled();
+        expect(writes()).toEqual([]);
+        stop();
+    },
+);
+
+test('a write from before a sign-out stays silent when a later session expires', async () => {
+    const stop = logOutOn401();
+    const { result, callbacks } = renderWrites();
+    const release = holdWrites();
+    act(() => result.current.update.mutate({ id: 1, values: product1 }));
+    await waitFor(() => expect(getLocalChange(1)).toBeDefined());
+    act(() => {
+        // Someone signs out, the next person signs in, and that session expires.
+        setAccessToken(null);
+        resetLocalChanges();
+        setAccessToken('second');
+        reportUnauthorized('second');
+    });
+
+    await release();
+
+    await waitFor(() => expect(result.current.update.isPending).toBe(false));
+    expect(callbacks.onSessionExpired).not.toHaveBeenCalled();
+    expect(callbacks.onSuccess).not.toHaveBeenCalled();
+    stop();
+});
 
 test('useUpdateProduct reports isSaving while its write runs', async () => {
     const { result } = renderHookWithQuery(() => useUpdateProduct());

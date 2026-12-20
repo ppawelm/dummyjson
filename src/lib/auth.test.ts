@@ -2,6 +2,7 @@ import { afterEach, expect, test, vi } from 'vitest';
 import {
     getAccessToken,
     getUserName,
+    hasSessionExpired,
     onUnauthorized,
     reportUnauthorized,
     setAccessToken,
@@ -122,4 +123,48 @@ test('has no name when sessionStorage throws on load', async () => {
     vi.resetModules();
     const fresh = await import('./auth');
     expect(fresh.getUserName()).toBeNull();
+});
+
+test('a 401 for the current token marks its session as expired, before the listeners run', () => {
+    setAccessToken('abc');
+    expect(hasSessionExpired('abc')).toBe(false);
+    const seen: boolean[] = [];
+    const stop = onUnauthorized(() => {
+        seen.push(hasSessionExpired('abc'));
+        setAccessToken(null);
+    });
+
+    reportUnauthorized('abc');
+    stop();
+
+    expect(seen).toEqual([true]);
+    // Still known after the log-out, also for a write that starts then, without a token.
+    expect(hasSessionExpired('abc')).toBe(true);
+    expect(hasSessionExpired(null)).toBe(true);
+    // Not for a write from an even earlier session, which may be someone else's.
+    expect(hasSessionExpired('older')).toBe(false);
+});
+
+test('signing out by hand is not an expired session, also when a 401 comes later', () => {
+    setAccessToken('abc');
+    setAccessToken(null);
+    reportUnauthorized('abc');
+    expect(hasSessionExpired('abc')).toBe(false);
+    expect(hasSessionExpired(null)).toBe(false);
+});
+
+test('a 401 for an older token does not mark the session as expired', () => {
+    setAccessToken('new');
+    reportUnauthorized('old');
+    expect(hasSessionExpired('old')).toBe(false);
+    expect(hasSessionExpired('new')).toBe(false);
+});
+
+test('a new login forgets that the last session expired', () => {
+    setAccessToken('abc');
+    reportUnauthorized('abc');
+    setAccessToken(null);
+    setAccessToken('def');
+    expect(hasSessionExpired('abc')).toBe(false);
+    expect(hasSessionExpired('def')).toBe(false);
 });

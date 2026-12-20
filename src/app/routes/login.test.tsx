@@ -1,4 +1,10 @@
-import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
+import {
+    act,
+    cleanup,
+    fireEvent,
+    screen,
+    waitFor,
+} from '@testing-library/react';
 import { afterEach, beforeAll, beforeEach, expect, test, vi } from 'vitest';
 import { getUserName, setAccessToken, setUserName } from '@/lib/auth';
 import { preloadRoutes } from '@/testing/preload-routes';
@@ -28,8 +34,9 @@ afterEach(() => {
     setAccessToken(null);
 });
 
-async function logInFrom(url: string) {
-    const router = renderApp(url);
+async function logInFrom(url: string, state?: unknown) {
+    const router = renderApp('/login');
+    await act(() => router.navigate(url, { replace: true, state }));
     fireEvent.change(await screen.findByLabelText('Username'), {
         target: { value: 'emilys' },
     });
@@ -46,6 +53,26 @@ test('logging in returns to from', async () => {
         expect(router.state.location.pathname).toBe('/products/new'),
     );
     expect(getUserName()).toBe('Emily');
+});
+
+test('logging in passes the state on, such as what was typed in a form', async () => {
+    const state = { from: '/?q=a', values: { title: 'Typed' } };
+    const router = await logInFrom(
+        '/login?from=%2Fproducts%2Fnew&reason=expired',
+        state,
+    );
+    await waitFor(() =>
+        expect(router.state.location.pathname).toBe('/products/new'),
+    );
+    expect(router.state.location.state).toEqual(state);
+});
+
+test('logging in without a state passes nothing on', async () => {
+    const router = await logInFrom('/login?from=%2Fproducts%2Fnew');
+    await waitFor(() =>
+        expect(router.state.location.pathname).toBe('/products/new'),
+    );
+    expect(router.state.location.state).toBeNull();
 });
 
 test('a new login replaces an older name', async () => {

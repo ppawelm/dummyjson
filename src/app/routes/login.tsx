@@ -1,4 +1,4 @@
-import { useNavigate, useSearchParams } from 'react-router';
+import { useLocation, useNavigate, useSearchParams } from 'react-router';
 import { Card } from '@/components/ui/card/card';
 import { Logo } from '@/components/ui/logo/logo';
 import { Text } from '@/components/ui/text/text';
@@ -12,11 +12,16 @@ import {
 
 export function Component() {
     const navigate = useNavigate();
+    const { state } = useLocation();
     const [searchParams] = useSearchParams();
 
     function goBack() {
         const from = searchParams.get(RETURN_PARAM);
-        void navigate(safeReturnPath(from, paths.products), { replace: true });
+        // The state holds what was typed in a product form when the session expired during its save.
+        void navigate(safeReturnPath(from, paths.products), {
+            replace: true,
+            state,
+        });
     }
 
     return (

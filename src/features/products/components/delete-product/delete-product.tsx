@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog/confirm-dialog';
 import { toast } from '@/components/ui/toast/toast';
-import { ApiError } from '@/lib/api-error';
 import { useDeleteProduct } from '../../hooks/use-delete-product';
 import type { ProductRow } from '../../model/product';
 
@@ -43,11 +42,8 @@ export function DeleteProduct({
                     : `${deleted?.title} stays out of the list until you refresh the page.`,
             });
         },
-        onError: (error, id) => {
-            // The session has expired: the app signs out, and the login page says why.
-            if (error instanceof ApiError && error.status === 401) {
-                return;
-            }
+        // Not called for an expired session: the app signs out, and the login page says why.
+        onError: (_error, id) => {
             toast.error({
                 title: 'Product not deleted',
                 description: `${deleting.current.get(id)?.title} was put back. Please try again.`,
