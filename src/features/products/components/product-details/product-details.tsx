@@ -61,7 +61,7 @@ export function ProductDetails({
                         >
                             Description
                         </Text>
-                        <Text className="wrap-break-word">
+                        <Text className="wrap-break-word whitespace-pre-line">
                             {product.description}
                         </Text>
                     </div>
@@ -89,18 +89,15 @@ export function ProductDetails({
                     >
                         Delete
                     </Button>
-                    {/* A link can't be disabled. */}
-                    {product.saving ? (
-                        <Button aria-disabled>Edit product</Button>
-                    ) : (
-                        <ButtonLink
-                            href={generatePath(paths.editProduct, {
-                                id: String(product.id),
-                            })}
-                        >
-                            Edit product
-                        </ButtonLink>
-                    )}
+                    {/* Always the same element, so focus stays on it when a save starts or ends. */}
+                    <ButtonLink
+                        href={generatePath(paths.editProduct, {
+                            id: String(product.id),
+                        })}
+                        aria-disabled={product.saving}
+                    >
+                        Edit product
+                    </ButtonLink>
                 </div>
             </div>
         </div>
@@ -120,6 +117,7 @@ function Facts({ facts, pending, failed, onRetry }: FactsProps) {
     const headingId = useId();
     const rows = facts ? factRows(facts) : [];
     const hasMessage = pending || failed;
+    const isVisible = hasMessage || rows.length > 0;
 
     function retry() {
         // The button disappears as soon as the retry starts, so focus moves first.
@@ -129,14 +127,8 @@ function Facts({ facts, pending, failed, onRetry }: FactsProps) {
 
     return (
         // With nothing to show, only the hidden status line is left, and `contents` keeps it from taking up a gap.
-        <div
-            className={
-                hasMessage || rows.length > 0
-                    ? 'flex flex-col gap-2'
-                    : 'contents'
-            }
-        >
-            {(hasMessage || rows.length > 0) && (
+        <div className={isVisible ? 'flex flex-col gap-2' : 'contents'}>
+            {isVisible && (
                 <Text tag="h2" variant="section-title" id={headingId}>
                     Details
                 </Text>

@@ -136,11 +136,11 @@ export const DetailsFailed = meta.story({
     },
 });
 
-/** Both buttons can be focused, but do nothing. */
+/** Both buttons can be focused, but do nothing. "Edit product" is still a link. */
 export const BeingSaved = meta.story({
     args: { product: { ...editedApple, saving: true } },
     play: async ({ args, canvas, userEvent }) => {
-        const edit = canvas.getByRole('button', { name: 'Edit product' });
+        const edit = canvas.getByRole('link', { name: 'Edit product' });
         const remove = canvas.getByRole('button', { name: 'Delete' });
         await expect(edit).toHaveAttribute('aria-disabled', 'true');
         await expect(remove).toHaveAttribute('aria-disabled', 'true');
@@ -151,6 +151,23 @@ export const BeingSaved = meta.story({
         await userEvent.tab();
         await expect(edit).toHaveFocus();
         edit.blur();
+    },
+});
+
+/** Has no screen of its own in Figma. The form's field has several lines, and the page keeps them. */
+export const TwoParagraphs = meta.story({
+    args: {
+        product: {
+            ...editedApple,
+            description:
+                'Fresh and crisp apples.\n\nNow from a local farm.\nPicked in September.',
+        },
+    },
+    play: async ({ args, canvas }) => {
+        // `innerText` is the text as it's shown, so without the style its line breaks would be spaces.
+        await expect(
+            canvas.getByText(/^Fresh and crisp apples\./).innerText,
+        ).toBe(args.product.description);
     },
 });
 

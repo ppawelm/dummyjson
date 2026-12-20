@@ -1,6 +1,7 @@
 import { act, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState, type ComponentProps } from 'react';
+import { useLocation } from 'react-router';
 import { expect, test, vi } from 'vitest';
 import type { ProductRow } from '@/features/products/model/product';
 import type { ProductFacts } from '@/features/products/model/product-facts';
@@ -37,13 +38,16 @@ function renderDetails(props: Partial<ProductDetailsProps> = {}) {
         setProps = (change) => setChanged((old) => ({ ...old, ...change }));
 
         return (
-            <ProductDetails
-                product={apple}
-                categoryName="Groceries"
-                onRetryFacts={onRetryFacts}
-                onDelete={onDelete}
-                {...changed}
-            />
+            <>
+                <p data-testid="address">{useLocation().pathname}</p>
+                <ProductDetails
+                    product={apple}
+                    categoryName="Groceries"
+                    onRetryFacts={onRetryFacts}
+                    onDelete={onDelete}
+                    {...changed}
+                />
+            </>
         );
     }
     render(<Page />);
@@ -59,6 +63,7 @@ function renderDetails(props: Partial<ProductDetailsProps> = {}) {
 const heading = (name: string) =>
     screen.queryByRole('heading', { level: 2, name });
 const factList = () => screen.queryByLabelText('Details');
+const address = () => screen.getByTestId('address').textContent;
 const note = () => screen.queryByText(/exists only in this tab/);
 
 function expectOwnValues() {
@@ -150,19 +155,51 @@ test('while it is being saved, both buttons keep focus but do nothing', async ()
         product: { ...apple, status: 'edited', saving: true },
         facts,
     });
-    expect(
-        screen.queryByRole('link', { name: 'Edit product' }),
-    ).not.toBeInTheDocument();
+    const buttons = [
+        screen.getByRole('button', { name: 'Delete' }),
+        screen.getByRole('link', { name: 'Edit product' }),
+    ];
 
-    for (const name of ['Delete', 'Edit product']) {
-        const button = screen.getByRole('button', { name });
+    for (const button of buttons) {
         expect(button).toHaveAttribute('aria-disabled', 'true');
         await userEvent.tab();
         expect(button).toHaveFocus();
         await userEvent.keyboard('{Enter}');
+        await userEvent.click(button);
         expect(button).toHaveFocus();
     }
     expect(onDelete).not.toHaveBeenCalled();
+    expect(address()).toBe('/');
+});
+
+test.each([
+    ['link', 'Edit product'],
+    ['button', 'Delete'],
+])(
+    'focus stays on the %s "%s" when a save starts and ends',
+    async (role, name) => {
+        const { update } = renderDetails({ facts });
+        const element = screen.getByRole(role, { name });
+        act(() => element.focus());
+
+        update({ product: { ...apple, status: 'edited', saving: true } });
+        expect(element).toHaveFocus();
+        expect(element).toHaveAttribute('aria-disabled', 'true');
+
+        update({ product: { ...apple, status: 'edited' } });
+        expect(element).toHaveFocus();
+        expect(element).not.toHaveAttribute('aria-disabled');
+    },
+);
+
+test('after a save, "Edit product" opens the form again', async () => {
+    const { update } = renderDetails({
+        product: { ...apple, status: 'edited', saving: true },
+    });
+    update({ product: { ...apple, status: 'edited' } });
+
+    await userEvent.click(screen.getByRole('link', { name: 'Edit product' }));
+    expect(address()).toBe('/products/16/edit');
 });
 
 test('loading facts are announced, and the product already shows', () => {
