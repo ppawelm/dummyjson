@@ -376,6 +376,30 @@ test.each([
     },
 );
 
+test('a save that is answered while the user signs in also keeps what was typed', async () => {
+    const app = await openFromList();
+    const answer = await save(app);
+    await findChangedRow();
+    app.fake.failNext('GET', '/auth/products?limit=0', 401);
+    returnToWindow();
+    const answerLogin = app.fake.hold('POST', '/auth/login');
+    await signIn(app.user);
+    await waitFor(() =>
+        expect(app.requests('POST /auth/login')).toHaveLength(1),
+    );
+    expect(app.url()).toBe(loginAddress(LIST));
+
+    await answer();
+    await waitFor(() => expect(app.url()).toBe(loginAddress(FORM)));
+    await act(async () => answerLogin());
+
+    await findForm();
+    expect(app.url()).toBe(FORM);
+    expect(formValues()).toEqual(typed);
+    expect(link('Back to products')).toHaveAttribute('href', LIST);
+    expect(toasts()).toEqual([]);
+});
+
 test('a save between a 401 and the login page also keeps what was typed', async () => {
     const app = await openFromList();
     await fillForm(app.user, change);

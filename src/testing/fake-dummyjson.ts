@@ -5,11 +5,13 @@ export type FakeDummyJson = {
     fetch: typeof fetch;
     /** Every request, as `"GET /auth/products?limit=10&skip=0"`. */
     requests: string[];
+    /** The requests that start with `start`, such as "DELETE" or "GET /auth/products?". */
+    requestsTo(start: string): string[];
     /** The next request with this method whose path starts with `pathStart` fails. `null` is a network failure. */
     failNext(method: string, pathStart: string, status: number | null): void;
     /**
-     * From now on, requests with this method whose path starts with `pathStart` wait for their answer until the returned
-     * function is called. They are in `requests` at once. A failure is looked up when the answer is sent.
+     * From now on, requests with this method whose path starts with `pathStart` wait for their answer until the
+     * returned function is called. They are in `requests` at once. A failure is looked up when the answer is sent.
      */
     hold(method: string, pathStart: string): () => void;
 };
@@ -23,7 +25,8 @@ const collator = new Intl.Collator('en', { numeric: true });
 
 /**
  * A stand-in for DummyJSON's `/auth/products` routes, behaving like the live API: writes are not saved, every create
- * returns id 195, and PATCH answers with the original product merged with the body.
+ * returns id 195, and PATCH answers with the original product merged with the body. `POST /auth/login` accepts anyone,
+ * and gives the token "second".
  */
 export function createFakeDummyJson(
     products: Product[] = fixtureProducts,
@@ -58,6 +61,16 @@ export function createFakeDummyJson(
             return json({ status, body: { message: 'Fake failure' } });
         }
 
+        if (method === 'POST' && path === '/auth/login') {
+            return json({
+                status: 200,
+                body: {
+                    accessToken: 'second',
+                    firstName: 'Emily',
+                    lastName: 'Johnson',
+                },
+            });
+        }
         const token = new Headers(init?.headers).get('Authorization');
         if (!token?.startsWith('Bearer ')) {
             return json({
@@ -73,6 +86,8 @@ export function createFakeDummyJson(
     return {
         fetch: fakeFetch,
         requests,
+        requestsTo: (start) =>
+            requests.filter((request) => request.startsWith(start)),
         failNext(method, pathStart, status) {
             failures.push({ method, pathStart, status });
         },

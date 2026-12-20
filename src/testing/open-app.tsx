@@ -20,14 +20,7 @@ export function openApp(
     entries: string | string[],
     fake = createFakeDummyJson(),
 ) {
-    vi.stubGlobal('fetch', (async (input, init) =>
-        new URL(String(input)).pathname === '/auth/login'
-            ? Response.json({
-                  accessToken: 'second',
-                  firstName: 'Emily',
-                  lastName: 'Johnson',
-              })
-            : fake.fetch(input, init)) satisfies typeof fetch);
+    vi.stubGlobal('fetch', fake.fetch);
     setAccessToken('first');
     const user = userEvent.setup();
     const router = renderApp(entries, { client: queryClient });
@@ -45,8 +38,7 @@ export function openApp(
         url: () =>
             router.state.location.pathname + router.state.location.search,
         goBack: () => act(() => router.navigate(-1)),
-        requests: (start: string) =>
-            fake.requests.filter((request) => request.startsWith(start)),
+        requests: fake.requestsTo,
     };
 }
 

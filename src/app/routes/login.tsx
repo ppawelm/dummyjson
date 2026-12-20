@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router';
 import { Card } from '@/components/ui/card/card';
 import { Logo } from '@/components/ui/logo/logo';
@@ -24,6 +25,13 @@ export function Component() {
         });
     }
 
+    // A save that is answered while the login request runs changes the address and the state. The form still calls the
+    // function it had when "Sign in" was pressed, so that one looks up the latest `goBack`.
+    const latestGoBack = useRef(goBack);
+    useEffect(() => {
+        latestGoBack.current = goBack;
+    });
+
     return (
         <main className="flex min-h-dvh flex-col p-4 md:items-center md:justify-center">
             <Card
@@ -40,7 +48,7 @@ export function Component() {
                     </Text>
                 </div>
                 <LoginForm
-                    onLoggedIn={goBack}
+                    onLoggedIn={() => latestGoBack.current()}
                     sessionExpired={isSessionExpired(searchParams)}
                 />
             </Card>
