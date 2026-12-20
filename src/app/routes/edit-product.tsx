@@ -6,6 +6,7 @@ import { PageHeader } from '@/components/layouts/page-header/page-header';
 import { paths } from '@/config/paths';
 import { productFormToasts } from '@/features/products/components/product-form/product-form-toasts';
 import { ProductForm } from '@/features/products/components/product-form/product-form';
+import { ProductFormSkeleton } from '@/features/products/components/product-form/product-form-skeleton';
 import { ProductLoader } from '@/features/products/components/product-loader/product-loader';
 import { useCategories } from '@/features/products/hooks/use-categories';
 import { useProduct } from '@/features/products/hooks/use-product';
@@ -48,7 +49,11 @@ function EditProduct() {
                 title="Edit product"
                 back={{ to: listHref, label: 'Back to products' }}
             />
-            <ProductLoader result={result} productsHref={listHref}>
+            <ProductLoader
+                result={result}
+                productsHref={listHref}
+                skeleton={<ProductFormSkeleton />}
+            >
                 {(product) => (
                     <ProductForm
                         initialValues={restoredValues ?? product}

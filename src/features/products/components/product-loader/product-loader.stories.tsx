@@ -2,6 +2,7 @@ import { expect, fn } from 'storybook/test';
 import { Card } from '@/components/ui/card/card';
 import preview from '../../../../../.storybook/preview';
 import type { ProductResult } from '../../hooks/use-product';
+import { ProductFormSkeleton } from '../product-form/product-form-skeleton';
 import { ProductLoader } from './product-loader';
 
 const loading: ProductResult = {
@@ -15,7 +16,8 @@ const meta = preview.meta({
     component: ProductLoader,
     args: {
         productsHref: '/',
-        // A page puts the form here.
+        // Each page gives the skeleton of what it shows here, such as the form.
+        skeleton: <ProductFormSkeleton />,
         children: (product) => <Card>{product.title}</Card>,
     },
 });

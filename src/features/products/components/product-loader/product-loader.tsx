@@ -6,22 +6,24 @@ import { NoResultsIcon, WarningIcon } from '@/components/ui/icons/icons';
 import { Text } from '@/components/ui/text/text';
 import type { ProductResult } from '../../hooks/use-product';
 import type { Product } from '../../model/product';
-import { ProductFormSkeleton } from '../product-form/product-form-skeleton';
 
-type ProductLoaderProps = {
-    result: ProductResult;
+type ProductLoaderProps<P extends Product> = {
+    result: ProductResult<P>;
     /** Where "Go to products" leads. */
     productsHref: string;
+    /** Shown while the product loads. */
+    skeleton: ReactNode;
     /** What to show once there is a product. */
-    children: (product: Product) => ReactNode;
+    children: (product: P) => ReactNode;
 };
 
 /** Shows a product, or why there is none: it's loading, it did not load, or it does not exist. */
-export function ProductLoader({
+export function ProductLoader<P extends Product>({
     result,
     productsHref,
+    skeleton,
     children,
-}: ProductLoaderProps) {
+}: ProductLoaderProps<P>) {
     const statusRef = useRef<HTMLParagraphElement>(null);
     const { product, notFound, error, refetch } = result;
     const isLoading = !product && !notFound && !error;
@@ -32,7 +34,7 @@ export function ProductLoader({
         refetch();
     }
 
-    // A product comes first, so a failed refetch doesn't take away a form that someone is typing in.
+    // A product comes first, so a failed refetch doesn't take away a page that someone is reading or typing in.
     function content() {
         if (product) {
             return children(product);
@@ -70,7 +72,7 @@ export function ProductLoader({
                 </div>
             );
         }
-        return <ProductFormSkeleton />;
+        return skeleton;
     }
 
     return (
