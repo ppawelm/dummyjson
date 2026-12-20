@@ -1,4 +1,5 @@
 import { type ReactNode, useState } from 'react';
+import { expect, within } from 'storybook/test';
 import { Button } from '@/components/ui/button/button';
 import {
     Dialog,
@@ -15,10 +16,18 @@ import preview from '../../../../.storybook/preview';
 type ExampleProps = {
     alert?: boolean;
     closable?: boolean;
+    title?: string;
+    description?: string;
     body?: ReactNode;
 };
 
-function Example({ alert, closable, body }: ExampleProps) {
+function Example({
+    alert,
+    closable,
+    title = 'Rename list',
+    description = 'Pick a short name. You can change it later.',
+    body,
+}: ExampleProps) {
     const [open, setOpen] = useState(false);
 
     return (
@@ -28,10 +37,8 @@ function Example({ alert, closable, body }: ExampleProps) {
             </Button>
             <Dialog open={open} onOpenChange={setOpen} alert={alert}>
                 <DialogHeader closable={closable}>
-                    <DialogTitle>Rename list</DialogTitle>
-                    <DialogDescription>
-                        Pick a short name. You can change it later.
-                    </DialogDescription>
+                    <DialogTitle>{title}</DialogTitle>
+                    <DialogDescription>{description}</DialogDescription>
                 </DialogHeader>
                 {body !== undefined && <DialogBody>{body}</DialogBody>}
                 <DialogFooter>
@@ -94,4 +101,20 @@ export const LongBody = meta.story({
 /** `alert`: for confirmations. A click outside doesn't close it, and it never shows the ✕. */
 export const Alert = meta.story({
     render: () => <Example alert closable />,
+});
+
+const longWord = 'Unbreakable'.repeat(10);
+
+/** Has no drawing of its own in Figma. A word without spaces breaks, so it stays inside the dialog. */
+export const LongWord = meta.story({
+    render: () => <Example closable title={longWord} description={longWord} />,
+    play: async ({ canvas, userEvent }) => {
+        await userEvent.click(
+            canvas.getByRole('button', { name: 'Open dialog' }),
+        );
+        const dialog = await within(document.body).findByRole('dialog', {
+            name: longWord,
+        });
+        await expect(dialog.scrollWidth).toBe(dialog.clientWidth);
+    },
 });

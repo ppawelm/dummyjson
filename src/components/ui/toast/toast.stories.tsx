@@ -69,3 +69,37 @@ export const ErrorWithAction = meta.story({
         ).toBeInTheDocument();
     },
 });
+
+const longWord = 'Unbreakable'.repeat(10);
+
+/** Has no drawing of its own in Figma. A word without spaces breaks, so it stays inside the toast. */
+export const LongWord = meta.story({
+    args: {
+        children: (
+            <Button
+                variant="outline"
+                onClick={() =>
+                    toast.error({
+                        title: longWord,
+                        description: longWord,
+                        action: { label: 'Try again', onClick: () => {} },
+                    })
+                }
+            >
+                Show a long word
+            </Button>
+        ),
+    },
+    play: async ({ canvas, userEvent }) => {
+        await userEvent.click(
+            canvas.getByRole('button', { name: 'Show a long word' }),
+        );
+        // An error is also in a hidden element for screen readers, so the selector picks the one on screen.
+        for (const selector of ['h2', 'p']) {
+            const text = await within(document.body).findByText(longWord, {
+                selector,
+            });
+            await expect(text.scrollWidth).toBe(text.clientWidth);
+        }
+    },
+});

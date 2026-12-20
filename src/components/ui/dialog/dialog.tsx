@@ -92,7 +92,7 @@ function DialogHeader({
             className={cn('flex shrink-0 items-start gap-4', className)}
             {...props}
         >
-            <div className="flex flex-1 flex-col gap-2">{children}</div>
+            <div className="flex min-w-0 flex-1 flex-col gap-2">{children}</div>
             <BaseDialog.Close
                 render={
                     <IconButton
@@ -113,7 +113,7 @@ function DialogTitle({
 }: ComponentProps<typeof BaseDialog.Title>) {
     return (
         <BaseDialog.Title
-            className={cn('text-section-title', className)}
+            className={cn('text-section-title wrap-break-word', className)}
             {...props}
         />
     );
@@ -125,7 +125,7 @@ function DialogDescription({
 }: ComponentProps<typeof BaseDialog.Description>) {
     return (
         <BaseDialog.Description
-            className={cn('text-muted-foreground', className)}
+            className={cn('wrap-break-word text-muted-foreground', className)}
             {...props}
         />
     );

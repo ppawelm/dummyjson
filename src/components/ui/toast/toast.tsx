@@ -80,8 +80,8 @@ function ToastList() {
                     />
                 )}
                 <div className="flex min-w-0 flex-1 flex-col gap-1">
-                    <ToastPrimitive.Title className="text-label" />
-                    <ToastPrimitive.Description className="text-muted-foreground" />
+                    <ToastPrimitive.Title className="text-label wrap-break-word" />
+                    <ToastPrimitive.Description className="wrap-break-word text-muted-foreground" />
                     {item.actionProps && (
                         <ToastPrimitive.Action
                             render={<Button variant="outline" />}
