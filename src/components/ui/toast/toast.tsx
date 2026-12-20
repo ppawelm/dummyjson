@@ -1,5 +1,6 @@
 import { Toast as ToastPrimitive } from '@base-ui/react/toast';
 import type { ReactNode } from 'react';
+import { Button } from '@/components/ui/button/button';
 import {
     CloseIcon,
     SuccessIcon,
@@ -7,16 +8,44 @@ import {
 } from '@/components/ui/icons/icons';
 
 type ToastMessage = { title: string; description?: string };
+type ToastAction = { label: string; onClick: () => void };
 
 const manager = ToastPrimitive.createToastManager();
 
-/** Shows a toast from anywhere in the app. The app needs one `Toaster` around it. */
+/**
+ * Shows a toast from anywhere in the app. The app needs one `Toaster` around it.
+ *
+ * Toasts close after 4 seconds, but an error toast with an `action` stays until the person closes it or presses the
+ * button. `closeAll` closes every toast, for example when someone signs out.
+ */
 const toast = {
     success: (message: ToastMessage) =>
         manager.add({ ...message, type: 'success' }),
     /** Screen readers read it out right away, instead of waiting for a pause. */
-    error: (message: ToastMessage) =>
-        manager.add({ ...message, type: 'error', priority: 'high' }),
+    error: ({
+        action,
+        ...message
+    }: ToastMessage & { action?: ToastAction }) => {
+        const base = { ...message, type: 'error', priority: 'high' } as const;
+        if (!action) {
+            return manager.add(base);
+        }
+        const id: string = manager.add({
+            ...base,
+            // 0 keeps the toast open, so the button is still there when the person gets to it.
+            timeout: 0,
+            actionProps: {
+                children: action.label,
+                onClick: () => {
+                    // The button doesn't close its toast by itself.
+                    manager.close(id);
+                    action.onClick();
+                },
+            },
+        });
+        return id;
+    },
+    closeAll: () => manager.close(),
 };
 
 function ToastList() {
@@ -43,6 +72,12 @@ function ToastList() {
                 <div className="flex min-w-0 flex-1 flex-col gap-1">
                     <ToastPrimitive.Title className="text-label" />
                     <ToastPrimitive.Description className="text-muted-foreground" />
+                    {item.actionProps && (
+                        <ToastPrimitive.Action
+                            render={<Button variant="outline" />}
+                            className="mt-2 self-start"
+                        />
+                    )}
                 </div>
                 <ToastPrimitive.Close
                     aria-label="Close"
@@ -56,7 +91,7 @@ function ToastList() {
     ));
 }
 
-/** Goes around the app once, and shows its toasts. They close after 4 seconds, but wait while hovered or focused. */
+/** Goes around the app once, and shows its toasts. They close after 4 seconds, but wait while hovered or focused. A toast with a button stays until it is closed. */
 function Toaster({ children }: { children?: ReactNode }) {
     return (
         <ToastPrimitive.Provider toastManager={manager} timeout={4000}>
