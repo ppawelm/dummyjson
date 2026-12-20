@@ -1,5 +1,5 @@
 ---
-status: proposed # proposed | accepted | rejected | deprecated | superseded by ADR-NNNNN
+status: accepted # proposed | accepted | rejected | deprecated | superseded by ADR-NNNNN
 date: 2026-12-20 # when the record was last updated
 decision-makers: pawel
 ---
@@ -28,10 +28,12 @@ gone by then. Where do the return address and the typed values live between page
 
 1. **Should a form opened in a new tab also know its list?** With Ctrl+click, option A leads back to `/`, and option B to the
    filtered list. Recommended: no, it's a small loss.
+   _Answer (2026-12-20): no, as recommended._
 2. **May the next person who signs in, in the same tab, see the typed values?** With option A, the values stay with their
    history entry after signing out. Someone else can see them with Back, if "Try again" was used before, or by signing in
    after a session that expired during a save. Recommended: yes, because a product's text isn't secret and the tab is the
    same. The alternative is to keep the user's name with the values, and ignore them for anyone else.
+   _Answer (2026-12-20): yes, as recommended._
 
 ## Considered Options
 
@@ -74,11 +76,10 @@ Some browsers save the state to disk and limit its size. A product's text is sma
 
 ## Decision Outcome
 
-_Pending the decision-maker's choice._
+Chosen option: "A. The history entry's state", because it needs no rule for clearing, keeps the form's URL clean, and one
+line in `RouterLink` covers every link.
 
 ### Consequences
-
-If A is chosen:
 
 - Good, because the values of a failed save need no store and no cleanup.
 - Good, because a refresh of the form keeps both the way back and the restored values.

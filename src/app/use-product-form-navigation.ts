@@ -29,7 +29,7 @@ function toListHref(from: string | null): string {
 
 /**
  * Where a product form leads. The list to return to and the typed values are in the history entry's state, which
- * `RouterLink` and the functions below fill in (ADR 00016, proposed). The functions also work after the form is gone.
+ * `RouterLink` and the functions below fill in (ADR 00016). The functions also work after the form is gone.
  */
 export function useProductFormNavigation() {
     const navigate = useNavigate();

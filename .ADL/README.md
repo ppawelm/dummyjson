@@ -52,4 +52,4 @@ This log differs from MADR in a few deliberate ways:
 | [00013](00013-router-free-ui-links.md)                             | How link components in `components/ui` navigate without importing React Router        | accepted | 2026-12-18 |
 | [00014](00014-config-driven-table.md)                              | How tables are built: a hand-written, config-driven `Table` in `components/ui`        | accepted | 2026-12-19 |
 | [00015](00015-form-library.md)                                     | Use React Hook Form with Zod for forms                                                | accepted | 2026-12-19 |
-| [00016](00016-product-form-navigation-state.md)                    | Where a product form keeps its way back to the list and the typed values              | proposed | 2026-12-20 |
+| [00016](00016-product-form-navigation-state.md)                    | Where a product form keeps its way back to the list and the typed values              | accepted | 2026-12-20 |

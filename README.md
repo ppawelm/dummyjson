@@ -120,7 +120,7 @@ One form creates a product (`/products/new`) and edits one (`/products/:id/edit`
 - After a save, the list takes the form's place in the browser history, so Back doesn't open the form again. The list
   starts at its top.
 - The way back and the typed values are kept with the page's entry in the browser history. The reasons are in
-  [ADR 00016](.ADL/00016-product-form-navigation-state.md), which is proposed and not accepted yet.
+  [ADR 00016](.ADL/00016-product-form-navigation-state.md).
 - If the session expired during a save, the next person who signs in, in the same tab, gets the form with the typed
   values, also if it's someone else. The values that "Try again" brought back stay in their entry after you sign out
   too: the next person in that tab can see them with Back.

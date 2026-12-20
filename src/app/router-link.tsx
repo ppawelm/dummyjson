@@ -7,7 +7,7 @@ import type { LinkComponentProps } from '@/components/ui/link-provider/link-prov
  *
  * Every link also stores the page it's on, path and query, in the history entry's state as `from`. The product form
  * reads it to lead back to the exact list the user came from, with its filters, sorting and page, and `components/ui`
- * never sees the router (ADR 00016, proposed).
+ * never sees the router (ADR 00016).
  */
 export function RouterLink({ href, ...props }: LinkComponentProps) {
     const { pathname, search } = useLocation();
