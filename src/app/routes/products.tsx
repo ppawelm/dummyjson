@@ -28,7 +28,7 @@ export function Component() {
         correctPage,
     } = useProductFilters();
     const list = useProducts(filters);
-    const { categories = [], error, refetch } = useCategories();
+    const { categories = [], categoryName, error, refetch } = useCategories();
     const [productToDelete, setProductToDelete] = useState<ProductRow | null>(
         null,
     );
@@ -79,10 +79,7 @@ export function Component() {
                 onPageSizeChange={changePageSize}
                 onClearFilters={clearFilters}
                 onDelete={setProductToDelete}
-                categoryName={(slug) =>
-                    categories.find((category) => category.slug === slug)
-                        ?.name ?? slug
-                }
+                categoryName={categoryName}
                 countRef={countRef}
             />
             <DeleteProduct

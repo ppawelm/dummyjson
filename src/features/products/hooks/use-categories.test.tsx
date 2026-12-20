@@ -70,3 +70,15 @@ test('after a failure, refetch loads the categories again', async () => {
     act(() => result.current.refetch());
     await waitFor(() => expect(result.current.categories).toBeDefined());
 });
+
+test('categoryName gives the slug until the names are loaded', async () => {
+    const { result } = renderHookWithQuery(() => useCategories());
+    expect(result.current.categoryName('home-decoration')).toBe(
+        'home-decoration',
+    );
+    await waitFor(() => expect(result.current.categories).toBeDefined());
+    expect(result.current.categoryName('home-decoration')).toBe(
+        'Home Decoration',
+    );
+    expect(result.current.categoryName('unknown')).toBe('unknown');
+});

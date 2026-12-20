@@ -10,6 +10,15 @@ export const productSchema = z.object({
     images: z.array(z.string()),
     thumbnail: z.string(),
 });
+// The answer for one product also has facts that nobody edits. One of another type counts as missing, so it can't fail
+// the whole answer.
+export const productWithFactsSchema = productSchema.extend({
+    rating: z.number().optional().catch(undefined),
+    stock: z.number().optional().catch(undefined),
+    shippingInformation: z.string().optional().catch(undefined),
+    warrantyInformation: z.string().optional().catch(undefined),
+    returnPolicy: z.string().optional().catch(undefined),
+});
 export const productListSchema = z.object({ products: z.array(productSchema) });
 // A page of products plus the total of the whole (unpaged) result set.
 export const productPageSchema = productListSchema.extend({

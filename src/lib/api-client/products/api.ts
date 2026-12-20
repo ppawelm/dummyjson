@@ -3,7 +3,7 @@ import {
     deleteResultSchema,
     productListSchema,
     productPageSchema,
-    productSchema,
+    productWithFactsSchema,
     productWriteResultSchema,
     type ProductInput,
 } from './schemas';
@@ -59,7 +59,7 @@ export async function searchProducts(q: string, signal?: AbortSignal) {
 }
 
 export const getProduct = (id: number, signal?: AbortSignal) =>
-    request(`${PRODUCTS}/${id}`, productSchema, { signal });
+    request(`${PRODUCTS}/${id}`, productWithFactsSchema, { signal });
 
 export const addProduct = (product: ProductInput) =>
     request(`${PRODUCTS}/add`, productWriteResultSchema, {

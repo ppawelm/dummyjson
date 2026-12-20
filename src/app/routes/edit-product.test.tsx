@@ -1,10 +1,14 @@
 import { act, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeAll, expect, test, vi } from 'vitest';
 import type { Product } from '@/features/products/model/product';
-import { recordChange } from '@/features/products/stores/local-changes-store';
+import {
+    getLocalChange,
+    recordChange,
+} from '@/features/products/stores/local-changes-store';
 import { reportUnauthorized } from '@/lib/auth';
 import { createFakeDummyJson } from '@/testing/fake-dummyjson';
 import products from '@/testing/fixtures/products.json';
+import { productsWithFacts } from '@/testing/fixtures/products-with-facts';
 import {
     fillForm,
     formValues,
@@ -86,6 +90,34 @@ test('the form starts with the product', async () => {
     expect(await findPage()).toBeVisible();
     expect(app.url()).toBe(FORM);
     expect(formValues()).toEqual(asTyped(eggs));
+});
+
+test('a product with facts is saved with the form fields only', async () => {
+    const app = await openFromList(createFakeDummyJson(productsWithFacts));
+    const send = vi.spyOn(globalThis, 'fetch');
+    const answer = await save(app);
+    await answer();
+    const patch = send.mock.calls.find(([, init]) => init?.method === 'PATCH');
+    expect(Object.keys(JSON.parse(String(patch?.[1]?.body))).sort()).toEqual([
+        'category',
+        'description',
+        'images',
+        'price',
+        'title',
+    ]);
+    const stored = getLocalChange(eggs.id);
+    expect(stored?.kind).toBe('edited');
+    expect(
+        Object.keys(stored?.kind === 'edited' ? stored.product : {}).sort(),
+    ).toEqual([
+        'category',
+        'description',
+        'id',
+        'images',
+        'price',
+        'thumbnail',
+        'title',
+    ]);
 });
 
 test('a change is in the list before the answer, and a toast confirms it', async () => {

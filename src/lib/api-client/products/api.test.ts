@@ -75,6 +75,37 @@ test('getProduct loads one product', async () => {
     expect(sent()).toMatchObject({ path: '/auth/products/1', method: 'GET' });
 });
 
+const facts = {
+    rating: 4.19,
+    stock: 8,
+    shippingInformation: 'Ships in 2 weeks',
+    warrantyInformation: '3 year warranty',
+    returnPolicy: '90 days return policy',
+};
+
+test('getProduct also returns the five facts', async () => {
+    respond({ ...product, ...facts, brand: 'Dropped' });
+    expect(await getProduct(1)).toEqual({ ...product, ...facts });
+});
+
+test('getProduct leaves out a fact that is missing, null or of another type', async () => {
+    respond({
+        ...product,
+        rating: null,
+        stock: '8',
+        shippingInformation: 5,
+        warrantyInformation: ['x'],
+    });
+    expect(await getProduct(1)).toEqual(product);
+});
+
+test('the list and the writes drop the facts', async () => {
+    respond({ products: [{ ...product, ...facts }] });
+    expect(await getProducts()).toEqual([product]);
+    respond({ id: 1, ...facts });
+    expect(await updateProduct(1, { price: 5 })).toEqual({ id: 1 });
+});
+
 test.each([
     ['getProducts', getProducts, { products: [product] }],
     ['getProduct', (signal: AbortSignal) => getProduct(1, signal), product],

@@ -9,6 +9,7 @@ import { ProductForm } from '@/features/products/components/product-form/product
 import { ProductLoader } from '@/features/products/components/product-loader/product-loader';
 import { useCategories } from '@/features/products/hooks/use-categories';
 import { useProduct } from '@/features/products/hooks/use-product';
+import { toProductId } from '@/features/products/model/product-id';
 import { useUpdateProduct } from '@/features/products/hooks/use-update-product';
 
 export function Component() {
@@ -20,10 +21,6 @@ export function Component() {
 
 const editPath = (id: number) =>
     generatePath(paths.editProduct, { id: String(id) });
-
-/** Products created in this session have negative ids. `NaN` is "not found", without a request. */
-const toProductId = (text = '') =>
-    /^-?\d+$/.test(text) ? Number(text) : Number.NaN;
 
 function EditProduct() {
     const id = toProductId(useParams().id);
