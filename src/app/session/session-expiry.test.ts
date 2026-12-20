@@ -10,7 +10,7 @@ import { request } from '@/lib/api-client/request';
 import { getAccessToken, reportUnauthorized, setAccessToken } from '@/lib/auth';
 import { queryClient } from '@/lib/query-client';
 import { preloadRoutes } from '@/testing/preload-routes';
-import { routes } from './router';
+import { routes } from '@/app/router';
 import { listenForSessionExpiry } from './session-expiry';
 
 beforeAll(() => preloadRoutes(routes), 30_000);

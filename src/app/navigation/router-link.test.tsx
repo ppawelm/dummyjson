@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import type { ReactNode } from 'react';
 import { createMemoryRouter, Outlet, RouterProvider } from 'react-router';
 import { expect, test } from 'vitest';
-import { RouterLink } from '@/app/router-link';
+import { RouterLink } from './router-link';
 import { ButtonLink } from '@/components/ui/button-link/button-link';
 import { LinkProvider } from '@/components/ui/link-provider/link-provider';
 import { TextLink } from '@/components/ui/text-link/text-link';

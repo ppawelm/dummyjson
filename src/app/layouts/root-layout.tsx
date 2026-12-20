@@ -1,7 +1,7 @@
 import { Outlet, ScrollRestoration } from 'react-router';
 import { LinkProvider } from '@/components/ui/link-provider/link-provider';
 import { Toaster } from '@/components/ui/toast/toast';
-import { RouterLink } from './router-link';
+import { RouterLink } from '@/app/navigation/router-link';
 
 /**
  * Wraps every route, including login and the not-found page, so their links navigate on the client and any page can

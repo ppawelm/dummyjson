@@ -5,8 +5,8 @@ import { setAccessToken } from '@/lib/auth';
 import { createFakeDummyJson } from '@/testing/fake-dummyjson';
 import { preloadRoutes } from '@/testing/preload-routes';
 import { renderApp } from '@/testing/render-app';
-import { logOut } from './log-out';
-import { routes } from './router';
+import { logOut } from '@/app/session/log-out';
+import { routes } from '@/app/router';
 
 beforeAll(() => preloadRoutes(routes), 30_000);
 

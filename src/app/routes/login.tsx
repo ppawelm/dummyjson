@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router';
-import { PageTitle } from '@/app/page-title';
+import { PageTitle } from '@/components/layouts/page-title/page-title';
 import { Card } from '@/components/ui/card/card';
 import { Logo } from '@/components/ui/logo/logo';
 import { Text } from '@/components/ui/text/text';

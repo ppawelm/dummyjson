@@ -4,7 +4,7 @@ import { definePreview } from '@storybook/react-vite';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { useState } from 'react';
 import { MemoryRouter } from 'react-router';
-import { RouterLink } from '../src/app/router-link';
+import { RouterLink } from '../src/app/navigation/router-link';
 import { LinkProvider } from '../src/components/ui/link-provider/link-provider';
 import { TooltipProvider } from '../src/components/ui/tooltip/tooltip';
 import { createQueryClient } from '../src/lib/query-client';

@@ -1,7 +1,7 @@
 import { render as renderWithTestingLibrary } from '@testing-library/react';
 import type { ReactElement } from 'react';
 import { MemoryRouter } from 'react-router';
-import { RouterLink } from '@/app/router-link';
+import { RouterLink } from '@/app/navigation/router-link';
 import { LinkProvider } from '@/components/ui/link-provider/link-provider';
 import { TooltipProvider } from '@/components/ui/tooltip/tooltip';
 

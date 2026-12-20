@@ -12,7 +12,7 @@ Scripts (npm only):
 
 - `npm run dev` starts Vite. `npm run build` runs `tsc -b` and then `vite build`. `npm run preview` serves the build.
 - `npm run lint` (ESLint), `npm run format` (Prettier, writes), `npm run format:check`.
-- `npm test` runs Vitest once. One file: `npx vitest run src/app/app-layout.test.tsx`. One test: add `-t "name"`.
+- `npm test` runs Vitest once. One file: `npx vitest run src/app/layouts/app-layout.test.tsx`. One test: add `-t "name"`.
 - `npm run storybook` serves Storybook on port 6006. `npm run build-storybook` builds it.
 - A Husky pre-commit hook runs lint, the format check and the tests.
 
@@ -20,9 +20,10 @@ Architecture: feature folders, following Bulletproof React ([ADR 00002](.ADL/000
 The import rules are enforced by `eslint.boundaries.js` ([ADR 00003](.ADL/00003-architecture-linter.md)), so lint fails on a
 wrong import. The reasons for each choice are in the ADRs in `.ADL/`.
 
-- `src/app`: the entry providers, `router.tsx`, the layouts, the sign-out and session-expiry logic, and `routes/`, one lazy
-  page file per route. Only `router.tsx` imports route files, and only with `import()`. Each page names its browser tab
-  with `PageTitle`.
+- `src/app`: what puts the features together. `provider.tsx` and `router.tsx` start the app, and `layouts/` has the frames
+  around the pages. `session/` has the login check, signing out and an expired session. `navigation/` has the app's link
+  and the way back to the list. `routes/` has one lazy page file per route. Only `router.tsx` imports route files, and
+  only with `import()`. Each page names its browser tab with `PageTitle` from `src/components/layouts`.
 - `src/features/<name>/`: `api/` (TanStack Query calls to the server), `hooks/` (the feature's public face), `model/`
   (plain TypeScript, no npm imports), `components/`, and `stores/` (products only). A feature may not import another
   feature, and pages and components use `hooks/`, never `api/` or `stores/`.
@@ -34,8 +35,8 @@ Data flow: a feature's `api/` fetches through `src/lib/api-client`, its `hooks/`
 local changes (`stores/`) using the pure functions in `model/`, and routes and components read only the hooks.
 
 The way back: every link stores the address of the filtered list in the history entry's state: on the list its own, on any
-other page the one that the page received (`src/app/use-list-href.ts`, ADR 00016). So "Back to products" works from every
-page.
+other page the one that the page received (`src/app/navigation/use-list-href.ts`, ADR 00016). So "Back to products" works
+from every page.
 
 Status: the shared components, auth (the token, route guards, session expiry), the login page, the products data layer
 (queries, filtering, local changes, writes), the products page (filters in the URL, the list, deleting), the product

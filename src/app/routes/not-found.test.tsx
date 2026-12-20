@@ -6,7 +6,7 @@ import { createFakeDummyJson } from '@/testing/fake-dummyjson';
 import { listedTitles, signIn } from '@/testing/open-app';
 import { preloadRoutes } from '@/testing/preload-routes';
 import { renderApp } from '@/testing/render-app';
-import { logOut } from '../log-out';
+import { logOut } from '@/app/session/log-out';
 import { routes } from '../router';
 
 beforeAll(() => preloadRoutes(routes), 30_000);

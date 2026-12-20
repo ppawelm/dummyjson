@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { PageTitle } from '@/app/page-title';
+import { PageTitle } from '@/components/layouts/page-title/page-title';
 import { PageHeader } from '@/components/layouts/page-header/page-header';
 import { Alert } from '@/components/ui/alert/alert';
 import { ButtonLink } from '@/components/ui/button-link/button-link';

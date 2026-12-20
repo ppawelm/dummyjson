@@ -1,7 +1,7 @@
 import { useRef } from 'react';
 import { generatePath, useLocation, useParams } from 'react-router';
-import { PageTitle } from '@/app/page-title';
-import { useProductFormNavigation } from '@/app/use-product-form-navigation';
+import { PageTitle } from '@/components/layouts/page-title/page-title';
+import { useProductFormNavigation } from '@/app/navigation/use-product-form-navigation';
 import { PageHeader } from '@/components/layouts/page-header/page-header';
 import { paths } from '@/config/paths';
 import { productFormToasts } from '@/features/products/components/product-form/product-form-toasts';

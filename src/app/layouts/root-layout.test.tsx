@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { expect, test } from 'vitest';
-import { RootLayout } from '@/app/root-layout';
+import { RootLayout } from './root-layout';
 import { TextLink } from '@/components/ui/text-link/text-link';
 
 test('every route under RootLayout gets client-side links', async () => {

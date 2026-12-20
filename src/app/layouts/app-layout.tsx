@@ -3,7 +3,7 @@ import { AppHeader } from '@/components/layouts/app-header/app-header';
 import { TooltipProvider } from '@/components/ui/tooltip/tooltip';
 import { paths } from '@/config/paths';
 import { getAccessToken, getUserName } from '@/lib/auth';
-import { logOut } from './log-out';
+import { logOut } from '@/app/session/log-out';
 
 /**
  * The header, and the page inside `<main>`, for every page except login. The 404 page also opens for someone signed out,

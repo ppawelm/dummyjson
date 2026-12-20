@@ -25,7 +25,7 @@ test('takes the variant and size', () => {
     );
 });
 
-// The app's link is tested in src/app/router-link.test.tsx.
+// The app's link is tested in src/app/navigation/router-link.test.tsx.
 describe('a plain link', () => {
     // jsdom follows a link only to another hash.
     beforeEach(() => window.history.replaceState(null, '', '/'));

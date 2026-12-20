@@ -3,7 +3,7 @@ import { afterEach, beforeAll, expect, test } from 'vitest';
 import { setAccessToken } from '@/lib/auth';
 import { preloadRoutes } from '@/testing/preload-routes';
 import { renderApp } from '@/testing/render-app';
-import { routes } from './router';
+import { routes } from '@/app/router';
 
 beforeAll(() => preloadRoutes(routes), 30_000);
 

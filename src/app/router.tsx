@@ -2,9 +2,9 @@ import { createBrowserRouter, type RouteObject } from 'react-router';
 import { ErrorScreen } from '@/components/layouts/error-screen/error-screen';
 import { LoadingScreen } from '@/components/layouts/loading-screen/loading-screen';
 import { paths } from '@/config/paths';
-import { AppLayout } from './app-layout';
-import { requireLogin, skipLoginWhenLoggedIn } from './auth-middleware';
-import { RootLayout } from './root-layout';
+import { AppLayout } from './layouts/app-layout';
+import { requireLogin, skipLoginWhenLoggedIn } from './session/auth-middleware';
+import { RootLayout } from './layouts/root-layout';
 
 // Each route file exports its page as `Component`, which is the name `lazy` looks for.
 export const routes: RouteObject[] = [

@@ -11,7 +11,7 @@ import {
 import { preloadRoutes } from '@/testing/preload-routes';
 import { renderApp } from '@/testing/render-app';
 import { logOut } from './log-out';
-import { routes } from './router';
+import { routes } from '@/app/router';
 import { listenForSessionExpiry } from './session-expiry';
 
 // These tests use the app's own query client, because that's the one `logOut` clears.

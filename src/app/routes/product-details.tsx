@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
-import { PageTitle } from '@/app/page-title';
-import { useListHref } from '@/app/use-list-href';
+import { PageTitle } from '@/components/layouts/page-title/page-title';
+import { useListHref } from '@/app/navigation/use-list-href';
 import { PageHeader } from '@/components/layouts/page-header/page-header';
 import { DeleteProduct } from '@/features/products/components/delete-product/delete-product';
 import { ProductDetails } from '@/features/products/components/product-details/product-details';

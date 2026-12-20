@@ -108,6 +108,11 @@ Why not the others:
 
 ### Proposed structure
 
+> **Note (2026-12-20):** `app/` had grown to 21 files side by side, so they're now grouped. `layouts/` has the frames around
+> the pages, `session/` has the login check, signing out and an expired session, and `navigation/` has the app's link and
+> the way back to the list. `provider.tsx`, `router.tsx` and `routes/` stay where they are, and the import rules don't
+> change. Older records name these files directly in `src/app/`.
+
 ```text
 src/
   main.tsx

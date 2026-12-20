@@ -1,4 +1,4 @@
-import { PageTitle } from '@/app/page-title';
+import { PageTitle } from '@/components/layouts/page-title/page-title';
 import { ButtonLink } from '@/components/ui/button-link/button-link';
 import { EmptyState } from '@/components/ui/empty-state/empty-state';
 import { paths } from '@/config/paths';

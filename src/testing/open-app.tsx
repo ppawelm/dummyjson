@@ -1,8 +1,8 @@
 import { act, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { onTestFinished, vi } from 'vitest';
-import { logOut } from '@/app/log-out';
-import { listenForSessionExpiry } from '@/app/session-expiry';
+import { logOut } from '@/app/session/log-out';
+import { listenForSessionExpiry } from '@/app/session/session-expiry';
 import type { ProductValues } from '@/features/products/model/product';
 import { setAccessToken } from '@/lib/auth';
 import { queryClient } from '@/lib/query-client';
