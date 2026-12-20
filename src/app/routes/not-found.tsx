@@ -1,12 +1,17 @@
-import { Link } from 'react-router';
+import { ButtonLink } from '@/components/ui/button-link/button-link';
+import { EmptyState } from '@/components/ui/empty-state/empty-state';
 import { paths } from '@/config/paths';
 
 export function Component() {
     return (
-        <main>
-            <h1>Page not found</h1>
-            <p>The page you are looking for does not exist or has moved.</p>
-            <Link to={paths.products}>Back to products</Link>
-        </main>
+        <EmptyState
+            code="404"
+            title="Page not found"
+            titleAs="h1"
+            description="We checked every shelf, but there is nothing at this address."
+            action={
+                <ButtonLink href={paths.products}>Go to products</ButtonLink>
+            }
+        />
     );
 }

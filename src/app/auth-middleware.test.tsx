@@ -42,6 +42,15 @@ test('a visitor without a token is sent to /login with the page to return to', a
     );
 });
 
+test.each(['/', '/products/new', '/products/1', '/products/1/edit'])(
+    '%s needs a login',
+    async (address) => {
+        const location = await open(address);
+        expect(location.pathname).toBe('/login');
+        expect(new URLSearchParams(location.search).get('from')).toBe(address);
+    },
+);
+
 test('a logged-in user reaches a private page', async () => {
     setAccessToken('t');
     expect((await open('/products/new')).pathname).toBe('/products/new');

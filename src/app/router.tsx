@@ -20,27 +20,32 @@ export const routes: RouteObject[] = [
             },
             {
                 Component: AppLayout,
-                middleware: [requireLogin],
                 children: [
                     {
-                        path: paths.products,
-                        lazy: () => import('./routes/products'),
+                        middleware: [requireLogin],
+                        children: [
+                            {
+                                path: paths.products,
+                                lazy: () => import('./routes/products'),
+                            },
+                            {
+                                path: paths.newProduct,
+                                lazy: () => import('./routes/new-product'),
+                            },
+                            {
+                                path: paths.productDetails,
+                                lazy: () => import('./routes/product-details'),
+                            },
+                            {
+                                path: paths.editProduct,
+                                lazy: () => import('./routes/edit-product'),
+                            },
+                        ],
                     },
-                    {
-                        path: paths.newProduct,
-                        lazy: () => import('./routes/new-product'),
-                    },
-                    {
-                        path: paths.productDetails,
-                        lazy: () => import('./routes/product-details'),
-                    },
-                    {
-                        path: paths.editProduct,
-                        lazy: () => import('./routes/edit-product'),
-                    },
+                    // Outside the login check, so nobody signs in only to learn that a page doesn't exist.
+                    { path: '*', lazy: () => import('./routes/not-found') },
                 ],
             },
-            { path: '*', lazy: () => import('./routes/not-found') },
         ],
     },
 ];
