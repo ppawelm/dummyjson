@@ -147,6 +147,7 @@ of handwritten code.
 - Good, because a product form with four fields and an image list worked in the trial: all its rules, the price as a number,
   and removing a row without losing the others.
 - Neutral, because `watch` can show old values with the React Compiler. The app doesn't use the compiler.
+  _Note (2026-12-20): it does now ([ADR 00017](00017-react-compiler.md)). The app doesn't use `watch`._
 - Bad, because it doesn't block double submits.
 
 ### C. Formik
