@@ -49,16 +49,10 @@ test('the list comes from the state, with its filters, sorting and page', () => 
     expect(form().restoredValues).toBeUndefined();
 });
 
+// `use-list-href.test.tsx` has the other cases.
 test.each([
     ['no state', undefined],
-    ['a state that is not an object', 'x'],
-    ['a state without from', { other: 1 }],
-    ['a from that is not text', { from: 5 }],
     ['another page of the app', { from: '/products/16' }],
-    ['the login page', { from: '/login?from=%2F' }],
-    ['another site', { from: 'https://evil.example/' }],
-    ['another site without a protocol', { from: '//evil.example/' }],
-    ['another site behind a dot', { from: '/.//evil.example/' }],
 ])('%s leads to /', (_, state) => {
     expect(open(state).form().listHref).toBe('/');
 });

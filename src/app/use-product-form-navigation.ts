@@ -1,8 +1,9 @@
 import { useLocation, useNavigate } from 'react-router';
 import * as z from 'zod';
 import { paths } from '@/config/paths';
-import { loginUrl, safeReturnPath } from '@/features/auth/model/return-path';
+import { loginUrl } from '@/features/auth/model/return-path';
 import type { ProductValues } from '@/features/products/model/product';
+import { useListHref } from './use-list-href';
 
 const valuesSchema: z.ZodType<ProductValues> = z.object({
     title: z.string(),
@@ -12,29 +13,22 @@ const valuesSchema: z.ZodType<ProductValues> = z.object({
     images: z.array(z.string()),
 });
 
-// React Router types the state as `any`, so it's checked here. A part with an unknown shape is ignored.
+// React Router types the state as `any`, so it's checked here. An unknown shape is ignored.
 const stateSchema = z
     .object({
-        from: z.string().nullable().catch(null),
         values: valuesSchema.optional().catch(undefined),
     })
-    .catch({ from: null, values: undefined });
-
-/** `from`, if it's the product list, also with filters, sorting and a page. Otherwise the plain list. */
-function toListHref(from: string | null): string {
-    const path = safeReturnPath(from, paths.products);
-    const { pathname } = new URL(path, window.location.origin);
-    return pathname === paths.products ? path : paths.products;
-}
+    .catch({ values: undefined });
 
 /**
- * Where a product form leads. The list to return to and the typed values are in the history entry's state, which
- * `RouterLink` and the functions below fill in (ADR 00016). The functions also work after the form is gone.
+ * Where a product form leads. The typed values are in the history entry's state, next to the list to return to, which
+ * `useListHref` reads. `RouterLink` stores only the list, also when the form is opened from the product's details, and
+ * the functions below store both (ADR 00016). The functions also work after the form is gone.
  */
 export function useProductFormNavigation() {
     const navigate = useNavigate();
-    const { from, values } = stateSchema.parse(useLocation().state);
-    const listHref = toListHref(from);
+    const listHref = useListHref();
+    const { values } = stateSchema.parse(useLocation().state);
 
     return {
         /** The list to return to, or `/`. */

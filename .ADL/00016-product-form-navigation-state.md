@@ -6,6 +6,10 @@ decision-makers: pawel
 
 # 00016. Where a product form keeps its way back to the list and the typed values
 
+> **Note (2026-12-20):** the product details page leads on to the form, so a link no longer always stores the page it's
+> on. A link on the list stores the list's address, as before. A link on any other page passes on the address that the
+> page received.
+
 ## Context and Problem Statement
 
 The product form has to lead back to the exact list the user came from, with its filters, sorting and page. The list keeps
