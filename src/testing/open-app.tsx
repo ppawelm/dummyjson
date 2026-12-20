@@ -87,7 +87,10 @@ export const formValues = () => ({
         .map((field) => field.value),
 });
 
-/** Types over the given fields of the product form. Only the first image can be changed. */
+/**
+ * Replaces the text in the given fields of the product form. Only the first image can be changed. Each text goes in at
+ * once, because every key renders the form. `product-form.test.tsx` types letter by letter.
+ */
 export async function fillForm(user: User, values: Partial<ProductValues>) {
     const texts = {
         Title: values.title,
@@ -97,8 +100,10 @@ export async function fillForm(user: User, values: Partial<ProductValues>) {
     };
     for (const [name, text] of Object.entries(texts)) {
         if (text !== undefined) {
-            await user.clear(textField(name));
-            await user.type(textField(name), text);
+            const field = textField(name);
+            // Also moves focus to the field, which is where the text is pasted.
+            await user.clear(field);
+            await user.paste(text);
         }
     }
     if (values.category !== undefined) {
