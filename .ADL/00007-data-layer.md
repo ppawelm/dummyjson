@@ -1,6 +1,6 @@
 ---
 status: accepted # proposed | accepted | rejected | deprecated | superseded by ADR-NNNNN
-date: 2026-12-20 # when the record was last updated
+date: 2026-12-19 # when the record was last updated
 decision-makers: pawel
 ---
 
@@ -356,11 +356,6 @@ can't:
   to a server page, whose rows and total would be wrong.
 - In every option, a page number past the end, for example after many deletions, is clamped to the last page, and the
   URL is replaced rather than pushed.
-
-> **Note (2026-12-20):** A form now loads the full list when it can be saved, not when it opens, so a form that's opened
-> and left sends no request for it. On the edit form that's after the first valid change. A form that opens again with
-> typed values loads it at once. After a save, the list shows its skeleton until the full list arrives. The delete dialog
-> still loads it on opening.
 
 The cost is real: three ways to load one screen, and a sort order that relies on behaviour DummyJSON doesn't document.
 A test recorded from the live API guards the sort order.

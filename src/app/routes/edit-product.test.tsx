@@ -28,7 +28,6 @@ const LIST_COUNT = 'Showing 11–20 of 27 products';
 const eggs = products.find(({ title }) => title === 'Eggs')!;
 const FORM = `/products/${eggs.id}/edit`;
 const API = `/auth/products/${eggs.id}`;
-const FULL_LIST = 'GET /auth/products?limit=0';
 
 const asTyped = ({ title, price, category, description, images }: Product) => ({
     title,
@@ -91,28 +90,6 @@ test('the form starts with the product', async () => {
     expect(await findPage()).toBeVisible();
     expect(app.url()).toBe(FORM);
     expect(formValues()).toEqual(asTyped(eggs));
-});
-
-test('the full list loads once, when the form can be saved', async () => {
-    const app = openApp(FORM);
-    await findForm();
-    await settle();
-    expect(app.requests(FULL_LIST)).toEqual([]);
-
-    await fillForm(app.user, change);
-    await settle();
-    expect(app.requests(FULL_LIST)).toHaveLength(1);
-});
-
-test('a form that opens with typed values loads the full list at once', async () => {
-    const app = openApp('/products/1');
-    await act(() =>
-        app.router.navigate(FORM, {
-            state: { from: LIST, values: { ...eggs, ...change } },
-        }),
-    );
-    await findForm();
-    await waitFor(() => expect(app.requests(FULL_LIST)).toHaveLength(1));
 });
 
 test('a product with facts is saved with the form fields only', async () => {
@@ -336,7 +313,10 @@ test.each(['abc', '1.5', '1e1', '%2016', '-1', '0', String(eggs.id)])(
         }
         await settle();
         expect(new Set(app.fake.requests)).toEqual(
-            new Set(['GET /auth/products/categories']),
+            new Set([
+                'GET /auth/products/categories',
+                'GET /auth/products?limit=0',
+            ]),
         );
     },
 );

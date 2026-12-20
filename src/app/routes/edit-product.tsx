@@ -33,7 +33,7 @@ function EditProduct() {
     // saves once, and the next form has its own.
     const oldTitle = useRef('');
     // These run when the request is answered, and the list is on screen by then.
-    const { mutate, prefetch, isSaving } = useUpdateProduct({
+    const { mutate, isSaving } = useUpdateProduct({
         onSuccess: ({ values }) => productFormToasts.updated(values.title),
         onError: (_error, { id, values }) =>
             productFormToasts.notUpdated(oldTitle.current, () =>
@@ -69,8 +69,6 @@ function EditProduct() {
                             mutate({ id, values });
                             goToList();
                         }}
-                        unsaved={restoredValues !== undefined}
-                        onReadyToSave={prefetch}
                         cancelHref={listHref}
                     />
                 )}

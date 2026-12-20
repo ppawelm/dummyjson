@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { useAddProductMutation } from '@/features/products/api/add-product-mutation';
 import { usePrefetchProducts } from '@/features/products/api/prefetch-products';
 import type { WriteCallbacks } from '@/features/products/api/write';
@@ -13,8 +13,8 @@ import {
 import { ALREADY_SAVING, saveChange } from './save-change';
 
 /**
- * Creates a product from the form's values. `prefetch()` loads the full list in the background, so the new product shows
- * in the right place at once. Call it when the form can be saved.
+ * Creates a product from the form's values. The full list is loaded in the background when the form opens, so the new
+ * product shows in the right place at once.
  *
  * Every create takes a new id, so the per-product lock can't catch a double click. While one create from this form is
  * in flight, another is refused. The ref is set synchronously, because `isPending` updates too late for a call in the
@@ -24,8 +24,9 @@ export function useCreateProduct(
     callbacks: WriteCallbacks<ProductValues> = {},
 ) {
     const prefetch = usePrefetchProducts();
+    useEffect(prefetch, [prefetch]);
     const creating = useRef(false);
-    const mutation = useAddProductMutation(
+    return useAddProductMutation(
         async (send, values) => {
             if (creating.current) {
                 throw new Error(ALREADY_SAVING);
@@ -47,5 +48,4 @@ export function useCreateProduct(
         },
         { ...callbacks, getSessionId },
     );
-    return { ...mutation, prefetch };
 }
