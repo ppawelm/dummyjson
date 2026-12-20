@@ -1,12 +1,6 @@
 import type { ProductSort } from './filter-form';
+import { parsePrice } from './price';
 import { PAGE_SIZE, PAGE_SIZES, type ProductFilters } from './product-filters';
-
-/** Digits with at most one `.`. The price must also be written back that way, so `1e+21` and `Infinity` are out. */
-function parsePrice(text: string): number | undefined {
-    const isPrice = (value: string) => /^(\d+\.?\d*|\.\d+)$/.test(value);
-    const price = Number(text);
-    return isPrice(text) && isPrice(String(price)) ? price : undefined;
-}
 
 function isReversed(minPrice?: number, maxPrice?: number): boolean {
     return (
