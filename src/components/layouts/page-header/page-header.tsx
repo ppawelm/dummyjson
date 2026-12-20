@@ -18,7 +18,8 @@ export function PageHeader({ title, back, action }: PageHeaderProps) {
             {back && (
                 <TextLink
                     href={back.to}
-                    className="flex w-fit items-center gap-1 py-1 text-label"
+                    // The padding makes it easier to tap, and the margin keeps it from moving the title.
+                    className="-my-1 flex w-fit items-center gap-1 py-1 text-label"
                 >
                     <ChevronLeftIcon aria-hidden className="size-4" />
                     {back.label}
