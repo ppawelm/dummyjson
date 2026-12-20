@@ -5,8 +5,44 @@ import { toast, Toaster } from '@/components/ui/toast/toast';
 
 beforeEach(() => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
-    render(<Toaster />);
+    vi.stubGlobal('ResizeObserver', FakeResizeObserver);
+    render(
+        <Toaster>
+            <p>The page</p>
+        </Toaster>,
+    );
 });
+
+// jsdom has no layout. `setToastsHeight` gives the open toasts a height, and reports it as a browser does.
+const observers = new Set<FakeResizeObserver>();
+
+class FakeResizeObserver {
+    private readonly callback: () => void;
+    constructor(callback: () => void) {
+        this.callback = callback;
+        observers.add(this);
+    }
+    observe() {
+        this.callback();
+    }
+    unobserve() {}
+    disconnect() {
+        observers.delete(this);
+    }
+    report() {
+        this.callback();
+    }
+}
+
+function setToastsHeight(height: number) {
+    vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(
+        height,
+    );
+    act(() => observers.forEach((observer) => observer.report()));
+}
+
+/** The empty block after the page, or `null`. */
+const roomAfterPage = () => screen.getByText('The page').nextElementSibling;
 
 // jsdom has no animations, so a closing toast is removed at once. This makes it fade for 200 ms, as in a browser.
 function fadeOutFor200ms() {
@@ -25,6 +61,8 @@ afterEach(() => {
     Reflect.deleteProperty(Element.prototype, 'getAnimations');
     act(() => toast.closeAll());
     vi.useRealTimers();
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
 });
 
 // A high-priority toast is aria-hidden until it has focus: a live region announces it. So the queries ask for hidden elements.
@@ -150,4 +188,46 @@ test('a keyboard user reaches the button and presses it with Enter', async () =>
     }
     await user.keyboard('{Enter}');
     expect(onClick).toHaveBeenCalledTimes(1);
+});
+
+test('the page has room at its end, as high as the toasts, while one with a button is open', async () => {
+    expect(roomAfterPage()).toBeNull();
+    showWithAction();
+    setToastsHeight(170);
+    expect(roomAfterPage()).toHaveStyle({ height: '170px' });
+    expect(roomAfterPage()).toHaveAttribute('aria-hidden', 'true');
+    expect(roomAfterPage()).toBeEmptyDOMElement();
+
+    showWithAction();
+    setToastsHeight(348);
+    expect(roomAfterPage()).toHaveStyle({ height: '348px' });
+
+    act(() => toast.closeAll());
+    await act(async () => {
+        await vi.advanceTimersByTimeAsync(1000);
+    });
+    expect(roomAfterPage()).toBeNull();
+});
+
+test('a toast that goes after 4 seconds makes no room', () => {
+    act(() => {
+        toast.success({ title: 'Saved' });
+        toast.error({ title: 'Product not deleted' });
+    });
+    setToastsHeight(120);
+    expect(roomAfterPage()).toBeNull();
+});
+
+test('a toast with a button makes no room while newer toasts hide it', async () => {
+    showWithAction();
+    act(() => {
+        toast.success({ title: 'First' });
+        toast.success({ title: 'Second' });
+        toast.success({ title: 'Third' });
+    });
+    expect(roomAfterPage()).toBeNull();
+    await act(async () => {
+        await vi.advanceTimersByTimeAsync(5000);
+    });
+    expect(roomAfterPage()).not.toBeNull();
 });

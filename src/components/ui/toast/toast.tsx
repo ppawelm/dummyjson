@@ -1,5 +1,5 @@
 import { Toast as ToastPrimitive } from '@base-ui/react/toast';
-import type { ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button/button';
 import {
     CloseIcon,
@@ -104,15 +104,49 @@ function ToastList() {
 }
 
 /**
+ * Empty room after the page while a toast with a button is open, as high as all open toasts. Such a toast stays, so
+ * without the room it would cover the last controls of the page for good. With it, they can be scrolled clear.
+ */
+function RoomForToasts({ viewport }: { viewport: HTMLElement | null }) {
+    const { toasts } = ToastPrimitive.useToastManager();
+    const [height, setHeight] = useState(0);
+
+    useEffect(() => {
+        if (!viewport) {
+            return;
+        }
+        const observer = new ResizeObserver(() =>
+            setHeight(viewport.offsetHeight),
+        );
+        observer.observe(viewport);
+        return () => observer.disconnect();
+    }, [viewport]);
+
+    // A limited toast is hidden, because there are three newer ones.
+    if (!toasts.some((item) => item.actionProps && !item.limited)) {
+        return null;
+    }
+    // The padding is the toasts' distance from the bottom of the window.
+    return <div aria-hidden className="box-content pb-4" style={{ height }} />;
+}
+
+/**
  * Goes around the app once, and shows its toasts. They close after 4 seconds, but wait while hovered or focused. A
- * toast with a button stays until it is closed.
+ * toast with a button stays until it is closed. Until then, the page has room at its end, so its last controls can be
+ * scrolled clear of the toasts.
  */
 function Toaster({ children }: { children?: ReactNode }) {
+    const [viewport, setViewport] = useState<HTMLElement | null>(null);
+
     return (
         <ToastPrimitive.Provider toastManager={manager} timeout={4000}>
             {children}
+            <RoomForToasts viewport={viewport} />
             <ToastPrimitive.Portal>
-                <ToastPrimitive.Viewport className="fixed inset-x-4 bottom-4 z-50 flex flex-col gap-2 md:left-auto md:w-90">
+                <ToastPrimitive.Viewport
+                    ref={setViewport}
+                    className="fixed inset-x-4 bottom-4 z-50 flex flex-col gap-2 md:left-auto md:w-90"
+                >
                     <ToastList />
                 </ToastPrimitive.Viewport>
             </ToastPrimitive.Portal>

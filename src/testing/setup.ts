@@ -6,6 +6,13 @@ import { installMatchMedia, resetViewport } from '@/testing/viewport';
 
 installMatchMedia();
 
+// jsdom has no layout, so nothing ever changes size.
+window.ResizeObserver = class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+};
+
 // jsdom can't scroll, and prints an error when the router does it on a navigation.
 window.scrollTo = () => {};
 
