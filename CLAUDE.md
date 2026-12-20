@@ -21,7 +21,8 @@ The import rules are enforced by `eslint.boundaries.js` ([ADR 00003](.ADL/00003-
 wrong import. The reasons for each choice are in the ADRs in `.ADL/`.
 
 - `src/app`: the entry providers, `router.tsx`, the layouts, the sign-out and session-expiry logic, and `routes/`, one lazy
-  page file per route. Only `router.tsx` imports route files, and only with `import()`.
+  page file per route. Only `router.tsx` imports route files, and only with `import()`. Each page names its browser tab
+  with `PageTitle`.
 - `src/features/<name>/`: `api/` (TanStack Query calls to the server), `hooks/` (the feature's public face), `model/`
   (plain TypeScript, no npm imports), `components/`, and `stores/` (products only). A feature may not import another
   feature, and pages and components use `hooks/`, never `api/` or `stores/`.
@@ -33,9 +34,10 @@ Data flow: a feature's `api/` fetches through `src/lib/api-client`, its `hooks/`
 local changes (`stores/`) using the pure functions in `model/`, and routes and components read only the hooks.
 
 Status: the shared components, auth (the token, route guards, session expiry), the login page, the products data layer
-(queries, filtering, local changes, writes), the products page (filters in the URL, the list, deleting) and the product
-form (new product and edit product) are built. The product details page in `src/app/routes` is still a placeholder that
-renders only a heading, the 404 page and the error screen have no styling, and there is no `e2e/` folder yet.
+(queries, filtering, local changes, writes), the products page (filters in the URL, the list, deleting), the product form
+(new product and edit product) and the 404 page are built. The product details page in `src/app/routes` is still a
+placeholder that renders only a heading, the error screen and the loading screen have no styling, and there is no `e2e/`
+folder yet.
 
 ## Fixed requirements from the brief
 
@@ -109,6 +111,8 @@ may not open for everyone. Pages:
   at desktop and phone size, and its default state at 768 px
 - [Product form (draft)](https://www.figma.com/design/RzpYL4s3ZIFirMr1mCqTjc?node-id=259-2): the new and edit pages in 12
   states, at desktop and phone size, and the edit form at 768 px
+- [Not found (draft)](https://www.figma.com/design/RzpYL4s3ZIFirMr1mCqTjc?node-id=277-5149): the 404 page, signed in and
+  signed out, at desktop and phone size
 - [Sketches (draft)](https://www.figma.com/design/RzpYL4s3ZIFirMr1mCqTjc?node-id=0-1): page wireframes
 - [Architecture (draft)](https://www.figma.com/design/RzpYL4s3ZIFirMr1mCqTjc?node-id=16-2): the options in ADR 00002
 

@@ -121,6 +121,9 @@ Applied with the answers above:
 >   not-found page sit outside `AppLayout`, and they need client-side links too. Where this record says
 >   `app-layout.tsx`, read `root-layout.tsx`.
 
+> **Note (2026-12-20):** the not-found page is now inside `AppLayout`, for its header. The provider stays in
+> `app/root-layout.tsx`, because login is still outside `AppLayout`.
+
 ### Consequences
 
 - Good, because `components/ui` depends only on React, Base UI and styling, and lint keeps it that way.
