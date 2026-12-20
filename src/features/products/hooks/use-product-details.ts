@@ -71,15 +71,14 @@ export function useProductDetails(id: number): ProductDetailsResult {
     }
     if (change?.kind === 'edited') {
         const noFacts = split === undefined;
-        const fetching = query.isFetching;
         return {
             product: withSaving({ ...change.product, status: 'edited' }),
             isPending: false,
             notFound: false,
             error: null,
             facts: split?.facts,
-            factsPending: noFacts && (query.isPending || fetching),
-            factsFailed: noFacts && query.isError && !fetching,
+            factsPending: noFacts && query.isPending,
+            factsFailed: noFacts && query.isError,
             refetch: () => void query.refetch(),
         };
     }

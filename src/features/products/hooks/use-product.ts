@@ -1,7 +1,6 @@
 import { ApiError } from '@/lib/api-error';
 import { useProductQuery } from '@/features/products/api/product-query';
 import type { Product } from '@/features/products/model/product';
-import type { ProductFacts } from '@/features/products/model/product-facts';
 import { isServerProductId } from '@/features/products/model/product-id';
 import { useLocalChange } from '@/features/products/stores/local-changes-store';
 
@@ -25,7 +24,7 @@ export const isNotFound = (error: Error | null) =>
  * One product, from the local changes store when it has an entry, otherwise from DummyJSON. A created id that isn't in
  * the store, for example after a page refresh, is not found without a request.
  */
-export function useProduct(id: number): ProductResult<Product & ProductFacts> {
+export function useProduct(id: number): ProductResult {
     const change = useLocalChange(id);
     const isServerId = isServerProductId(id);
     const query = useProductQuery(id, change === undefined && isServerId);

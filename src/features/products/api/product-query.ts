@@ -5,8 +5,9 @@ import type { ProductFacts } from '@/features/products/model/product-facts';
 import { productKeys } from './query-keys';
 
 /**
- * One product from DummyJSON, with its facts. `enabled: false` sends no request, for ids the caller already knows locally. It isn't
- * passed on as `enabled`, because that would replace the query client's own rule: no requests after logging out.
+ * One product from DummyJSON, with its facts. `enabled: false` sends no request, for ids the caller already knows
+ * locally. It isn't passed on as `enabled`, because that would replace the query client's own rule: no requests after
+ * logging out.
  */
 export function useProductQuery(id: number, enabled: boolean) {
     return useQuery({

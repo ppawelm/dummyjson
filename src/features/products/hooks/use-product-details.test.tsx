@@ -1,5 +1,6 @@
 import { act, cleanup, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { productKeys } from '@/features/products/api/query-keys';
 import { setAccessToken } from '@/lib/auth';
 import {
     finishSaving,
@@ -129,17 +130,70 @@ test.each([500, 404])(
 
 test('a failed background refetch keeps the facts', async () => {
     recordChange(2, { kind: 'edited', product: edited });
-    const { result } = renderHookWithQuery(() => useProductDetails(2));
+    const { result, client } = renderHookWithQuery(() => useProductDetails(2));
     await waitFor(() => expect(result.current.facts).toBeDefined());
     for (let i = 0; i < 3; i++) {
         fake.failNext('GET', '/auth/products/2', 500);
     }
+    const answer = fake.hold('GET', '/auth/products/2');
     act(() => result.current.refetch());
     await waitFor(() => expect(fake.requests).toHaveLength(2));
-    await settle();
-    expect(result.current.facts).toEqual(FACTS);
-    expect(result.current.factsFailed).toBe(false);
+    expect(result.current).toMatchObject({
+        facts: FACTS,
+        factsPending: false,
+        factsFailed: false,
+    });
+    act(() => answer());
+    await waitFor(() =>
+        expect(client.getQueryState(productKeys.detail(2))?.status).toBe(
+            'error',
+        ),
+    );
+    expect(result.current).toMatchObject({
+        facts: FACTS,
+        factsPending: false,
+        factsFailed: false,
+    });
 });
+
+test('an edit that is undone while the facts load shows the product when they arrive', async () => {
+    recordChange(2, { kind: 'edited', product: edited });
+    const answer = fake.hold('GET', '/auth/products/2');
+    const { result } = renderHookWithQuery(() => useProductDetails(2));
+    await waitFor(() => expect(fake.requests).toHaveLength(1));
+    act(() => recordChange(2, null));
+    expect(result.current).toMatchObject({ isPending: true, notFound: false });
+    expect(result.current.product).toBeUndefined();
+    act(() => answer());
+    await waitFor(() => expect(result.current.product).toEqual(products[1]));
+    expect(result.current.facts).toEqual(FACTS);
+    expect(fake.requests).toEqual(['GET /auth/products/2']);
+});
+
+test.each([
+    [500, 3],
+    [404, 1],
+])(
+    'an edit that is undone after the facts failed with %s shows the error, and refetch loads the product',
+    async (status, tries) => {
+        for (let i = 0; i < tries; i++) {
+            fake.failNext('GET', '/auth/products/2', status);
+        }
+        recordChange(2, { kind: 'edited', product: edited });
+        const { result } = renderHookWithQuery(() => useProductDetails(2));
+        await waitFor(() => expect(result.current.factsFailed).toBe(true));
+        act(() => recordChange(2, null));
+        expect(result.current.product).toBeUndefined();
+        expect(result.current.notFound).toBe(status === 404);
+        expect(result.current.error).not.toBeNull();
+
+        act(() => result.current.refetch());
+        await waitFor(() =>
+            expect(result.current.product).toEqual(products[1]),
+        );
+        expect(result.current.error).toBeNull();
+    },
+);
 
 test('a created product has no facts and sends no request', async () => {
     recordChange(-1, { kind: 'created', product: { ...edited, id: -1 } });
