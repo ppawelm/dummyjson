@@ -124,6 +124,8 @@ The toast for a failed update names the product as the list shows it, so with it
 - **Created products** (negative ids) are edited without a request.
 - **The session expires during a save:** the login page shows its own message and no toast shows. After signing in, the form opens
   with the typed values. Without this, the user would land on the list, because the app had already gone there. ‡
+- **Room for a toast that stays:** while a toast with a button is open, the page has room at its end, as high as the open
+  toasts plus their distance from the edge, so the last controls can be scrolled clear of them. It goes when they close. ‡
 - **Signing out** closes the toasts, so nobody can reopen the form of someone who left. ‡
 - **The form is filled once.** A background refetch doesn't change it. If that refetch fails, the form stays.
 - **A category that isn't in the list,** or whose name isn't loaded, is shown by its code and can be kept.
@@ -148,15 +150,17 @@ The questions that the skill would have asked, each with the options and the cho
 
 ## Component changes
 
-| Component                            | Change                                                                                                      |
-| ------------------------------------ | ----------------------------------------------------------------------------------------------------------- |
-| `Toast`                              | An optional action button under the text. With one, the toast stays until it's closed                       |
-| `Input`                              | Code only: text that doesn't fit ends in "…", as `Select` does                                              |
-| `ImageUrlRow`                        | Can be focused and is required. The preview waits for a full address. In Figma: empty and invalid rows      |
-| `ProductTable`, `ProductCard`        | "Edit" and "Delete" are blocked while the product is being saved                                            |
-| `ProductForm`, `ProductFormSkeleton` | New, in `features/products`                                                                                 |
-| `ProductLoader`                      | New, in `features/products`: the product, or the loading, not loaded or not found state. No look of its own |
-| `RouterLink`                         | Adds the page it's on to the history state (ADR 00016)                                                      |
+| Component                            | Change                                                                                                                         |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
+| `Toast`                              | An optional action button under the text. With one, the toast stays until it's closed, and the page has room for it at its end |
+| `Input`                              | Code only: text that doesn't fit ends in "…", as `Select` does                                                                 |
+| `ImageUrlRow`                        | Can be focused and is required. The preview waits for a full address. In Figma: empty and invalid rows                         |
+| `ProductTable`, `ProductCard`        | "Edit" and "Delete" are blocked while the product is being saved                                                               |
+| `ProductActions`                     | New, code only: the two buttons that the table and the card share. Not a component of its own in Figma                         |
+| `PageHeader`                         | Fixed: the back link's tap area no longer moves the title                                                                      |
+| `ProductForm`, `ProductFormSkeleton` | New, in `features/products`                                                                                                    |
+| `ProductLoader`                      | New, in `features/products`: the product, or the loading, not loaded or not found state. No look of its own                    |
+| `RouterLink`                         | Adds the page it's on to the history state (ADR 00016)                                                                         |
 
 `ProductForm` and `ProductLoader` get everything through props, so their stories need no requests.
 
