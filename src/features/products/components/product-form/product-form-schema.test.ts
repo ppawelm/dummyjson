@@ -121,13 +121,29 @@ test('a blank extra image is an error on its own row', () => {
     ]);
 });
 
-test.each(products.map((product) => [product.title, product] as const))(
-    '%s passes unchanged',
-    (_, { title, price, category, description, images }) => {
-        const values = { title, price, category, description, images };
-        expect(productFormSchema.parse(toFormValues(values))).toEqual(values);
-    },
-);
+test('every product of the API passes unchanged', () => {
+    const values = products.map(
+        ({ title, price, category, description, images }) => ({
+            title,
+            price,
+            category,
+            description,
+            images,
+        }),
+    );
+    const results = values.map((product) => {
+        const result = productFormSchema.safeParse(toFormValues(product));
+        // The title says which product failed.
+        return (
+            result.data ?? {
+                title: product.title,
+                problems: result.error?.issues.map(({ message }) => message),
+            }
+        );
+    });
+    expect(values).toHaveLength(194);
+    expect(results).toEqual(values);
+});
 
 test('a product without images gets one empty row', () => {
     expect(

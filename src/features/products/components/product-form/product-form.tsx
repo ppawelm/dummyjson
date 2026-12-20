@@ -1,5 +1,11 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useId, useRef, useState, type FormEvent } from 'react';
+import {
+    useId,
+    useRef,
+    useState,
+    type FormEvent,
+    type KeyboardEvent,
+} from 'react';
 import {
     useController,
     useFieldArray,
@@ -35,7 +41,10 @@ type ProductFormProps = {
     savingLabel: string;
     /** The product is still being saved from before, so it can't be saved now. */
     saving?: boolean;
-    /** Called at most once, with checked values. */
+    /**
+     * Called at most once, with checked values. `saving` going back to false doesn't change that: to save again, give
+     * the form a new `key`.
+     */
     onSubmit: (values: ProductValues) => void;
     cancelHref: string;
 };
@@ -79,6 +88,7 @@ export function ProductForm({
         control,
         name: 'category',
     });
+    const categorySelect = useRef<HTMLSelectElement>(null);
     const images = useFieldArray({ control, name: 'images' });
 
     // Checked again after validation, because validation is asynchronous and a second submit can get through the
@@ -102,9 +112,21 @@ export function ProductForm({
         void handleSubmit(save)(event);
     }
 
+    // Enter held on "Remove image" goes on in the address field that gets focus, and would save the form there.
+    function ignoreHeldEnter(event: KeyboardEvent<HTMLFormElement>) {
+        if (
+            event.key === 'Enter' &&
+            event.repeat &&
+            event.target instanceof HTMLInputElement
+        ) {
+            event.preventDefault();
+        }
+    }
+
     function retryCategories() {
-        // The button disappears as soon as the retry starts, so focus moves first.
-        setFocus('category');
+        // The button disappears as soon as the retry starts, so focus moves first. The library's `setFocus` would move
+        // it only after the retry.
+        categorySelect.current?.focus();
         onRetryCategories?.();
     }
 
@@ -121,7 +143,12 @@ export function ProductForm({
     }
 
     return (
-        <form noValidate onSubmit={submit} className="flex flex-col gap-6">
+        <form
+            noValidate
+            onSubmit={submit}
+            onKeyDown={ignoreHeldEnter}
+            className="flex flex-col gap-6"
+        >
             {/* ProductFormSkeleton has the same layout. */}
             <div className="grid gap-4 md:grid-cols-2 md:gap-x-6">
                 <Field label="Title" required error={errors.title?.message}>
@@ -154,6 +181,10 @@ export function ProductForm({
                         >
                             <Select
                                 {...categoryField}
+                                ref={(select) => {
+                                    categoryField.ref(select);
+                                    categorySelect.current = select;
+                                }}
                                 placeholder={
                                     categoriesPending
                                         ? 'Loading categories…'

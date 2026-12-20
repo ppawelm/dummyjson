@@ -192,6 +192,28 @@ test('Enter in a field submits the form', async () => {
     await waitFor(() => expect(onSubmit).toHaveBeenCalledOnce());
 });
 
+test('Enter held on "Remove image" does not save the form', async () => {
+    const { onSubmit } = renderForm({ initialValues: threeImages });
+    screen.getByRole('button', { name: 'Remove image 2' }).focus();
+    await userEvent.keyboard('{Enter>9/}');
+    // The key goes on in the address field that got focus.
+    expect(image(2)).toHaveFocus();
+    await settle();
+    expect(images()).toHaveLength(2);
+    expect(onSubmit).not.toHaveBeenCalled();
+
+    await userEvent.keyboard('{Enter}');
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledOnce());
+});
+
+test('Enter makes new lines in the description, also when held', async () => {
+    const { onSubmit } = renderForm({ initialValues: apple });
+    await userEvent.type(description(), '{Enter}Sweet.{Enter>3/}');
+    expect(description()).toHaveValue('Fresh and crisp.\nSweet.\n\n\n');
+    await settle();
+    expect(onSubmit).not.toHaveBeenCalled();
+});
+
 test('a double submit in one tick calls onSubmit once', async () => {
     const { onSubmit } = renderForm({ initialValues: apple });
     submitButton().focus();
@@ -416,7 +438,10 @@ test('without a failure, there is no hint and no "Try again"', () => {
 });
 
 test('"Try again" focuses the category and loads the list again', async () => {
-    const onRetryCategories = vi.fn();
+    let focusedAtRetry: Element | null = null;
+    const onRetryCategories = vi.fn(() => {
+        focusedAtRetry = document.activeElement;
+    });
     const { onSubmit } = renderForm({
         categories: [],
         categoriesFailed: true,
@@ -426,8 +451,10 @@ test('"Try again" focuses the category and loads the list again', async () => {
         'Could not load the categories.',
     );
     await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
-    expect(category()).toHaveFocus();
     expect(onRetryCategories).toHaveBeenCalledOnce();
+    // Before the retry, because the button may be gone right after it.
+    expect(focusedAtRetry).toBe(category());
+    expect(category()).toHaveFocus();
     expect(onSubmit).not.toHaveBeenCalled();
     expect(title()).toBeValid();
 });
