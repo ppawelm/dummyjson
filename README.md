@@ -222,8 +222,8 @@ DummyJSON accepts creates, edits and deletes but doesn't save them. The app keep
   failed. After a failed create or edit, it has a "Try again" button (see "Product form"). Signing out closes the toasts,
   and no new one shows after it.
 - After the first change, the list needs every product, except during a title search (see "How the list loads"). They
-  start loading when the delete dialog or the product form opens, so they're usually ready by the time you confirm or
-  save.
+  start loading when the delete dialog opens, or when the product form can be saved, so they're usually ready by the time
+  you confirm or save. Until they are, the list shows its loading state after a save.
 - Created products get ids -1, -2 and so on. Editing or deleting one changes it locally and sends no request, because
   DummyJSON doesn't know it.
 - With no sort chosen, products created in this session come first, newest first.

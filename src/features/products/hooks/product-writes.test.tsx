@@ -621,19 +621,34 @@ test('useUpdateProduct reports isSaving while its write runs', async () => {
     expect(result.current.isSaving(1)).toBe(false);
 });
 
-test('a write hook prefetches the full list once on mount', async () => {
-    renderHookWithQuery(() => useCreateProduct());
-    await settle();
-    expect(fake.requests).toEqual(['GET /auth/products?limit=0']);
-});
+test.each([
+    ['useCreateProduct', () => useCreateProduct().prefetch],
+    ['useUpdateProduct', () => useUpdateProduct().prefetch],
+])(
+    '%s loads the full list only when asked, and once while it is fresh',
+    async (_, usePrefetch) => {
+        const { result } = renderHookWithQuery(usePrefetch);
+        await settle();
+        expect(fake.requests).toEqual([]);
 
-test('the prefetch on mount sends nothing when the full list is fresh', async () => {
+        act(() => result.current());
+        await settle();
+        act(() => result.current());
+        await settle();
+        expect(fake.requests).toEqual(['GET /auth/products?limit=0']);
+    },
+);
+
+test('prefetch sends nothing when the full list is fresh', async () => {
     const filters: ProductFilters = { page: 1, minPrice: 10 };
     const list = renderHookWithQuery(() => useProducts(filters));
     await waitFor(() => expect(list.result.current.data).toBeDefined());
     const before = fake.requests.length;
 
-    renderHookWithQuery(() => useUpdateProduct(), { client: list.client });
+    const { result } = renderHookWithQuery(() => useUpdateProduct(), {
+        client: list.client,
+    });
+    act(() => result.current.prefetch());
     await settle();
     expect(fake.requests).toHaveLength(before);
 });

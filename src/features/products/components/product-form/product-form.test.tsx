@@ -491,3 +491,84 @@ test('phones show a keyboard with digits for the price', () => {
     renderForm();
     expect(price()).toHaveAttribute('inputmode', 'decimal');
 });
+
+test('a new form is ready once, when its last required field is right', async () => {
+    const ready = vi.fn();
+    const { onSubmit } = renderForm({ onReadyToSave: ready });
+    await userEvent.type(title(), 'A');
+    await userEvent.type(price(), '2');
+    await userEvent.type(image(1), 'https://e.com/a');
+    await settle();
+    expect(ready).not.toHaveBeenCalled();
+    for (const field of [title(), price(), category(), image(1)]) {
+        expect(field).toBeValid();
+    }
+
+    await userEvent.selectOptions(category(), 'beauty');
+    expect(ready).toHaveBeenCalledTimes(1);
+
+    await userEvent.clear(title());
+    await userEvent.type(title(), 'B');
+    await settle();
+    expect(ready).toHaveBeenCalledTimes(1);
+    expect(onSubmit).not.toHaveBeenCalled();
+});
+
+test('an untouched edit form is not ready', async () => {
+    const ready = vi.fn();
+    const { update } = renderForm({
+        initialValues: apple,
+        onReadyToSave: ready,
+    });
+    update({ saving: true });
+    update({ saving: false, categories: [] });
+    await userEvent.click(title());
+    await userEvent.tab();
+    await settle();
+    expect(ready).not.toHaveBeenCalled();
+});
+
+test.each<[string, ProductValues, () => Promise<void>]>([
+    ['the title', apple, () => userEvent.type(title(), 's')],
+    [
+        'the category',
+        apple,
+        () => userEvent.selectOptions(category(), 'beauty'),
+    ],
+    ['the images', threeImages, () => removeImage(2)],
+])('changing %s makes an edit form ready', async (_, initialValues, change) => {
+    const ready = vi.fn();
+    renderForm({ initialValues, onReadyToSave: ready });
+    await change();
+    await settle();
+    expect(ready).toHaveBeenCalledTimes(1);
+});
+
+test('an edit form is not ready while a change is wrong', async () => {
+    const ready = vi.fn();
+    renderForm({ initialValues: apple, onReadyToSave: ready });
+    await userEvent.clear(title());
+    await settle();
+    expect(ready).not.toHaveBeenCalled();
+    expect(title()).toBeValid();
+
+    await userEvent.type(title(), 'x');
+    expect(ready).toHaveBeenCalledTimes(1);
+});
+
+test('an empty image row does not make an edit form ready', async () => {
+    const ready = vi.fn();
+    renderForm({ initialValues: apple, onReadyToSave: ready });
+    await addImage();
+    await settle();
+    expect(ready).not.toHaveBeenCalled();
+});
+
+test('a form with unsaved values is ready at once', async () => {
+    const ready = vi.fn();
+    renderForm({ initialValues: apple, unsaved: true, onReadyToSave: ready });
+    expect(ready).toHaveBeenCalledTimes(1);
+    await userEvent.type(title(), 's');
+    await settle();
+    expect(ready).toHaveBeenCalledTimes(1);
+});

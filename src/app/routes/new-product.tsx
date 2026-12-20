@@ -19,7 +19,7 @@ function NewProduct() {
         useProductFormNavigation();
     const { categories = [], isPending, error, refetch } = useCategories();
     // These run when the request is answered, and the list is on screen by then.
-    const { mutate } = useCreateProduct({
+    const { mutate, prefetch } = useCreateProduct({
         onSuccess: ({ title }) => productFormToasts.created(title),
         onError: (_error, values) =>
             productFormToasts.notCreated(values.title, () =>
@@ -47,6 +47,8 @@ function NewProduct() {
                     mutate(values);
                     goToList();
                 }}
+                unsaved={restoredValues !== undefined}
+                onReadyToSave={prefetch}
                 cancelHref={listHref}
             />
         </>

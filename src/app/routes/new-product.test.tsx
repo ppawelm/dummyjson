@@ -21,6 +21,7 @@ const LIST_COUNT = 'Showing 11–20 of 27 products';
 const COUNT_AFTER_CREATE = 'Showing 11–20 of 28 products';
 const FORM = '/products/new';
 const ADD = '/auth/products/add';
+const FULL_LIST = 'GET /auth/products?limit=0';
 
 const bananaBread: ProductValues = {
     title: 'Banana Bread',
@@ -94,6 +95,32 @@ test('a new product is in the list before the answer, and a toast confirms it', 
     expect(app.url()).toBe(LIST);
     await app.goBack();
     expect(app.url()).toBe('/products/1');
+});
+
+test('the full list loads once, when the form can be saved', async () => {
+    const app = openApp(FORM);
+    await findForm();
+    await fillForm(app.user, { ...bananaBread, category: undefined });
+    await settle();
+    expect(app.requests(FULL_LIST)).toEqual([]);
+
+    await fillForm(app.user, { category: bananaBread.category });
+    await waitFor(() => expect(app.requests(FULL_LIST)).toHaveLength(1));
+
+    await fillForm(app.user, { title: 'Carrot Cake' });
+    await settle();
+    expect(app.requests(FULL_LIST)).toHaveLength(1);
+});
+
+test('a form that opens with typed values loads the full list at once', async () => {
+    const app = openApp('/products/1');
+    await act(() =>
+        app.router.navigate(FORM, {
+            state: { from: LIST, values: bananaBread },
+        }),
+    );
+    await findForm();
+    await waitFor(() => expect(app.requests(FULL_LIST)).toHaveLength(1));
 });
 
 test('two presses send one request', async () => {
@@ -197,7 +224,8 @@ test.each([
     'a create that ends with %s: after signing in, the form has what was typed',
     async (_, status, listFirst) => {
         const fake = createFakeDummyJson();
-        // The form loads the full list in the background, and the list page waits for the same request.
+        // The form loads the full list in the background once it can be saved, and the list page waits for the same
+        // request.
         const answerList = fake.hold('GET', '/auth/products?limit=0');
         const app = openApp('/products/1', fake);
         await act(() => app.router.navigate(FORM, { state: { from: LIST } }));

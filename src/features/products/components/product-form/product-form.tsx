@@ -1,5 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
+    useEffect,
+    useEffectEvent,
     useId,
     useRef,
     useState,
@@ -46,6 +48,10 @@ type ProductFormProps = {
      * the form a new `key`.
      */
     onSubmit: (values: ProductValues) => void;
+    /** The initial values were typed before and not saved, so they already count as a change. */
+    unsaved?: boolean;
+    /** Called once, the first time a change leaves every field valid. With `unsaved`, that can be at once. */
+    onReadyToSave?: () => void;
     cancelHref: string;
 };
 
@@ -60,6 +66,8 @@ export function ProductForm({
     savingLabel,
     saving = false,
     onSubmit,
+    unsaved = false,
+    onReadyToSave,
     cancelHref,
 }: ProductFormProps) {
     const {
@@ -68,6 +76,8 @@ export function ProductForm({
         handleSubmit,
         setFocus,
         setValue,
+        getValues,
+        subscribe,
         formState: { errors, defaultValues, isSubmitted },
     } = useForm({
         resolver: zodResolver(productFormSchema),
@@ -90,6 +100,35 @@ export function ProductForm({
     });
     const categorySelect = useRef<HTMLSelectElement>(null);
     const images = useFieldArray({ control, name: 'images' });
+
+    const isReported = useRef(false);
+    // True when there is nothing left to wait for.
+    const reportIfReady = useEffectEvent((values: unknown) => {
+        if (
+            !isReported.current &&
+            productFormSchema.safeParse(values).success
+        ) {
+            isReported.current = true;
+            onReadyToSave?.();
+        }
+        return isReported.current;
+    });
+    // Checks the values itself. The library's `isValid` would go on checking after every change, also when nothing
+    // needs the answer any more.
+    useEffect(() => {
+        if (unsaved && reportIfReady(getValues())) {
+            return;
+        }
+        const stop = subscribe({
+            formState: { values: true },
+            callback: ({ values }) => {
+                if (reportIfReady(values)) {
+                    stop();
+                }
+            },
+        });
+        return stop;
+    }, [unsaved, getValues, subscribe]);
 
     // Checked again after validation, because validation is asynchronous and a second submit can get through the
     // first check.
