@@ -1,7 +1,7 @@
 # React Product Catalog
 
 A product catalog built with React 19 and TypeScript on top of the [DummyJSON](https://dummyjson.com) REST API. You can
-search, filter, sort, create, edit and delete products.
+search, filter and sort products, look at one, and create, edit and delete them.
 
 ## Setup
 
@@ -85,6 +85,23 @@ The filters, the sorting and the page are in the URL, so a refresh, Back, Forwar
 - A price that isn't a number, or a minimum above the maximum, shows a message under the two fields. The list and the URL
   keep the last valid prices until it's fixed.
 
+## Product details
+
+A product's title in the list opens its own page (`/products/:id`), with its images, category, price, description and
+details, and the buttons "Edit product" and "Delete".
+
+- **The details** are the rating, the stock, the shipping, the warranty and the returns. They come from DummyJSON and can't
+  be edited. One that is missing has no row.
+- **An edited product** shows the values from this session at once. Its details still come from DummyJSON, so they can load
+  or fail on their own. The rest of the page works meanwhile, and "Try again" asks for them again.
+- **A created product** has no details, because DummyJSON doesn't know it. A note says that it exists only in this tab.
+- The page and the edit form use the same request, which is fresh for 10 seconds. The form sends none for an edited
+  product. If a refetch in the background fails, the product stays, without a message.
+- While the product is being saved, both buttons are blocked.
+- After you confirm a delete, the list opens at once and takes this page's place in the browser history, so Back doesn't
+  lead to the deleted product. An older visit to it, further back, says "Product not found".
+- An address without a whole number, such as `/products/abc`, says "Product not found" and sends no request for a product.
+
 ## Product form
 
 One form creates a product (`/products/new`) and edits one (`/products/:id/edit`).
@@ -113,14 +130,17 @@ One form creates a product (`/products/new`) and edits one (`/products/:id/edit`
 - If your session expires during a save, the login page opens. After you sign in, the form is back with what you typed.
 - There is no warning when you leave the form with unsaved changes. They are lost.
 
-### The way back to the list
+## The way back to the list
 
-- "Back to products", "Cancel" and a save lead to the list you came from, with its filters, sorting and page. A form
-  opened from its address, or in a new tab, leads to the list without filters.
+- "Back to products", on a product's page and on the form, leads to the list you came from, with its filters, sorting and
+  page. So do "Cancel", a save and a delete. It also works when you go from the list to a product and on to its form.
+- A page opened from its address, or in a new tab, leads to the list without filters. So does a page that you get back to by
+  signing in after your session expired, unless it's a form that was being saved.
+- A refresh keeps the way back.
 - After a save, the list takes the form's place in the browser history, so Back doesn't open the form again. The list
-  starts at its top.
-- The way back and the typed values are kept with the page's entry in the browser history. The reasons are in
-  [ADR 00016](.ADL/00016-product-form-navigation-state.md).
+  starts at its top. If you opened the form from a product's page, Back opens that page, with the new values.
+- The way back, and what you typed in a form that wasn't saved, are kept with the page's entry in the browser history. The
+  reasons are in [ADR 00016](.ADL/00016-product-form-navigation-state.md).
 - If the session expired during a save, the next person who signs in, in the same tab, gets the form with the typed
   values, also if it's someone else. The values that "Try again" brought back stay in their entry after you sign out
   too: the next person in that tab can see them with Back.
@@ -182,8 +202,8 @@ DummyJSON accepts creates, edits and deletes but doesn't save them. The app keep
 - An edit is stored from the values in the form, never from DummyJSON's response.
 - Writes are optimistic. The change shows at once. If the request fails, only that product's previous entry is
   restored, so another product's successful change is kept.
-- While a product is being saved, its "Edit" and "Delete" buttons in the list are blocked.
-- Deleting asks for confirmation first. The row then disappears at once.
+- While a product is being saved, its "Edit" and "Delete" buttons are blocked, in the list and on its own page.
+- Deleting asks for confirmation first. The product then disappears from the list at once.
 - The toast waits for DummyJSON's answer. It says that the change was made, or that it was undone because the request
   failed. After a failed create or edit, it has a "Try again" button (see "Product form"). Signing out closes the toasts,
   and no new one shows after it.
