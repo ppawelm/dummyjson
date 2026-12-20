@@ -1,6 +1,12 @@
-import { act, render, screen, waitFor } from '@testing-library/react';
+import {
+    act,
+    fireEvent,
+    render,
+    screen,
+    waitFor,
+} from '@testing-library/react';
 import { createElement } from 'react';
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import { toast, Toaster } from '@/components/ui/toast/toast';
 import { getAccessToken, setAccessToken } from '@/lib/auth';
 import { queryClient } from '@/lib/query-client';
@@ -34,4 +40,33 @@ test('logOut closes an open toast', async () => {
             screen.queryByText('Product not updated'),
         ).not.toBeInTheDocument(),
     );
+});
+
+test('a press on the button of a toast after logOut calls nothing', () => {
+    // jsdom has no animations, so a closing toast is removed at once. This makes it fade for 200 ms, as in a browser.
+    Object.defineProperty(Element.prototype, 'getAnimations', {
+        configurable: true,
+        value: () => [
+            {
+                finished: new Promise((resolve) => setTimeout(resolve, 200)),
+                effect: { getTiming: () => ({ duration: 200, iterations: 1 }) },
+            },
+        ],
+    });
+    render(createElement(Toaster));
+    const onClick = vi.fn();
+    act(() => {
+        toast.error({
+            title: 'Product not updated',
+            action: { label: 'Try again', onClick },
+        });
+    });
+    const button = screen.getByRole('button', {
+        name: 'Try again',
+        hidden: true,
+    });
+    act(() => logOut());
+    fireEvent.click(button);
+    expect(onClick).not.toHaveBeenCalled();
+    Reflect.deleteProperty(Element.prototype, 'getAnimations');
 });

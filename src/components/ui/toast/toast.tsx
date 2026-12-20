@@ -16,7 +16,8 @@ const manager = ToastPrimitive.createToastManager();
  * Shows a toast from anywhere in the app. The app needs one `Toaster` around it.
  *
  * Toasts close after 4 seconds, but an error toast with an `action` stays until the person closes it or presses the
- * button. `closeAll` closes every toast, for example when someone signs out.
+ * button. `closeAll` closes every toast, for example when someone signs out. The action runs at most once, and never
+ * after its toast has started to close.
  */
 const toast = {
     success: (message: ToastMessage) =>
@@ -30,14 +31,23 @@ const toast = {
         if (!action) {
             return manager.add(base);
         }
+        // Set when the toast is closed in any way, or its button is pressed. The toast fades for 200 ms before it is
+        // removed, and the button must do nothing in that time.
+        let settled = false;
         const id: string = manager.add({
             ...base,
             // 0 keeps the toast open, so the button is still there when the person gets to it.
             timeout: 0,
+            onClose: () => {
+                settled = true;
+            },
             actionProps: {
                 children: action.label,
                 onClick: () => {
-                    // The button doesn't close its toast by itself.
+                    if (settled) {
+                        return;
+                    }
+                    // The button doesn't close its toast by itself. Closing sets `settled`.
                     manager.close(id);
                     action.onClick();
                 },
@@ -75,6 +85,8 @@ function ToastList() {
                     {item.actionProps && (
                         <ToastPrimitive.Action
                             render={<Button variant="outline" />}
+                            // Not usable while the toast fades out, with the mouse or the keyboard.
+                            disabled={item.transitionStatus === 'ending'}
                             className="mt-2 self-start"
                         />
                     )}
@@ -91,7 +103,10 @@ function ToastList() {
     ));
 }
 
-/** Goes around the app once, and shows its toasts. They close after 4 seconds, but wait while hovered or focused. A toast with a button stays until it is closed. */
+/**
+ * Goes around the app once, and shows its toasts. They close after 4 seconds, but wait while hovered or focused. A
+ * toast with a button stays until it is closed.
+ */
 function Toaster({ children }: { children?: ReactNode }) {
     return (
         <ToastPrimitive.Provider toastManager={manager} timeout={4000}>

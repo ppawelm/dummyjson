@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { toast, Toaster } from '@/components/ui/toast/toast';
@@ -8,7 +8,21 @@ beforeEach(() => {
     render(<Toaster />);
 });
 
+// jsdom has no animations, so a closing toast is removed at once. This makes it fade for 200 ms, as in a browser.
+function fadeOutFor200ms() {
+    Object.defineProperty(Element.prototype, 'getAnimations', {
+        configurable: true,
+        value: () => [
+            {
+                finished: new Promise((resolve) => setTimeout(resolve, 200)),
+                effect: { getTiming: () => ({ duration: 200, iterations: 1 }) },
+            },
+        ],
+    });
+}
+
 afterEach(() => {
+    Reflect.deleteProperty(Element.prototype, 'getAnimations');
     act(() => toast.closeAll());
     vi.useRealTimers();
 });
@@ -73,4 +87,67 @@ test('closeAll closes every toast', async () => {
     });
     expect(screen.queryByText('Saved')).not.toBeInTheDocument();
     expect(screen.queryByText('Product not updated')).not.toBeInTheDocument();
+});
+
+test('a press right after closeAll calls nothing', () => {
+    fadeOutFor200ms();
+    const onClick = showWithAction();
+    const button = screen.getByRole('button', {
+        name: 'Try again',
+        hidden: true,
+    });
+    act(() => toast.closeAll());
+    fireEvent.click(button);
+    expect(onClick).not.toHaveBeenCalled();
+});
+
+test('a press right after the close button calls nothing', () => {
+    fadeOutFor200ms();
+    const onClick = showWithAction();
+    const button = screen.getByRole('button', {
+        name: 'Try again',
+        hidden: true,
+    });
+    fireEvent.click(screen.getByLabelText('Close'));
+    fireEvent.click(button);
+    expect(onClick).not.toHaveBeenCalled();
+});
+
+test('a double press calls onClick once', () => {
+    fadeOutFor200ms();
+    const onClick = showWithAction();
+    const button = screen.getByRole('button', {
+        name: 'Try again',
+        hidden: true,
+    });
+    fireEvent.click(button);
+    fireEvent.click(button);
+    expect(onClick).toHaveBeenCalledTimes(1);
+});
+
+test('the button of a closing toast cannot be pressed with the keyboard', async () => {
+    fadeOutFor200ms();
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    const onClick = showWithAction();
+    const button = screen.getByRole('button', {
+        name: 'Try again',
+        hidden: true,
+    });
+    act(() => button.focus());
+    act(() => toast.closeAll());
+    await user.keyboard('{Enter}');
+    expect(onClick).not.toHaveBeenCalled();
+});
+
+test('a keyboard user reaches the button and presses it with Enter', async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    const onClick = showWithAction();
+    await user.tab();
+    // Focus is in the toast now, so it is no longer aria-hidden.
+    const button = await screen.findByRole('button', { name: 'Try again' });
+    while (document.activeElement !== button) {
+        await user.tab();
+    }
+    await user.keyboard('{Enter}');
+    expect(onClick).toHaveBeenCalledTimes(1);
 });
