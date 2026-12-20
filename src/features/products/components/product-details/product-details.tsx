@@ -83,7 +83,7 @@ export function ProductDetails({
                 {/* The main button is last, as in a dialog: on phones the stack is reversed, so it shows on top. */}
                 <div className="flex flex-col-reverse gap-2 md:flex-row md:justify-end">
                     <Button
-                        variant="outline"
+                        variant="destructive-muted"
                         aria-disabled={product.saving}
                         onClick={onDelete}
                     >

@@ -23,6 +23,20 @@ export const Destructive = meta.story({
     args: { variant: 'destructive', children: 'Delete' },
 });
 
+/** For a button that asks before it deletes. The dialog's own button is `destructive`. */
+export const DestructiveMuted = meta.story({
+    args: { variant: 'destructive-muted', children: 'Delete' },
+});
+
+/** The same button while its product is being saved. */
+export const DestructiveMutedDisabled = meta.story({
+    args: {
+        variant: 'destructive-muted',
+        'aria-disabled': true,
+        children: 'Delete',
+    },
+});
+
 export const LinkLook = meta.story({
     args: { variant: 'link', children: 'Clear filters' },
 });
@@ -47,7 +61,7 @@ export const Pending = meta.story({
 
 /** 32 px high, for table rows. */
 export const Compact = meta.story({
-    args: { variant: 'outline', size: 'compact', children: 'Delete' },
+    args: { variant: 'outline', size: 'compact', children: 'Edit' },
 });
 
 /** One character, such as a page number. Named by its `aria-label`. For an icon, use `IconButton`. */

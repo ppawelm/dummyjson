@@ -35,7 +35,7 @@ export function ProductActions({
                 Edit
             </ButtonLink>
             <Button
-                variant="outline"
+                variant="destructive-muted"
                 size={size}
                 aria-label={`Delete ${product.title}`}
                 aria-disabled={product.saving}

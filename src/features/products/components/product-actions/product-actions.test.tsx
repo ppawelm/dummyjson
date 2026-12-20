@@ -46,6 +46,16 @@ function renderActions(first: ProductRow) {
     return (product: ProductRow) => act(() => setProduct(product));
 }
 
+test('Delete is soft red, because it asks first', () => {
+    renderActions(apple);
+
+    expect(screen.getByRole('button', { name: 'Delete Apple' })).toHaveClass(
+        'border-destructive',
+        'bg-destructive-muted',
+        'text-destructive',
+    );
+});
+
 test('focus stays on Edit when a save starts and ends', () => {
     const update = renderActions(apple);
     const link = edit();

@@ -21,6 +21,8 @@ const buttonVariants = cva(
                     'border-input bg-background text-foreground not-aria-disabled:hover:bg-muted',
                 destructive:
                     'bg-destructive text-background not-aria-disabled:hover:bg-destructive/85',
+                'destructive-muted':
+                    'border-destructive bg-destructive-muted text-destructive not-aria-disabled:hover:bg-destructive/10',
                 ghost: 'text-foreground not-aria-disabled:hover:bg-muted',
                 // The same underline as TextLink, so a link-styled action looks like a link.
                 link: `text-foreground ${linkUnderline} not-aria-disabled:hover:decoration-foreground`,
@@ -42,10 +44,16 @@ const buttonVariants = cva(
 
 /**
  * Use one `primary` button per page, `secondary` for a less important action next to it, and `destructive` only to
- * confirm a delete. `ghost` has no background or border, so with a text label it would look like plain text.
+ * confirm a delete. `destructive-muted` is for a button that asks before it deletes, so many of them can be on one
+ * page. `ghost` has no background or border, so with a text label it would look like plain text.
  */
 type ButtonVariant =
-    'primary' | 'secondary' | 'outline' | 'destructive' | 'link';
+    | 'primary'
+    | 'secondary'
+    | 'outline'
+    | 'destructive'
+    | 'destructive-muted'
+    | 'link';
 
 /** The same rules as `ButtonVariant`. An underline under an icon doesn't make sense, so there's no `link`. */
 type IconButtonVariant =
