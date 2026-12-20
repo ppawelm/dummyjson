@@ -3,6 +3,17 @@
 A product catalog built with React 19 and TypeScript on top of the [DummyJSON](https://dummyjson.com) REST API. You can
 search, filter and sort products, look at one, and create, edit and delete them.
 
+## A note on how this was built
+
+My goal was also to show how I work: every architecture and technology decision is recorded as an ADR in [`.ADL/`](.ADL),
+and the features were built with spec-driven development using [Superpowers](https://github.com/obra/superpowers). The
+design specs are in [`docs/superpowers/specs/`](docs/superpowers/specs) and the implementation plans in
+[`docs/superpowers/plans/`](docs/superpowers/plans).
+
+The tests in the codebase were written because Superpowers works test-first (TDD). Because of the time available, I
+wasn't able to go through all of them and check whether each one makes sense. They pass, but some may be redundant or
+test details rather than behavior.
+
 ## Setup
 
 You need Node.js 22.22.2 or later in version 22, 24.15 or later in version 24, or 26 and up. npm comes with it. In the
@@ -273,3 +284,18 @@ to take away. The BFF would use the refresh token, even if it handled only authe
 refresh token in its cookie, refresh the access token when it expires, and give the page only short-lived access tokens.
 Users would no longer be signed out every hour and lose their local changes. A BFF's cookie belongs to the whole browser,
 so a login would no longer be limited to one tab.
+
+**A review of the tests.** The tests were written test-first while building each feature, and I haven't gone through
+them all yet (see [A note on how this was built](#a-note-on-how-this-was-built)). I would remove the redundant ones,
+rewrite the ones that check details rather than what a user sees, and make sure the important flows are each covered
+once, clearly. A smaller suite would also run faster than the current 85 seconds.
+
+**Translations (i18n).** All the text is written in English in the components, prices are formatted for `en-US`, and
+sorting by title compares in English. I would move the text into message files with a library such as `react-i18next`
+or FormatJS, take the language from the browser or a setting, and format prices and sort with that language. DummyJSON's
+products are in English only, so only the app's own text would be translated.
+
+**Monitoring.** Errors are shown to the user, but nobody else learns about them. I would add error tracking such as
+Sentry: report the errors that reach the error screens and the failed requests (except an expired session), with source
+maps uploaded at build time so the stack traces point to the code. I would also measure Core Web Vitals in real
+browsers, to see how fast the pages load and respond for actual users.
