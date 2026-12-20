@@ -1,3 +1,5 @@
+import { useSyncExternalStore } from 'react';
+
 // The access token and the signed-in user's name live in sessionStorage: they survive a refresh, only in this tab
 // (ADR 00008). The module variables are the fast path, and the only copies when storage is unavailable.
 // Clearing the token also clears the name.
@@ -47,14 +49,16 @@ export function setUserName(name: string | null) {
 }
 
 /**
- * Calls `listener` when the token or the name is set or cleared, for `useSyncExternalStore`. A component that only calls
- * the getters while it renders can keep showing old values. Returns a function that stops it.
+ * The token, for a component or a hook, which renders again when it changes. One that calls `getAccessToken()` while it
+ * renders can keep showing an old value (ADR 00017).
  */
-export function onSessionChange(listener: () => void): () => void {
-    sessionListeners.add(listener);
-    return () => {
-        sessionListeners.delete(listener);
-    };
+export function useAccessToken() {
+    return useSyncExternalStore(onSessionChange, getAccessToken);
+}
+
+/** The signed-in user's name, for a component or a hook, which renders again when it changes. */
+export function useUserName() {
+    return useSyncExternalStore(onSessionChange, getUserName);
 }
 
 /** Calls `listener` when a request is rejected for the current token. Returns a function that stops it. */
@@ -78,6 +82,14 @@ export function reportUnauthorized(sentToken: string) {
     for (const listener of unauthorizedListeners) {
         listener();
     }
+}
+
+/** Calls `listener` when the token or the name is set or cleared. Returns a function that stops it. */
+function onSessionChange(listener: () => void): () => void {
+    sessionListeners.add(listener);
+    return () => {
+        sessionListeners.delete(listener);
+    };
 }
 
 function notifySessionListeners() {

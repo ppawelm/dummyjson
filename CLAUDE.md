@@ -45,7 +45,8 @@ React Compiler memoizes components and hooks in every build, also in the tests a
 - Don't add `memo`, `useMemo` or `useCallback` for speed. Use the last two when an effect or a subscription depends on the
   value.
 - While rendering, don't read a value that can change outside React, such as `getAccessToken()`. The compiler can keep showing
-  the old one, and lint doesn't report it. Subscribe with `useSyncExternalStore`, as `AppLayout` does.
+  the old one, and lint doesn't report it. Use a hook that subscribes, such as `useAccessToken()`
+  from `src/lib/auth.ts`, or write one with `useSyncExternalStore`.
 
 Status: the shared components, auth (the token, route guards, session expiry), the login page, the products data layer
 (queries, filtering, local changes, writes), the products page (filters in the URL, the list, deleting), the product

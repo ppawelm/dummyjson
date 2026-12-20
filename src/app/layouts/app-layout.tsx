@@ -1,9 +1,8 @@
-import { useSyncExternalStore } from 'react';
 import { Outlet, useNavigate } from 'react-router';
 import { AppHeader } from '@/components/layouts/app-header/app-header';
 import { TooltipProvider } from '@/components/ui/tooltip/tooltip';
 import { paths } from '@/config/paths';
-import { getAccessToken, getUserName, onSessionChange } from '@/lib/auth';
+import { useAccessToken, useUserName } from '@/lib/auth';
 import { logOut } from '@/app/session/log-out';
 
 /**
@@ -12,9 +11,9 @@ import { logOut } from '@/app/session/log-out';
  */
 export function AppLayout() {
     const navigate = useNavigate();
-    // Subscribed, because a sign-in can finish while the 404 page is open.
-    const accessToken = useSyncExternalStore(onSessionChange, getAccessToken);
-    const userName = useSyncExternalStore(onSessionChange, getUserName);
+    // These follow the session, because a sign-in can finish while the 404 page is open.
+    const accessToken = useAccessToken();
+    const userName = useUserName();
 
     function handleLogOut() {
         logOut();

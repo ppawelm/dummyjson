@@ -1,13 +1,15 @@
+import { act, renderHook } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
 import {
     getAccessToken,
     getUserName,
     hasSessionExpired,
-    onSessionChange,
     onUnauthorized,
     reportUnauthorized,
     setAccessToken,
     setUserName,
+    useAccessToken,
+    useUserName,
 } from './auth';
 
 afterEach(() => {
@@ -170,22 +172,19 @@ test('a new login forgets that the last session expired', () => {
     expect(hasSessionExpired('def')).toBe(false);
 });
 
-test('a listener hears about a new token and a new name, until it stops listening', () => {
-    const seen: (string | null)[][] = [];
-    const stop = onSessionChange(() =>
-        seen.push([getAccessToken(), getUserName()]),
-    );
-
-    setAccessToken('abc');
-    setUserName('Emily');
-    setAccessToken(null);
-    expect(seen).toEqual([
-        ['abc', null],
-        ['abc', 'Emily'],
-        [null, null],
+test('useAccessToken and useUserName follow the session', () => {
+    const { result, unmount } = renderHook(() => [
+        useAccessToken(),
+        useUserName(),
     ]);
+    expect(result.current).toEqual([null, null]);
 
-    stop();
-    setAccessToken('def');
-    expect(seen).toHaveLength(3);
+    act(() => setAccessToken('abc'));
+    expect(result.current).toEqual(['abc', null]);
+    act(() => setUserName('Emily'));
+    expect(result.current).toEqual(['abc', 'Emily']);
+    act(() => setAccessToken(null));
+    expect(result.current).toEqual([null, null]);
+
+    unmount();
 });
