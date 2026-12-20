@@ -1,6 +1,7 @@
 import { Toast as ToastPrimitive } from '@base-ui/react/toast';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button/button';
+import { cn } from '@/components/ui/cn/cn';
 import {
     CloseIcon,
     SuccessIcon,
@@ -65,7 +66,12 @@ function ToastList() {
         <ToastPrimitive.Root
             key={item.id}
             toast={item}
-            className="rounded-xl border bg-background shadow-lg transition duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring data-ending-style:opacity-0 data-limited:hidden data-starting-style:translate-y-4 data-starting-style:opacity-0 motion-reduce:transition-none"
+            className={cn(
+                'rounded-xl border shadow-lg transition duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring data-ending-style:opacity-0 data-limited:hidden data-starting-style:translate-y-4 data-starting-style:opacity-0 motion-reduce:transition-none',
+                item.type === 'error'
+                    ? 'border-destructive bg-destructive-muted'
+                    : 'border-success bg-success-muted',
+            )}
         >
             <ToastPrimitive.Content className="flex gap-2 p-4">
                 {item.type === 'error' ? (

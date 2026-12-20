@@ -78,6 +78,21 @@ function showWithAction(onClick = vi.fn()) {
     return onClick;
 }
 
+test('each kind of toast has its own background and border', () => {
+    act(() => {
+        toast.success({ title: 'Saved' });
+        toast.error({ title: 'Not saved' });
+    });
+    // An error is also in a hidden element for screen readers, so the selector picks the one on screen.
+    const toastOf = (title: string) =>
+        screen.getByText(title, { selector: 'h2' }).closest('[role$=dialog]');
+    expect(toastOf('Saved')).toHaveClass('border-success', 'bg-success-muted');
+    expect(toastOf('Not saved')).toHaveClass(
+        'border-destructive',
+        'bg-destructive-muted',
+    );
+});
+
 test('a toast with an action shows its button', () => {
     showWithAction();
     expect(
