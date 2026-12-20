@@ -22,5 +22,8 @@ export const Filled = meta.story({});
 export const Empty = meta.story({ args: { url: '' } });
 
 export const Invalid = meta.story({
-    args: { url: 'apple.webp', error: 'Use a full address, with https://' },
+    args: {
+        url: 'apple.webp',
+        error: 'Enter a full address that starts with https:// or http://.',
+    },
 });
