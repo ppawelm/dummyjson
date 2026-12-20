@@ -37,3 +37,27 @@ test('ButtonLink with the router link navigates on the client', async () => {
     expect(screen.getByText('Next page')).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/next');
 });
+
+test('a link puts the page it is on in the history state', async () => {
+    const router = createMemoryRouter(
+        [
+            {
+                path: '/',
+                element: (
+                    <LinkProvider component={RouterLink}>
+                        <TextLink href="/next">Next</TextLink>
+                    </LinkProvider>
+                ),
+            },
+            { path: '/next', element: <p>Next page</p> },
+        ],
+        { initialEntries: ['/?category=beauty&page=2'] },
+    );
+    render(<RouterProvider router={router} />);
+
+    await userEvent.click(screen.getByRole('link', { name: 'Next' }));
+
+    expect(router.state.location.state).toEqual({
+        from: '/?category=beauty&page=2',
+    });
+});
