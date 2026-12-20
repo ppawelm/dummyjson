@@ -40,6 +40,13 @@ The way back: every link stores the address of the filtered list in the history 
 other page the one that the page received (`src/app/navigation/use-list-href.ts`, ADR 00016). So "Back to products" works
 from every page.
 
+React Compiler memoizes components and hooks in every build, also in the tests and in Storybook (ADR 00017).
+
+- Don't add `memo`, `useMemo` or `useCallback` for speed. Use the last two when an effect or a subscription depends on the
+  value.
+- While rendering, don't read a value that can change outside React, such as `getAccessToken()`. The compiler can keep showing
+  the old one, and lint doesn't report it. Subscribe with `useSyncExternalStore`, as `AppLayout` does.
+
 Status: the shared components, auth (the token, route guards, session expiry), the login page, the products data layer
 (queries, filtering, local changes, writes), the products page (filters in the URL, the list, deleting), the product
 details page, the product form (new product and edit product), the 404 page, the error screens and the loading screen are

@@ -37,6 +37,9 @@ Each commit runs lint, the format check and the tests first.
 `npm run analyze` uses Vite DevTools. Click the orange Rolldown icon, then the build. "Assets" and "Packages" have a
 treemap of the sizes. Stop it with Ctrl+C.
 
+The build uses React Compiler, which memoizes components and hooks, so the code needs no `memo` and only a few `useMemo` and
+`useCallback` calls. The measurements and the reasons are in [ADR 00017](.ADL/00017-react-compiler.md).
+
 ## Key assumptions
 
 The assignment leaves these points open. Each one changes what a user sees or how the app loads data.

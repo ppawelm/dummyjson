@@ -1,5 +1,5 @@
 ---
-status: proposed # proposed | accepted | rejected | deprecated | superseded by ADR-NNNNN
+status: accepted # proposed | accepted | rejected | deprecated | superseded by ADR-NNNNN
 date: 2026-12-20 # when the record was last updated
 decision-makers: pawel
 ---
