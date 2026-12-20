@@ -1,8 +1,8 @@
 # Product form design
 
 Written on 2026-12-20, while the user was asleep. They asked for the recommended option at every question and for the work to go
-on without approvals, so **every choice here waits for their review**. Items marked ‡ go beyond the sketch, the brief, an ADR
-or an existing pattern.
+on without approvals. **They approved this design later that day, after the form was built.** Items marked ‡ go beyond the
+sketch, the brief, an ADR or an existing pattern.
 
 ## Why
 
