@@ -98,6 +98,11 @@
         font-size: 100%;
     }
 
+    /* Tailwind leaves the arrow on buttons, while links have the hand. A blocked button keeps the arrow. */
+    button:not(:disabled, [aria-disabled='true']) {
+        cursor: pointer;
+    }
+
     /* Text with no style of its own is body text. */
     body {
         @apply bg-background text-body text-foreground;
