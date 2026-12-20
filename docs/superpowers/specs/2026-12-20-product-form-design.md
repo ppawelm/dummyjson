@@ -26,18 +26,18 @@ it, and the integration test that the assignment requires records its edit in th
 
 ## Current state
 
-| In the sketch                     | Component              | Gap                                                                                                                                                                                     |
-| --------------------------------- | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Header, "Back to products", title | `PageHeader`, `back`   | The list's links don't say which list they came from (ADR 00016, proposed)                                                                                                              |
-| "#16 · Apple · groceries"         | none                   | Left out, see "Changed since the sketch"                                                                                                                                                |
-| Title, Price, Category            | `Field` and controls   | None. `Input` takes the `$`                                                                                                                                                             |
-| Description                       | `Textarea`             | None                                                                                                                                                                                    |
-| Image rows                        | `ImageUrlRow`, `Input` | Figma has no empty or invalid row. The code can't give the field focus, and loads a picture for every key press. Code only: `Input` text that doesn't fit ends in "…", as `Select` does |
-| "+ Add image URL"                 | `Button`, link         | None                                                                                                                                                                                    |
-| Cancel, Save changes              | `Button`               | None                                                                                                                                                                                    |
-| Toasts                            | `Toaster`              | No "Try again" button, which ADR 00007 asks for                                                                                                                                         |
-| The list during a save            | `ProductTable`, card   | "Edit" and "Delete" aren't blocked, which ADR 00007 asks for                                                                                                                            |
-| Loading, load error, not found    | `EmptyState`           | No skeleton for the form. Texts exist in Figma                                                                                                                                          |
+| In the sketch                     | Component            | Gap                                                                                                             |
+| --------------------------------- | -------------------- | --------------------------------------------------------------------------------------------------------------- |
+| Header, "Back to products", title | `PageHeader`, `back` | The list's links don't say which list they came from (ADR 00016, proposed)                                      |
+| "#16 · Apple · groceries"         | none                 | Left out, see "Changed since the sketch"                                                                        |
+| Title, Price, Category            | `Field` and controls | None. `Input` takes the `$`                                                                                     |
+| Description                       | `Textarea`           | None                                                                                                            |
+| Image rows                        | `ImageUrlRow`        | Figma has no empty or invalid row. The code can't give the field focus, and loads a picture for every key press |
+| "+ Add image URL"                 | `Button`, link       | None                                                                                                            |
+| Cancel, Save changes              | `Button`             | None                                                                                                            |
+| Toasts                            | `Toaster`            | No "Try again" button, which ADR 00007 asks for                                                                 |
+| The list during a save            | `ProductTable`, card | "Edit" and "Delete" aren't blocked, which ADR 00007 asks for                                                    |
+| Loading, load error, not found    | `EmptyState`         | No skeleton for the form. Texts exist in Figma                                                                  |
 
 ## The page
 
@@ -151,6 +151,7 @@ The questions that the skill would have asked, each with the options and the cho
 | Component                            | Change                                                                                                      |
 | ------------------------------------ | ----------------------------------------------------------------------------------------------------------- |
 | `Toast`                              | An optional action button under the text. With one, the toast stays until it's closed                       |
+| `Input`                              | Code only: text that doesn't fit ends in "…", as `Select` does                                              |
 | `ImageUrlRow`                        | Can be focused and is required. The preview waits for a full address. In Figma: empty and invalid rows      |
 | `ProductTable`, `ProductCard`        | "Edit" and "Delete" are blocked while the product is being saved                                            |
 | `ProductForm`, `ProductFormSkeleton` | New, in `features/products`                                                                                 |
