@@ -189,9 +189,9 @@ test('loading hides the data rows and shows skeleton rows', () => {
 
 test.each([
     ['thumbnail', 'w-16'],
-    ['badge', 'w-49'],
+    ['badge', 'w-36'],
     ['short-text', 'w-26.5'],
-    ['buttons', 'w-38.5'],
+    ['buttons', 'w-55.5'],
     ['fit', 'w-px'],
 ] as const)(
     'the %s width reaches the heading, with rows and while loading',

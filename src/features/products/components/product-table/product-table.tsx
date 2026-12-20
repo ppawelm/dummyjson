@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { generatePath } from 'react-router';
 import { Badge } from '@/components/ui/badge/badge';
+import { ButtonLink } from '@/components/ui/button-link/button-link';
 import {
     Table,
     type TableColumn,
@@ -36,6 +37,9 @@ type ProductTableProps = {
     onDelete: (product: ProductRow) => void;
 };
 
+const detailsHref = (product: ProductRow) =>
+    generatePath(paths.productDetails, { id: String(product.id) });
+
 const productColumns = (
     categoryName: (slug: string) => string,
     onDelete: (product: ProductRow) => void,
@@ -54,13 +58,7 @@ const productColumns = (
         sortable: true,
         cell: (product) => (
             <span className="flex items-center gap-2">
-                <TextLink
-                    href={generatePath(paths.productDetails, {
-                        id: String(product.id),
-                    })}
-                >
-                    {product.title}
-                </TextLink>
+                <TextLink href={detailsHref(product)}>{product.title}</TextLink>
                 {product.status && (
                     <ProductStatusBadge status={product.status} />
                 )}
@@ -89,6 +87,15 @@ const productColumns = (
         skeleton: 'buttons',
         cell: (product) => (
             <span className="flex gap-2">
+                {/* Only in the table. It works while the product is being saved, as the title does. */}
+                <ButtonLink
+                    href={detailsHref(product)}
+                    variant="outline"
+                    size="compact"
+                    aria-label={`View ${product.title}`}
+                >
+                    View
+                </ButtonLink>
                 <ProductActions
                     product={product}
                     size="compact"

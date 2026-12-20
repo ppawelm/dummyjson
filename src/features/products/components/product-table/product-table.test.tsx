@@ -32,10 +32,14 @@ function renderTable(props: Partial<ComponentProps<typeof ProductTable>> = {}) {
 
 const heading = (name: string) => screen.getByRole('columnheader', { name });
 
-test('the title links to the product, and Edit to the edit page', () => {
+test('the title and View link to the product, and Edit to the edit page', () => {
     renderTable();
 
     expect(screen.getByRole('link', { name: 'Apple' })).toHaveAttribute(
+        'href',
+        '/products/1',
+    );
+    expect(screen.getByRole('link', { name: 'View Apple' })).toHaveAttribute(
         'href',
         '/products/1',
     );
@@ -114,9 +118,9 @@ test('every column has its own width, and Title takes the rest', () => {
 
     expect(heading('Image')).toHaveClass('w-16');
     expect(heading('Title').className).not.toMatch(/\bw-/);
-    expect(heading('Category')).toHaveClass('w-49');
+    expect(heading('Category')).toHaveClass('w-36');
     expect(heading('Price')).toHaveClass('w-26.5');
-    expect(heading('Actions')).toHaveClass('w-38.5');
+    expect(heading('Actions')).toHaveClass('w-55.5');
 });
 
 test('loading shows no products', () => {
@@ -161,7 +165,7 @@ test('phone loading shows card skeletons', () => {
     expect(screen.queryByText('Apple')).toBeNull();
 });
 
-test('a saving product has Edit and Delete that are disabled and do nothing', async () => {
+test('a saving product has Edit and Delete that are disabled and do nothing, but View works', async () => {
     const onDelete = vi.fn();
     renderTable({ rows: [{ ...apple, saving: true }], onDelete });
 
@@ -169,6 +173,9 @@ test('a saving product has Edit and Delete that are disabled and do nothing', as
     const del = screen.getByRole('button', { name: 'Delete Apple' });
     expect(edit).toHaveAttribute('aria-disabled', 'true');
     expect(del).toHaveAttribute('aria-disabled', 'true');
+    expect(
+        screen.getByRole('link', { name: 'View Apple' }),
+    ).not.toHaveAttribute('aria-disabled');
     await userEvent.click(edit);
     await userEvent.click(del);
     expect(onDelete).not.toHaveBeenCalled();

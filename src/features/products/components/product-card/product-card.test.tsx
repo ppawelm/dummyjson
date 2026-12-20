@@ -46,6 +46,8 @@ test('Edit links to the edit page and Delete calls onDelete', async () => {
         'href',
         '/products/1/edit',
     );
+    // The title opens the product here. Only the table has a View button.
+    expect(screen.queryByRole('link', { name: 'View Apple' })).toBeNull();
     await userEvent.click(screen.getByRole('button', { name: 'Delete Apple' }));
     expect(onDelete).toHaveBeenCalledWith(apple);
 });

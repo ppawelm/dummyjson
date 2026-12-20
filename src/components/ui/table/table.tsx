@@ -11,12 +11,12 @@ const widths = {
     auto: '',
     fit: 'w-px',
     thumbnail: 'w-16',
-    /** 196 px, for a badge. */
-    badge: 'w-49',
+    /** 144 px, for a badge. */
+    badge: 'w-36',
     /** 106 px, for a price or another short value. */
     'short-text': 'w-26.5',
-    /** 154 px, for two compact buttons. */
-    buttons: 'w-38.5',
+    /** 222 px, for three compact buttons. */
+    buttons: 'w-55.5',
 };
 
 type TableColumnWidth = keyof typeof widths;

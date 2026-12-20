@@ -5,7 +5,7 @@ export const skeletons = {
     'short-text': 'w-15',
     badge: 'w-20',
     thumbnail: 'size-10',
-    buttons: 'h-8 w-30',
+    buttons: 'h-8 w-47',
 };
 
 export type TableSkeletonShape = keyof typeof skeletons;
