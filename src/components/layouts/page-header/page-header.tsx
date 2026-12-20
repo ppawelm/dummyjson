@@ -7,12 +7,14 @@ type PageHeaderProps = {
     title: string;
     /** Include the query string in `to`, so the list keeps its filters, sorting and page. */
     back?: { to: string; label: string };
+    /** A short label beside the title, usually a `Badge`. It isn't part of the heading. */
+    badge?: ReactNode;
     /** The page's main action, usually a `Button` or `ButtonLink`. */
     action?: ReactNode;
 };
 
-/** The page's title, with an optional back link and main action. */
-export function PageHeader({ title, back, action }: PageHeaderProps) {
+/** The page's title, with an optional back link, badge and main action. */
+export function PageHeader({ title, back, badge, action }: PageHeaderProps) {
     return (
         <div className="flex flex-col gap-1">
             {back && (
@@ -26,13 +28,17 @@ export function PageHeader({ title, back, action }: PageHeaderProps) {
                 </TextLink>
             )}
             <div className="flex items-center justify-between gap-4">
-                <Text
-                    tag="h1"
-                    variant="page-title"
-                    className="min-w-0 wrap-break-word"
-                >
-                    {title}
-                </Text>
+                {/* The badge goes below a title that fills the line. */}
+                <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+                    <Text
+                        tag="h1"
+                        variant="page-title"
+                        className="min-w-0 wrap-break-word"
+                    >
+                        {title}
+                    </Text>
+                    {badge}
+                </div>
                 {action}
             </div>
         </div>

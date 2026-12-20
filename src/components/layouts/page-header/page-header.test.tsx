@@ -17,3 +17,13 @@ test('the back link goes back, and the title is the page heading', () => {
         screen.getByRole('heading', { level: 1, name: 'Edit Apple' }),
     ).toBeInTheDocument();
 });
+
+test('a badge shows beside the title, and is not part of the heading', () => {
+    render(<PageHeader title="Apple" badge={<span>Edited</span>} />);
+
+    expect(screen.getByText('Edited')).toBeInTheDocument();
+    // A string matches the whole name, so "Apple Edited" would fail.
+    expect(
+        screen.getByRole('heading', { level: 1, name: 'Apple' }),
+    ).toBeInTheDocument();
+});
