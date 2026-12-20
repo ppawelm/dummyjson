@@ -1,17 +1,57 @@
 # React Product Catalog
 
-## Component documentation
+A product catalog built with React 19 and TypeScript on top of the [DummyJSON](https://dummyjson.com) REST API. You can
+search, filter, sort, create, edit and delete products.
 
-| Command                   | What it does                                                      |
-| ------------------------- | ----------------------------------------------------------------- |
-| `npm run storybook`       | Opens Storybook, with docs and accessibility checks, on port 6006 |
-| `npm run build-storybook` | Builds it as a static site in `storybook-static/`                 |
+## Setup
 
-## Tests
+You need Node.js 22.22.2 or later in version 22, 24.15 or later in version 24, or 26 and up. npm comes with it. In the
+project's folder:
 
-| Command    | What it does                                                                        |
-| ---------- | ----------------------------------------------------------------------------------- |
-| `npm test` | Runs the component and integration tests in Vitest, with jsdom and a fake API (MSW) |
+1. Install the dependencies: `npm ci`
+2. Copy `.env.example` to `.env`: `cp .env.example .env`, or `copy .env.example .env` in the Windows command prompt. It
+   holds the address of the API, and the app doesn't start without it.
+3. Start the app: `npm run dev`
+4. Open http://localhost:5173 and sign in with username `emilys` and password `emilyspass`.
+
+The app needs an internet connection, because it calls DummyJSON directly. The tests don't: they use a fake API.
+
+### Commands
+
+| Command                   | What it does                                                                        |
+| ------------------------- | ----------------------------------------------------------------------------------- |
+| `npm ci`                  | Installs the exact versions from `package-lock.json`                                |
+| `npm run dev`             | Starts the app on port 5173                                                         |
+| `npm test`                | Runs the component and integration tests in Vitest, with jsdom and a fake API (MSW) |
+| `npm run lint`            | Runs ESLint, which also checks the import rules between folders                     |
+| `npm run format`          | Formats the files with Prettier                                                     |
+| `npm run format:check`    | Checks the formatting without changing files                                        |
+| `npm run build`           | Checks the types and builds the app in `dist/`                                      |
+| `npm run preview`         | Serves that build                                                                   |
+| `npm run storybook`       | Opens Storybook, with docs and accessibility checks, on port 6006                   |
+| `npm run build-storybook` | Builds it as a static site in `storybook-static/`                                   |
+
+Each commit runs lint, the format check and the tests first.
+
+## Key assumptions
+
+The assignment leaves these points open. Each one changes what a user sees or how the app loads data.
+
+- **The catalog stays small.** DummyJSON has 194 products, and the whole list is about 46 KB compressed. That makes it
+  fine to load all of them when DummyJSON can't do the filtering. With thousands of products, the price filter and the
+  combined search would have to move to a server. See [How the list loads](#how-the-list-loads).
+- **A title matches if it contains the search text**, in upper or lower case. The text is searched as one piece, so
+  `red shirt` doesn't find "Shirt, red".
+- **Price limits are inclusive.** From 5 to 10 includes products that cost exactly $5 or $10.
+- **"The same query" means the same request to DummyJSON.** The first price range loads the full list. Changing the range
+  after that sends no request while that list is fresh. See [Freshness](#freshness).
+- **"The current session" ends with a page refresh or with signing out.** Created, edited and deleted products are then
+  back to what DummyJSON has, although a refresh keeps you signed in. Another tab doesn't see the changes. See
+  [Local changes](#local-changes).
+- **Every product page needs a login**, also for reading.
+- **A product needs a title, a price above 0, a category and at least one image.** Only the description is optional. The
+  assignment lists the fields but not which are required.
+- **Images are web addresses.** There is no file upload.
 
 ## Products page
 
