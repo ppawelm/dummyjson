@@ -1,5 +1,6 @@
 import { useRef } from 'react';
 import { generatePath, useLocation, useParams } from 'react-router';
+import { PageTitle } from '@/app/page-title';
 import { useProductFormNavigation } from '@/app/use-product-form-navigation';
 import { PageHeader } from '@/components/layouts/page-header/page-header';
 import { paths } from '@/config/paths';
@@ -45,6 +46,7 @@ function EditProduct() {
 
     return (
         <>
+            <PageTitle title="Edit product" />
             <PageHeader
                 title="Edit product"
                 back={{ to: listHref, label: 'Back to products' }}

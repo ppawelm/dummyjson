@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { PageTitle } from '@/app/page-title';
 import { PageHeader } from '@/components/layouts/page-header/page-header';
 import { Alert } from '@/components/ui/alert/alert';
 import { ButtonLink } from '@/components/ui/button-link/button-link';
@@ -43,6 +44,7 @@ export function Component() {
 
     return (
         <>
+            <PageTitle title="Products" />
             <Alert>
                 DummyJSON only simulates changes. What you create, edit or
                 delete stays in this tab until you refresh the page or sign out.

@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router';
+import { PageTitle } from '@/app/page-title';
 import { Card } from '@/components/ui/card/card';
 import { Logo } from '@/components/ui/logo/logo';
 import { Text } from '@/components/ui/text/text';
@@ -34,6 +35,7 @@ export function Component() {
 
     return (
         <main className="flex min-h-dvh flex-col p-4 md:items-center md:justify-center">
+            <PageTitle title="Sign in" />
             <Card
                 padding="2xl"
                 className="flex w-full flex-col gap-6 max-md:rounded-none max-md:border-0 max-md:p-0 md:max-w-104"
