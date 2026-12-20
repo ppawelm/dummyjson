@@ -31,9 +31,14 @@ test.each(['/products/16', '/products/16?tab=1', '/products/16/edit', '/nope'])(
 
 test.each([
     ['no state', undefined],
-    ['a state that is not an object', 'x'],
+    ['null', null],
+    ['a text', 'x'],
+    ['a number', 5],
+    ['an array', [LIST]],
     ['a state without from', { other: 1 }],
     ['a from that is not text', { from: 5 }],
+    ['a from that is null', { from: null }],
+    ['a from that is an array', { from: [LIST] }],
     ['another page of the app', { from: '/products/16' }],
     ['the login page', { from: '/login?from=%2F' }],
     ['another site', { from: 'https://evil.example/' }],
