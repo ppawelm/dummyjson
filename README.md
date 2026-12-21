@@ -264,7 +264,9 @@ The app uses TanStack Query. The reasons are in [ADR 00007](.ADL/00007-data-laye
 - The search text in the key is trimmed and lower-cased, so `Phone` and `phone ` share one entry. A search of only
   spaces is no search.
 - A price range is not sent to DummyJSON, so changing it doesn't change the key and sends no request.
-- Categories never go stale.
+- Categories never go stale, so they load once per session. That's safe because DummyJSON's categories are fixed: it has
+  no way to add one, and the form only offers the listed ones. With a backend where people add categories, an open tab
+  would miss a new one until a refresh, so they'd need a long but finite `staleTime`, or a refetch after adding one.
 
 ### Refetching policy
 
@@ -282,7 +284,7 @@ The app uses TanStack Query. The reasons are in [ADR 00007](.ADL/00007-data-laye
 ### Cache retention
 
 - A product query is removed from the cache 5 minutes after nothing uses it (`gcTime`).
-- Categories are never removed.
+- Categories are never removed. Every list view and the form need them, and they're one small response.
 - Signing out clears the whole cache.
 - Nothing survives a page refresh. The cache lives in memory only.
 

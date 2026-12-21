@@ -244,6 +244,10 @@ requirement. SWR has neither, and RTK Query has no stale state, only per-trigger
 | Between pages     | `placeholderData: keepPreviousData`                              | The previous rows stay visible while the next page or sort loads                             |
 | Writes offline    | `networkMode: 'always'`                                          | The default pauses writes while offline, so the change would neither stay nor be rolled back |
 
+> Note (2026-12-21): categories don't change because DummyJSON's are fixed: it has no way to add one, and the form
+> offers only the listed ones. With a backend where people add categories, an open tab would miss a new one until a
+> refresh, so this would become a long but finite `staleTime`, or a refetch after adding a category.
+
 The brief asks for the refetching policy and cache retention as two decisions. They are separate settings and answer
 different questions:
 
