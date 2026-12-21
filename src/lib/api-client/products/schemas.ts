@@ -22,7 +22,8 @@ export const productWithFactsSchema = productSchema.extend({
 export const productListSchema = z.object({ products: z.array(productSchema) });
 // A page of products plus the total of the whole (unpaged) result set.
 export const productPageSchema = productListSchema.extend({
-    total: z.number(),
+    // The cap keeps a broken or hostile response from asking for billions of pages. DummyJSON has 194 products.
+    total: z.number().int().nonnegative().max(1_000_000),
 });
 // Create and update return only some of the fields.
 export const productWriteResultSchema = productSchema

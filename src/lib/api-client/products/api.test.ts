@@ -149,6 +149,19 @@ test('getProductPage uses the category route', async () => {
     );
 });
 
+test.each([1e300, 1_000_001, -1, 2.5])(
+    'getProductPage rejects a total of %s',
+    async (total) => {
+        respond({ products: [], total });
+        await expect(
+            getProductPage({ skip: 0, limit: 10 }),
+        ).rejects.toMatchObject({
+            name: 'ApiError',
+            status: 200,
+        });
+    },
+);
+
 test('searchProducts loads every result and encodes the text', async () => {
     respond({ products: [product], total: 1 });
     expect(await searchProducts('a&b #1 50%')).toEqual([product]);
