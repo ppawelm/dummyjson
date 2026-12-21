@@ -187,6 +187,27 @@ test('a pause after a space keeps the space', async () => {
     expect(page.url()).toBe('/?q=red');
 });
 
+// The router has the typed title in the URL at once, but React shows it about 20 ms later. A key pressed in between counts.
+test('a key pressed while the typed title arrives is kept', async () => {
+    const page = await open();
+    await type(page, 'red');
+    act(() => {
+        vi.advanceTimersByTime(300);
+    });
+    while (page.router.state.location.search === '') {
+        await Promise.resolve();
+    }
+    expect(page.result.current.filters.q).toBeUndefined();
+
+    act(() => page.result.current.changeFilters({ search: 'redd' }));
+    await act(async () => {});
+    expect(page.result.current.values.search).toBe('redd');
+
+    await wait(300);
+    expect(page.url()).toBe('/?q=redd');
+    expect(page.steps).toEqual(['REPLACE /?q=red', 'REPLACE /?q=redd']);
+});
+
 test('typing that makes no difference leaves the URL and the page alone', async () => {
     const page = await open('?page=3&q=red');
     await type(page, 'red ');

@@ -1,5 +1,10 @@
 import { useEffect, useEffectEvent, useState } from 'react';
-import { useLocation, useNavigation, useSearchParams } from 'react-router';
+import {
+    useLocation,
+    useNavigation,
+    useNavigationType,
+    useSearchParams,
+} from 'react-router';
 import type {
     FilterFormValues,
     ProductSort,
@@ -64,16 +69,22 @@ export function useProductFilters(): ProductFiltersState {
     const [params, setParams] = useSearchParams();
     const { key, pathname } = useLocation();
     const navigation = useNavigation();
+    const navigationType = useNavigationType();
     const filters = parseFilters(params);
     const search = toSearch(filters);
     const urlValues = filterValues(filters);
     const [draft, setDraft] = useState<Draft | null>(null);
 
-    // Back, Forward or a link shows that entry's values. A write of ours arrives with the fields already matching it.
+    // Back, Forward or a link shows that entry's values. A write of ours arrives with the fields already matching it,
+    // or with a key pressed since then: React shows the new URL a moment after the router has it.
     const [entryKey, setEntryKey] = useState(key);
     if (entryKey !== key) {
         setEntryKey(key);
-        if (draft && searchFor(params, draft.values) !== search) {
+        if (
+            draft &&
+            searchFor(params, draft.values) !== search &&
+            (!draft.isTyping || navigationType === 'POP')
+        ) {
             setDraft(null);
         }
     }
