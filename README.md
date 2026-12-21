@@ -10,15 +10,15 @@ and the features were built with spec-driven development using [Superpowers](htt
 design specs are in [`docs/superpowers/specs/`](docs/superpowers/specs) and the implementation plans in
 [`docs/superpowers/plans/`](docs/superpowers/plans).
 
-The tests in the codebase were written because Superpowers works test-first (TDD). Because of the time available, I
-wasn't able to go through all of them and check whether each one makes sense. They pass, but some may be redundant or
-test details rather than behavior.
+The tests were written test-first (TDD), the way Superpowers works. By the time I submitted, I hadn't read through all
+of them. Normally I would review each feature's tests, and spend more time on that part of the app, before moving on to
+the next one. They all pass, but some may be redundant or test details rather than behavior.
 
 ## Design in Figma
 
 The UI was designed in the Figma file [dummyjson](https://www.figma.com/design/RzpYL4s3ZIFirMr1mCqTjc) before it was
 coded. Each component in `src/components` and `src/features/*/components` matches its Figma component: the same name,
-variants, slots, colors, spacing and states. The file may not open for everyone. Its pages:
+variants, slots, colors, spacing and states. Its pages:
 
 - [Sketches](https://www.figma.com/design/RzpYL4s3ZIFirMr1mCqTjc?node-id=0-1): the first wireframes of the pages
 - [Architecture](https://www.figma.com/design/RzpYL4s3ZIFirMr1mCqTjc?node-id=16-2): the options compared in
@@ -395,7 +395,7 @@ for the choices below are in [ADR 00008](.ADL/00008-auth-and-token-storage.md).
 ## Security
 
 - [`THREAT-MODEL.md`](THREAT-MODEL.md) lists who could attack the app, what each of them controls, and the rules the code
-  keeps against them. An agent wrote it from the code, as a draft.
+  keeps against them. An agent drafted it from the code, and I reviewed it.
 - An automated audit of 2026-12-20 ([report](docs/security/2026-12-20-security-audit.md)) found one low-severity issue:
   a huge `total` from the API could freeze the tab, because the page numbers were built by a loop over every page. It's
   fixed: the page numbers are now built directly, and the schema accepts only a whole `total` from 0 to 1,000,000.
@@ -419,7 +419,7 @@ read, and the sign-out every hour that throws away the local changes.
 **A review of the tests.** The tests were written test-first while building each feature, and I haven't gone through
 them all yet (see [A note on how this was built](#a-note-on-how-this-was-built)). I would remove the redundant ones,
 rewrite the ones that check details rather than what a user sees, and make sure the important flows are each covered
-once, clearly. A smaller suite would also run faster than the current 60 to 75 seconds.
+once, clearly. A smaller suite would also run faster than the current 80 seconds or so.
 
 **Translations (i18n).** All the text is written in English in the components, prices are formatted for `en-US`, and
 sorting by title compares in English. I would move the text into message files with a library such as `react-i18next`

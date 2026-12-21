@@ -96,8 +96,7 @@ the components in `src/features/*/components`.
 Before calling the work done, screenshot the component's stories and compare them with its Figma node. If they differ,
 fix whichever side is wrong and compare again. Don't let code introduce a variant, prop or look that Figma doesn't have.
 
-Figma file: [dummyjson](https://www.figma.com/design/RzpYL4s3ZIFirMr1mCqTjc) (file key `RzpYL4s3ZIFirMr1mCqTjc`). It
-may not open for everyone. Pages:
+Figma file: [dummyjson](https://www.figma.com/design/RzpYL4s3ZIFirMr1mCqTjc) (file key `RzpYL4s3ZIFirMr1mCqTjc`). Pages:
 
 - [Foundations (draft)](https://www.figma.com/design/RzpYL4s3ZIFirMr1mCqTjc?node-id=64-2): colors, spacing, corners,
   typography ([text styles](https://www.figma.com/design/RzpYL4s3ZIFirMr1mCqTjc?node-id=64-96))
