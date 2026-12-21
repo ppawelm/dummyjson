@@ -419,7 +419,7 @@ read, and the sign-out every hour that throws away the local changes.
 **A review of the tests.** The tests were written test-first while building each feature, and I haven't gone through
 them all yet (see [A note on how this was built](#a-note-on-how-this-was-built)). I would remove the redundant ones,
 rewrite the ones that check details rather than what a user sees, and make sure the important flows are each covered
-once, clearly. A smaller suite would also run faster than the current 85 seconds.
+once, clearly. A smaller suite would also run faster than the current 60 to 75 seconds.
 
 **Translations (i18n).** All the text is written in English in the components, prices are formatted for `en-US`, and
 sorting by title compares in English. I would move the text into message files with a library such as `react-i18next`
