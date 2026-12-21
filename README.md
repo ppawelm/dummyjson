@@ -14,6 +14,31 @@ The tests in the codebase were written because Superpowers works test-first (TDD
 wasn't able to go through all of them and check whether each one makes sense. They pass, but some may be redundant or
 test details rather than behavior.
 
+## Design in Figma
+
+The UI was designed in the Figma file [dummyjson](https://www.figma.com/design/RzpYL4s3ZIFirMr1mCqTjc) before it was
+coded. Each component in `src/components` and `src/features/*/components` matches its Figma component: the same name,
+variants, slots, colors, spacing and states. The file may not open for everyone. Its pages:
+
+- [Sketches](https://www.figma.com/design/RzpYL4s3ZIFirMr1mCqTjc?node-id=0-1): the first wireframes of the pages
+- [Architecture](https://www.figma.com/design/RzpYL4s3ZIFirMr1mCqTjc?node-id=16-2): the options compared in
+  [ADR 00002](.ADL/00002-application-architecture-and-directory-structure.md)
+- [Foundations](https://www.figma.com/design/RzpYL4s3ZIFirMr1mCqTjc?node-id=64-2): colors, spacing, corners and
+  [text styles](https://www.figma.com/design/RzpYL4s3ZIFirMr1mCqTjc?node-id=64-96)
+- Components: [basics](https://www.figma.com/design/RzpYL4s3ZIFirMr1mCqTjc?node-id=70-2),
+  [forms](https://www.figma.com/design/RzpYL4s3ZIFirMr1mCqTjc?node-id=76-447),
+  [feedback](https://www.figma.com/design/RzpYL4s3ZIFirMr1mCqTjc?node-id=76-449),
+  [page parts](https://www.figma.com/design/RzpYL4s3ZIFirMr1mCqTjc?node-id=76-451),
+  [table](https://www.figma.com/design/RzpYL4s3ZIFirMr1mCqTjc?node-id=133-706),
+  [product parts](https://www.figma.com/design/RzpYL4s3ZIFirMr1mCqTjc?node-id=76-453) and
+  [auth parts](https://www.figma.com/design/RzpYL4s3ZIFirMr1mCqTjc?node-id=163-2)
+- Pages, each in its states at desktop and phone size:
+  [login](https://www.figma.com/design/RzpYL4s3ZIFirMr1mCqTjc?node-id=166-2),
+  [products](https://www.figma.com/design/RzpYL4s3ZIFirMr1mCqTjc?node-id=209-2),
+  [product form](https://www.figma.com/design/RzpYL4s3ZIFirMr1mCqTjc?node-id=259-2),
+  [product details](https://www.figma.com/design/RzpYL4s3ZIFirMr1mCqTjc?node-id=286-2) and
+  [not found](https://www.figma.com/design/RzpYL4s3ZIFirMr1mCqTjc?node-id=277-5149)
+
 ## Setup
 
 You need Node.js 22.22.2 or later in version 22, 24.15 or later in version 24, or 26 and up. npm comes with it. In the
