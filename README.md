@@ -375,12 +375,18 @@ for the choices below are in [ADR 00008](.ADL/00008-auth-and-token-storage.md).
 
 ## Improvements for later
 
-**A backend-for-frontend (BFF) for authentication.** A small server on the same origin as the app would keep the tokens
-in `HttpOnly; Secure; SameSite=Strict` cookies, where page scripts can't read them. An injected script would have no token
-to take away. The BFF would use the refresh token, even if it handled only authentication: it would keep the 30-day
-refresh token in its cookie, refresh the access token when it expires, and give the page only short-lived access tokens.
-Users would no longer be signed out every hour and lose their local changes. A BFF's cookie belongs to the whole browser,
-so a login would no longer be limited to one tab.
+### The one to do first: a backend-for-frontend (BFF) for authentication
+
+A small server on the same origin as the app would keep the tokens in `HttpOnly; Secure; SameSite=Strict` cookies, where
+page scripts can't read them. An injected script would have no token to take away. The BFF would use the refresh token,
+even if it handled only authentication: it would keep the 30-day refresh token in its cookie, refresh the access token
+when it expires, and give the page only short-lived access tokens. Users would no longer be signed out every hour and
+lose their local changes. A BFF's cookie belongs to the whole browser, so a login would no longer be limited to one tab.
+
+It comes first because it fixes the two weaknesses a user or an attacker would notice: the token that page scripts can
+read, and the sign-out every hour that throws away the local changes.
+
+### Smaller ones after it
 
 **A review of the tests.** The tests were written test-first while building each feature, and I haven't gone through
 them all yet (see [A note on how this was built](#a-note-on-how-this-was-built)). I would remove the redundant ones,
