@@ -4,10 +4,10 @@ import type { ComponentProps } from 'react';
 import { expect, test, vi } from 'vitest';
 import { render, screen } from '@/testing/render';
 import { setViewport } from '@/testing/viewport';
-import type { ProductRow } from '../../model/product';
+import type { Product, ProductRow } from '../../model/product';
 import { ProductTable } from './product-table';
 
-const apple: ProductRow = {
+const apple: ProductRow<Product> = {
     id: 1,
     title: 'Apple',
     description: 'Fresh and crisp apples',

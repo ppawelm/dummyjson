@@ -1,4 +1,4 @@
-import type { Product } from './product';
+import type { ProductSummary } from './product';
 
 export const PAGE_SIZES = [10, 20, 50] as const;
 export type PageSize = (typeof PAGE_SIZES)[number];
@@ -27,9 +27,9 @@ export function normalizeSearch(q: string | undefined): string {
 }
 
 export function filterProducts(
-    products: Product[],
+    products: ProductSummary[],
     filters: ProductFilters,
-): Product[] {
+): ProductSummary[] {
     const q = normalizeSearch(filters.q);
     const { category, minPrice, maxPrice } = filters;
     return products.filter(
@@ -42,10 +42,10 @@ export function filterProducts(
 }
 
 export function sortProducts(
-    products: Product[],
+    products: ProductSummary[],
     sortBy?: SortBy,
     order: SortOrder = 'asc',
-): Product[] {
+): ProductSummary[] {
     const direction = order === 'desc' ? -1 : 1;
     return [...products].sort((a, b) => {
         if (sortBy !== undefined) {

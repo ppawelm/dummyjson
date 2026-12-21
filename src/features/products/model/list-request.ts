@@ -1,4 +1,4 @@
-import type { Product } from './product';
+import type { ProductSummary } from './product';
 import {
     normalizeSearch,
     PAGE_SIZE,
@@ -27,10 +27,10 @@ export type ListResponse =
     | {
           kind: 'page';
           request: PageRequest;
-          products: Product[];
+          products: ProductSummary[];
           total: number;
       }
-    | { kind: 'full'; products: Product[] };
+    | { kind: 'full'; products: ProductSummary[] };
 
 export function chooseListRequest(
     filters: ProductFilters,

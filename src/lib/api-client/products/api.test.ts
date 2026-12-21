@@ -44,6 +44,14 @@ const product = {
     images: [],
     thumbnail: 'https://x.dev/a.png',
 };
+const summary = {
+    id: 1,
+    title: 'Mascara',
+    category: 'beauty',
+    price: 9.99,
+    thumbnail: 'https://x.dev/a.png',
+};
+const SELECT = 'select=title%2Ccategory%2Cprice%2Cthumbnail';
 const input = {
     title: 'Mascara',
     description: 'Black',
@@ -54,9 +62,9 @@ const input = {
 
 test('getProducts loads the whole list', async () => {
     respond({ products: [product], total: 1, skip: 0, limit: 1 });
-    expect(await getProducts()).toEqual([product]);
+    expect(await getProducts()).toEqual([summary]);
     expect(sent()).toMatchObject({
-        path: '/auth/products?limit=0',
+        path: `/auth/products?limit=0&${SELECT}`,
         method: 'GET',
     });
 });
@@ -101,7 +109,7 @@ test('getProduct leaves out a fact that is missing, null or of another type', as
 
 test('the list and the writes drop the facts', async () => {
     respond({ products: [{ ...product, ...facts }] });
-    expect(await getProducts()).toEqual([product]);
+    expect(await getProducts()).toEqual([summary]);
     respond({ id: 1, ...facts });
     expect(await updateProduct(1, { price: 5 })).toEqual({ id: 1 });
 });
@@ -135,9 +143,9 @@ test('getProductPage asks for one sorted page', async () => {
             skip: 20,
             limit: 10,
         }),
-    ).toEqual({ products: [product], total: 194 });
+    ).toEqual({ products: [summary], total: 194 });
     expect(sent().path).toBe(
-        '/auth/products?limit=10&skip=20&sortBy=price&order=desc',
+        `/auth/products?limit=10&skip=20&sortBy=price&order=desc&${SELECT}`,
     );
 });
 
@@ -145,7 +153,7 @@ test('getProductPage uses the category route', async () => {
     respond({ products: [], total: 0 });
     await getProductPage({ category: 'home-decoration', skip: 0, limit: 10 });
     expect(sent().path).toBe(
-        '/auth/products/category/home-decoration?limit=10&skip=0',
+        `/auth/products/category/home-decoration?limit=10&skip=0&${SELECT}`,
     );
 });
 
@@ -164,11 +172,27 @@ test.each([1e300, 1_000_001, -1, 2.5])(
 
 test('searchProducts loads every result and encodes the text', async () => {
     respond({ products: [product], total: 1 });
-    expect(await searchProducts('a&b #1 50%')).toEqual([product]);
+    expect(await searchProducts('a&b #1 50%')).toEqual([summary]);
     expect(sent().path).toBe(
-        '/auth/products/search?q=a%26b+%231+50%25&limit=0',
+        `/auth/products/search?q=a%26b+%231+50%25&limit=0&${SELECT}`,
     );
 });
+
+test.each([
+    ['getProducts', () => getProducts(), [summary]],
+    [
+        'getProductPage',
+        () => getProductPage({ skip: 0, limit: 10 }),
+        { products: [summary], total: 1 },
+    ],
+    ['searchProducts', () => searchProducts('mascara'), [summary]],
+])(
+    '%s accepts products with only the selected fields',
+    async (_, load, expected) => {
+        respond({ products: [summary], total: 1 });
+        expect(await load()).toEqual(expected);
+    },
+);
 
 test('addProduct accepts a response with only some of the fields', async () => {
     respond({ id: 195, title: 'Mascara' });

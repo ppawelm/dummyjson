@@ -6,10 +6,10 @@ import { Text } from '@/components/ui/text/text';
 import { Toaster } from '@/components/ui/toast/toast';
 import { setAccessToken } from '@/lib/auth';
 import preview from '../../../../../.storybook/preview';
-import type { ProductRow } from '../../model/product';
+import type { Product, ProductRow } from '../../model/product';
 import { DeleteProduct } from './delete-product';
 
-const apple: ProductRow = {
+const apple: ProductRow<Product> = {
     id: 16,
     title: 'Apple',
     description: '',
@@ -18,14 +18,14 @@ const apple: ProductRow = {
     images: [],
     thumbnail: '',
 };
-const bananaBread: ProductRow = {
+const bananaBread: ProductRow<Product> = {
     ...apple,
     id: -1,
     title: 'Banana Bread',
     status: 'new',
 };
 /** The fake API refuses to delete this one. */
-const refusedApple: ProductRow = { ...apple, id: 500 };
+const refusedApple: ProductRow<Product> = { ...apple, id: 500 };
 
 /** Answers every request of these stories, so none can reach the real API. */
 const fakeDummyJson: typeof fetch = async (input, init) => {

@@ -3,14 +3,14 @@ import userEvent from '@testing-library/user-event';
 import { useState, type ComponentProps } from 'react';
 import { useLocation } from 'react-router';
 import { expect, test, vi } from 'vitest';
-import type { ProductRow } from '@/features/products/model/product';
+import type { Product, ProductRow } from '@/features/products/model/product';
 import type { ProductFacts } from '@/features/products/model/product-facts';
 import { render, screen } from '@/testing/render';
 import { ProductDetails } from './product-details';
 
 type ProductDetailsProps = ComponentProps<typeof ProductDetails>;
 
-const apple: ProductRow = {
+const apple: ProductRow<Product> = {
     id: 16,
     title: 'Apple',
     price: 1.99,

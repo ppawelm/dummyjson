@@ -79,7 +79,8 @@ test('signing out with the products open sends no request, and the next login lo
     await screen.findByRole('option', { name: 'Groceries' });
     expect(sent).toEqual([
         {
-            request: 'GET /auth/products?limit=10&skip=0',
+            request:
+                'GET /auth/products?limit=10&skip=0&select=title%2Ccategory%2Cprice%2Cthumbnail',
             authorization: 'Bearer second',
         },
         {
@@ -99,7 +100,8 @@ test('a 401 with the products open sends no request without a token', async () =
     await waitFor(() => expect(router.state.location.pathname).toBe('/login'));
     expect(sent).toEqual([
         {
-            request: 'GET /auth/products/search?q=phone&limit=0',
+            request:
+                'GET /auth/products/search?q=phone&limit=0&select=title%2Ccategory%2Cprice%2Cthumbnail',
             authorization: 'Bearer first',
         },
     ]);

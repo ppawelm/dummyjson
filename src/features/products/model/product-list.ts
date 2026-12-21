@@ -5,7 +5,7 @@ import {
     type PageRequest,
 } from './list-request';
 import { applyLocalChanges, type LocalChanges } from './local-changes';
-import type { Product, ProductRow } from './product';
+import type { ProductRow, ProductSummary } from './product';
 import {
     filterProducts,
     pageInfo,
@@ -33,7 +33,10 @@ function isSamePage(a: PageRequest, b: ListRequest): boolean {
 }
 
 /** Marks the rows of products that were created or edited in this session. */
-function withStatus(rows: Product[], changes: LocalChanges): ProductRow[] {
+function withStatus(
+    rows: ProductSummary[],
+    changes: LocalChanges,
+): ProductRow[] {
     return rows.map((row) => {
         const kind = changes[row.id]?.kind;
         if (kind === 'created') {
@@ -67,7 +70,7 @@ export function buildProductList(
     }
 
     // This view's own server page. After a local change it stays until the full list arrives: fix up its rows only.
-    const current: Product[] = [];
+    const current: ProductSummary[] = [];
     for (const product of products) {
         const change = changes[product.id];
         if (change?.kind !== 'deleted') {

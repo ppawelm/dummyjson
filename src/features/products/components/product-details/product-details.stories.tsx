@@ -1,13 +1,13 @@
 import { expect, fn } from 'storybook/test';
 import preview from '../../../../../.storybook/preview';
-import type { ProductRow } from '../../model/product';
+import type { Product, ProductRow } from '../../model/product';
 import type { ProductFacts } from '../../model/product-facts';
 import { ProductDetails } from './product-details';
 
 // Addresses that hold no image, so the stories show the placeholder, as in Figma, and never use the network.
 const noImage = (number: number) => `data:image/webp,${number}`;
 
-const chanel: ProductRow = {
+const chanel: ProductRow<Product> = {
     id: 11,
     title: 'Chanel Coco Noir Eau De',
     price: 129.99,
@@ -17,7 +17,7 @@ const chanel: ProductRow = {
     images: [noImage(1), noImage(2), noImage(3)],
     thumbnail: noImage(1),
 };
-const editedApple: ProductRow = {
+const editedApple: ProductRow<Product> = {
     id: 16,
     title: 'Apple',
     price: 1.99,

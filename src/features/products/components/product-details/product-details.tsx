@@ -7,14 +7,14 @@ import { Button } from '@/components/ui/button/button';
 import { Text } from '@/components/ui/text/text';
 import { paths } from '@/config/paths';
 import { formatPrice } from '../../model/format-price';
-import type { ProductRow } from '../../model/product';
+import type { Product, ProductRow } from '../../model/product';
 import { factRows, type ProductFacts } from '../../model/product-facts';
 import { DetailsRow } from '../details-row/details-row';
 import { ImageGallery } from '../image-gallery/image-gallery';
 import { GreyDetailsRows } from './product-details-skeleton';
 
 type ProductDetailsProps = {
-    product: ProductRow;
+    product: ProductRow<Product>;
     /** Left out for a product that has none, and while they load or after they failed. */
     facts?: ProductFacts;
     factsPending?: boolean;

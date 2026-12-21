@@ -4,10 +4,10 @@ import { useState } from 'react';
 import { useLocation } from 'react-router';
 import { expect, test } from 'vitest';
 import { render, screen } from '@/testing/render';
-import type { ProductRow } from '../../model/product';
+import type { Product, ProductRow } from '../../model/product';
 import { ProductActions } from './product-actions';
 
-const apple: ProductRow = {
+const apple: ProductRow<Product> = {
     id: 1,
     title: 'Apple',
     description: 'Fresh and crisp apples',
@@ -16,8 +16,12 @@ const apple: ProductRow = {
     images: [],
     thumbnail: '',
 };
-const saving: ProductRow = { ...apple, status: 'edited', saving: true };
-const saved: ProductRow = { ...apple, status: 'edited' };
+const saving: ProductRow<Product> = {
+    ...apple,
+    status: 'edited',
+    saving: true,
+};
+const saved: ProductRow<Product> = { ...apple, status: 'edited' };
 
 const address = () => screen.getByTestId('address').textContent;
 const edit = () => screen.getByRole('link', { name: 'Edit Apple' });

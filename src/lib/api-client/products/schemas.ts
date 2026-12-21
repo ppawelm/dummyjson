@@ -19,7 +19,17 @@ export const productWithFactsSchema = productSchema.extend({
     warrantyInformation: z.string().optional().catch(undefined),
     returnPolicy: z.string().optional().catch(undefined),
 });
-export const productListSchema = z.object({ products: z.array(productSchema) });
+// What the list shows. The order of the mask is the order of `select` in the list requests.
+export const productSummarySchema = productSchema.pick({
+    id: true,
+    title: true,
+    category: true,
+    price: true,
+    thumbnail: true,
+});
+export const productListSchema = z.object({
+    products: z.array(productSummarySchema),
+});
 // A page of products plus the total of the whole (unpaged) result set. Search answers in the same shape, so a search
 // with a bad total fails too, although search doesn't use it.
 export const productPageSchema = productListSchema.extend({
@@ -33,5 +43,6 @@ export const productWriteResultSchema = productSchema
 export const deleteResultSchema = productSchema.pick({ id: true });
 
 export type Product = z.infer<typeof productSchema>;
+export type ProductSummary = z.infer<typeof productSummarySchema>;
 export type ProductInput = Omit<Product, 'id' | 'thumbnail'>;
 export type ProductWriteResult = z.infer<typeof productWriteResultSchema>;

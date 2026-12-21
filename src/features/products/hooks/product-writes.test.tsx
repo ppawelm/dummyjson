@@ -744,7 +744,11 @@ test('a failed write clears the mark on the row', async () => {
 
     await release();
     await waitFor(() => expect(result.current.update.isError).toBe(true));
-    await waitFor(() => expect(row()).toEqual(products[1]));
+    // The list loads only the fields it shows (ADR 00018).
+    const { id, title, category, price, thumbnail } = products[1];
+    await waitFor(() =>
+        expect(row()).toEqual({ id, title, category, price, thumbnail }),
+    );
 });
 
 test('rows that are not being saved keep their object when another row starts saving', async () => {

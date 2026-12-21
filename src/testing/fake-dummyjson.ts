@@ -38,6 +38,9 @@ export function createFakeDummyJson(
     const fakeFetch: typeof fetch = async (input, init) => {
         const url = new URL(String(input));
         const method = init?.method ?? 'GET';
+        // The fake returns every field, and the schemas drop the ones that weren't selected, as they would with
+        // DummyJSON. `api.test.ts` checks that `select` is sent, so the log and the matching ignore it.
+        url.searchParams.delete('select');
         const path = url.pathname + url.search;
         requests.push(`${method} ${path}`);
         init?.signal?.throwIfAborted();

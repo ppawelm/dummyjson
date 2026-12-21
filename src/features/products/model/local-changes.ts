@@ -1,4 +1,4 @@
-import type { Product } from './product';
+import type { Product, ProductSummary } from './product';
 
 export type LocalChange =
     | { kind: 'created'; product: Product }
@@ -8,11 +8,11 @@ export type LocalChange =
 export type LocalChanges = Record<number, LocalChange>;
 
 export function applyLocalChanges(
-    products: Product[],
+    products: ProductSummary[],
     changes: LocalChanges,
-): Product[] {
+): ProductSummary[] {
     const kept = products.filter((p) => changes[p.id] === undefined);
-    const added: Product[] = [];
+    const added: ProductSummary[] = [];
     for (const change of Object.values(changes)) {
         if (change.kind === 'created' || change.kind === 'edited') {
             added.push(change.product);

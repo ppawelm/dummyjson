@@ -114,7 +114,7 @@ test('a product that does not exist links to the products', () => {
 });
 
 test('the page gets the product with everything its result has', () => {
-    const result: ProductResult<ProductRow> = {
+    const result: ProductResult<ProductRow<Product>> = {
         ...loading,
         isPending: false,
         product: { ...apple, status: 'edited' },

@@ -10,7 +10,7 @@ import {
 } from '@/testing/fake-dummyjson';
 import products from '@/testing/fixtures/products.json';
 import { renderWithQuery } from '@/testing/render-with-query';
-import type { ProductRow } from '../../model/product';
+import type { Product, ProductRow } from '../../model/product';
 import {
     getLocalChange,
     recordChange,
@@ -19,9 +19,9 @@ import {
 } from '../../stores/local-changes-store';
 import { DeleteProduct } from './delete-product';
 
-const apple: ProductRow = products[15];
-const beefSteak: ProductRow = products[16];
-const bananaBread: ProductRow = {
+const apple: ProductRow<Product> = products[15];
+const beefSteak: ProductRow<Product> = products[16];
+const bananaBread: ProductRow<Product> = {
     ...apple,
     id: -1,
     title: 'Banana Bread',

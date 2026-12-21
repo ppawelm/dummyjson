@@ -21,8 +21,6 @@ const product = (
     title,
     category,
     price,
-    description: '',
-    images: [],
     thumbnail: '',
 });
 

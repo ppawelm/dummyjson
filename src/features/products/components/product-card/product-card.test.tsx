@@ -1,10 +1,10 @@
 import userEvent from '@testing-library/user-event';
 import { expect, test, vi } from 'vitest';
 import { render, screen } from '@/testing/render';
-import type { ProductRow } from '../../model/product';
+import type { Product, ProductRow } from '../../model/product';
 import { ProductCard } from './product-card';
 
-const apple: ProductRow = {
+const apple: ProductRow<Product> = {
     id: 1,
     title: 'Apple',
     description: 'Fresh and crisp apples',

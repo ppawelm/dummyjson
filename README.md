@@ -55,7 +55,8 @@ The build uses React Compiler, which memoizes components and hooks, so the code 
 
 The assignment leaves these points open. Each one changes what a user sees or how the app loads data.
 
-- **The catalog stays small.** DummyJSON has 194 products, and the whole list is about 46 KB compressed. That makes it
+- **The catalog stays small.** DummyJSON has 194 products, and the whole list is about 5 KB compressed, because the list asks only for the fields it
+  shows ([ADR 00018](.ADL/00018-list-requests-select-fields.md)). That makes it
   fine to load all of them when DummyJSON can't do the filtering. With thousands of products, the price filter and the
   combined search would have to move to a server. See [How the list loads](#how-the-list-loads).
 - **A title matches if it contains the search text**, in upper or lower case. The text is searched as one piece, so
@@ -213,6 +214,9 @@ The list loads in one of three ways. Each way has its own query key, so each is 
   and sorts. This is the first view most people see, and it downloads only one page.
 - **Anything else** (a price range, or any local change): the full list is loaded, and the client does the rest. DummyJSON
   has no price filter, and one created or deleted product shifts every later page.
+
+All three list requests send `select=title,category,price,thumbnail`, so the list gets only the fields it shows. The
+details page and the forms load the whole product.
 
 The client sorts titles with `Intl.Collator('en', { numeric: true })` and breaks ties by ascending id. A test checks
 this order against one recorded from DummyJSON, so switching between the ways doesn't reorder rows. A page number past

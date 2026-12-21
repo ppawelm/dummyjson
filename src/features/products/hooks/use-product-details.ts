@@ -9,7 +9,7 @@ import {
 } from '@/features/products/stores/local-changes-store';
 import { isNotFound, noRequest, type ProductResult } from './use-product';
 
-export type ProductDetailsResult = ProductResult<ProductRow> & {
+export type ProductDetailsResult = ProductResult<ProductRow<Product>> & {
     /** Missing while they load, after a failure, and for a created product. */
     facts?: ProductFacts;
     factsPending: boolean;
@@ -55,7 +55,7 @@ export function useProductDetails(id: number): ProductDetailsResult {
         [query.data],
     );
 
-    const withSaving = <P extends ProductRow>(product: P): P =>
+    const withSaving = <P extends ProductRow<Product>>(product: P): P =>
         saving ? { ...product, saving: true as const } : product;
 
     if (change?.kind === 'created') {

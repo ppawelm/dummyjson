@@ -3,6 +3,7 @@ import {
     deleteResultSchema,
     productListSchema,
     productPageSchema,
+    productSummarySchema,
     productWithFactsSchema,
     productWriteResultSchema,
     type ProductInput,
@@ -10,6 +11,11 @@ import {
 
 // Plain `/products` ignores the token. Only the `/auth` routes check it.
 const PRODUCTS = '/auth/products';
+
+// The list asks only for the fields it shows (ADR 00018). DummyJSON always sends `id`, so it isn't selected.
+const LIST_FIELDS = Object.keys(productSummarySchema.shape)
+    .filter((key) => key !== 'id')
+    .join(',');
 
 export type PageParams = {
     category?: string;
@@ -21,7 +27,8 @@ export type PageParams = {
 
 /** Loads every product, because filters and page counts have to cover the whole list. */
 export async function getProducts(signal?: AbortSignal) {
-    const list = await request(`${PRODUCTS}?limit=0`, productListSchema, {
+    const query = new URLSearchParams({ limit: '0', select: LIST_FIELDS });
+    const list = await request(`${PRODUCTS}?${query}`, productListSchema, {
         signal,
     });
     return list.products;
@@ -39,6 +46,7 @@ export function getProductPage(params: PageParams, signal?: AbortSignal) {
     if (params.order) {
         query.set('order', params.order);
     }
+    query.set('select', LIST_FIELDS);
     const base = params.category
         ? `${PRODUCTS}/category/${encodeURIComponent(params.category)}`
         : PRODUCTS;
@@ -47,7 +55,7 @@ export function getProductPage(params: PageParams, signal?: AbortSignal) {
 
 /** Loads every product whose text matches `q`. The caller filters by title. */
 export async function searchProducts(q: string, signal?: AbortSignal) {
-    const query = new URLSearchParams({ q, limit: '0' });
+    const query = new URLSearchParams({ q, limit: '0', select: LIST_FIELDS });
     const page = await request(
         `${PRODUCTS}/search?${query}`,
         productPageSchema,

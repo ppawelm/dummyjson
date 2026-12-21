@@ -1,6 +1,6 @@
 import { expect } from 'storybook/test';
 import preview from '../../../../../.storybook/preview';
-import type { ProductRow } from '../../model/product';
+import type { Product, ProductRow } from '../../model/product';
 import { ProductCard } from './product-card';
 
 const names: Record<string, string> = {
@@ -8,7 +8,7 @@ const names: Record<string, string> = {
     groceries: 'Groceries',
 };
 
-const apple: ProductRow = {
+const apple: ProductRow<Product> = {
     id: 16,
     title: 'Apple',
     description: 'Fresh and crisp apples',
