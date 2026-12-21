@@ -36,10 +36,22 @@ test('the example in the doc comment', () => {
     expect(getPageNumbers(10, 20)).toEqual([1, null, 9, 10, 11, null, 20]);
 });
 
-test('a huge page count returns at once', () => {
-    const start = performance.now();
+// Vitest fails a test that runs past its timeout, also one that blocks the thread the whole time. A loop over every
+// page takes about a minute for a billion pages, so it fails this test.
+const billionPages = 'a billion pages take no longer than a few';
+test(billionPages, () => {
     expect(getPageNumbers(1, 1e9)).toEqual([1, 2, null, 1e9]);
-    expect(performance.now() - start).toBeLessThan(100);
+});
+
+// Past 2^53, `pageCount - 1` equals `pageCount`, and a loop over every page never ends. So this runs only after the
+// test above has shown that the numbers aren't built by such a loop.
+test('a page count past 2^53 shows each number once', ({ task, skip }) => {
+    const previous = task.file.tasks.find(({ name }) => name === billionPages);
+    skip(
+        previous?.result?.state !== 'pass',
+        'the page numbers may loop over every page',
+    );
+
     expect(getPageNumbers(1, 1e300)).toEqual([1, 2, null, 1e300]);
     expect(getPageNumbers(1e300, 1e300)).toEqual([1, null, 1e300]);
     expect(getPageNumbers(5e8, 1e9)).toEqual([
