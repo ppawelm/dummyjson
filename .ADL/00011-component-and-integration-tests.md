@@ -168,6 +168,10 @@ The decision-maker accepted this record on 2026-12-19, with the setup and tests 
 - `npm test` passes on a fresh clone after `npm install`, with no other step.
 - The README gives `npm test` as the command that runs the tests.
 
+> Note (2026-12-21): the fake DummyJSON (`src/testing/fake-dummyjson.ts`) is one MSW handler, `fake.handler`, which a
+> test installs with `server.use`. The unit tests of the API client, the login form and the session expiry check the
+> `fetch` call itself, such as its body or how many were made, so they replace `fetch` with a `vi.fn` mock instead.
+
 ## Pros and Cons of the Options
 
 ### A. jsdom, with Testing Library, user-event and MSW

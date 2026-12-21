@@ -1,6 +1,7 @@
 import { focusManager, onlineManager } from '@tanstack/react-query';
 import { act, cleanup, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { http } from 'msw/http';
 import { ApiError } from '@/lib/api-error';
 import { onUnauthorized, reportUnauthorized, setAccessToken } from '@/lib/auth';
 import { useProducts } from '@/features/products/hooks/use-products';
@@ -16,11 +17,13 @@ import {
     startSaving,
 } from '@/features/products/stores/local-changes-store';
 import {
+    API_REQUESTS,
     createFakeDummyJson,
     type FakeDummyJson,
 } from '@/testing/fake-dummyjson';
 import products from '@/testing/fixtures/products.json';
 import { renderHookWithQuery } from '@/testing/render-with-query';
+import { server } from '@/testing/server';
 import { useCreateProduct } from './use-create-product';
 import { useDeleteProduct } from './use-delete-product';
 import { useUpdateProduct } from './use-update-product';
@@ -29,14 +32,13 @@ let fake: FakeDummyJson;
 
 beforeEach(() => {
     fake = createFakeDummyJson();
-    vi.stubGlobal('fetch', fake.fetch);
+    server.use(fake.handler);
     setAccessToken('t');
     resetLocalChanges();
 });
 afterEach(() => {
     cleanup();
     vi.useRealTimers();
-    vi.unstubAllGlobals();
     focusManager.setFocused(undefined);
     onlineManager.setOnline(true);
 });
@@ -58,13 +60,14 @@ function holdWrites(): () => Promise<void> {
     const gate = new Promise<void>((resolve) => {
         release = resolve;
     });
-    const held: typeof fetch = async (input, init) => {
-        if ((init?.method ?? 'GET') !== 'GET') {
-            await gate;
-        }
-        return fake.fetch(input, init);
-    };
-    vi.stubGlobal('fetch', held);
+    // Answers nothing, so the fake answers after the wait.
+    server.use(
+        http.all(API_REQUESTS, async ({ request }) => {
+            if (request.method !== 'GET') {
+                await gate;
+            }
+        }),
+    );
     return () => act(async () => release());
 }
 

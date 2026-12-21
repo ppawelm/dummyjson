@@ -1,8 +1,13 @@
+import { http, type HttpHandler } from 'msw/http';
 import type { Product } from '@/features/products/model/product';
 import fixtureProducts from './fixtures/products.json';
 
+/** Every request to the API, for `http.all`. The tests send them to the address in `.env.test`. */
+export const API_REQUESTS = `${import.meta.env.VITE_API_BASE_URL}/*`;
+
 export type FakeDummyJson = {
-    fetch: typeof fetch;
+    /** Answers every API request. Install it with `server.use(fake.handler)`, after any handler that looks first. */
+    handler: HttpHandler;
     /** Every request, as `"GET /auth/products?limit=10&skip=0"`. */
     requests: string[];
     /** The requests that start with `start`, such as "DELETE" or "GET /auth/products?". */
@@ -26,7 +31,7 @@ const collator = new Intl.Collator('en', { numeric: true });
 /**
  * A stand-in for DummyJSON's `/auth/products` routes, behaving like the live API: writes are not saved, every create
  * returns id 195, and PATCH answers with the original product merged with the body. `POST /auth/login` accepts anyone,
- * and gives the token "second".
+ * and gives the token "second". MSW serves it, so the app's own `fetch` sends every request.
  */
 export function createFakeDummyJson(
     products: Product[] = fixtureProducts,
@@ -35,22 +40,21 @@ export function createFakeDummyJson(
     const failures: Failure[] = [];
     const holds: Hold[] = [];
 
-    const fakeFetch: typeof fetch = async (input, init) => {
-        const url = new URL(String(input));
-        const method = init?.method ?? 'GET';
+    async function respond(request: Request): Promise<Response> {
+        const url = new URL(request.url);
+        const { method } = request;
         // The fake returns every field, and the schemas drop the ones that weren't selected, as they would with
         // DummyJSON. `api.test.ts` checks that `select` is sent, so the log and the matching ignore it.
         url.searchParams.delete('select');
         const path = url.pathname + url.search;
         requests.push(`${method} ${path}`);
-        init?.signal?.throwIfAborted();
 
+        // A cancelled request is already rejected in the app, so whatever comes back here is dropped.
         const hold = holds.find(
             (h) => h.method === method && path.startsWith(h.pathStart),
         );
         if (hold) {
             await hold.released;
-            init?.signal?.throwIfAborted();
         }
 
         const failure = failures.findIndex(
@@ -59,7 +63,7 @@ export function createFakeDummyJson(
         if (failure !== -1) {
             const { status } = failures.splice(failure, 1)[0];
             if (status === null) {
-                throw new TypeError('Failed to fetch');
+                return Response.error();
             }
             return json({ status, body: { message: 'Fake failure' } });
         }
@@ -74,20 +78,20 @@ export function createFakeDummyJson(
                 },
             });
         }
-        const token = new Headers(init?.headers).get('Authorization');
+        const token = request.headers.get('Authorization');
         if (!token?.startsWith('Bearer ')) {
             return json({
                 status: 401,
                 body: { message: 'Access Token is required' },
             });
         }
-        const body =
-            typeof init?.body === 'string' ? JSON.parse(init.body) : {};
+        const text = await request.text();
+        const body = text === '' ? {} : JSON.parse(text);
         return json(route(products, method, url, body));
-    };
+    }
 
     return {
-        fetch: fakeFetch,
+        handler: http.all(API_REQUESTS, ({ request }) => respond(request)),
         requests,
         requestsTo: (start) =>
             requests.filter((request) => request.startsWith(start)),

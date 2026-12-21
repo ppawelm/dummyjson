@@ -1,21 +1,21 @@
 import { act, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, beforeAll, beforeEach, expect, test, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, expect, test } from 'vitest';
 import { setAccessToken } from '@/lib/auth';
 import { createFakeDummyJson } from '@/testing/fake-dummyjson';
 import { preloadRoutes } from '@/testing/preload-routes';
 import { renderApp } from '@/testing/render-app';
 import { logOut } from '@/app/session/log-out';
 import { routes } from '@/app/router';
+import { server } from '@/testing/server';
 
 beforeAll(() => preloadRoutes(routes), 30_000);
 
 beforeEach(() => {
-    vi.stubGlobal('fetch', createFakeDummyJson().fetch);
+    server.use(createFakeDummyJson().handler);
 });
 afterEach(() => {
     logOut();
-    vi.unstubAllGlobals();
 });
 
 const tabSays = (title: string) =>

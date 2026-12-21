@@ -17,19 +17,19 @@ import {
 import products from '@/testing/fixtures/products.json';
 import { renderHookWithQuery } from '@/testing/render-with-query';
 import { useProducts } from './use-products';
+import { server } from '@/testing/server';
 
 let fake: FakeDummyJson;
 
 beforeEach(() => {
     fake = createFakeDummyJson();
-    vi.stubGlobal('fetch', fake.fetch);
+    server.use(fake.handler);
     setAccessToken('t');
     resetLocalChanges();
 });
 afterEach(() => {
     cleanup();
     vi.useRealTimers();
-    vi.unstubAllGlobals();
     focusManager.setFocused(undefined);
 });
 

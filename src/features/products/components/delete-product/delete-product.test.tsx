@@ -2,14 +2,17 @@ import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useRef, useState } from 'react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { http } from 'msw/http';
 import { Toaster } from '@/components/ui/toast/toast';
 import { setAccessToken } from '@/lib/auth';
 import {
+    API_REQUESTS,
     createFakeDummyJson,
     type FakeDummyJson,
 } from '@/testing/fake-dummyjson';
 import products from '@/testing/fixtures/products.json';
 import { renderWithQuery } from '@/testing/render-with-query';
+import { server } from '@/testing/server';
 import type { Product, ProductRow } from '../../model/product';
 import {
     getLocalChange,
@@ -40,14 +43,13 @@ const scrollIntoView =
 
 beforeEach(() => {
     fake = createFakeDummyJson();
-    vi.stubGlobal('fetch', fake.fetch);
+    server.use(fake.handler);
     setAccessToken('t');
     resetLocalChanges();
     scrollIntoView.mockReset();
     Element.prototype.scrollIntoView = scrollIntoView;
 });
 afterEach(() => {
-    vi.unstubAllGlobals();
     setAccessToken(null);
     Reflect.deleteProperty(Element.prototype, 'getAnimations');
 });
@@ -149,14 +151,14 @@ function setup({
 /** Holds every DELETE until `release(id)` is called. Reads go through at once. */
 function holdDeletes() {
     const held = new Map<string, () => void>();
-    vi.stubGlobal('fetch', (async (input, init) => {
-        if (init?.method === 'DELETE') {
+    // Answers nothing, so the fake answers after the wait.
+    server.use(
+        http.delete(API_REQUESTS, async ({ request }) => {
             await new Promise<void>((resolve) =>
-                held.set(new URL(String(input)).pathname, resolve),
+                held.set(new URL(request.url).pathname, resolve),
             );
-        }
-        return fake.fetch(input, init);
-    }) satisfies typeof fetch);
+        }),
+    );
     return async (id: number) => {
         const path = `/auth/products/${id}`;
         await waitFor(() => expect(held.has(path)).toBe(true));

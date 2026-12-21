@@ -1,15 +1,18 @@
 import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeAll, beforeEach, expect, test, vi } from 'vitest';
+import { http } from 'msw/http';
 import { recordChange } from '@/features/products/stores/local-changes-store';
 import { reportUnauthorized, setAccessToken } from '@/lib/auth';
 import { queryClient } from '@/lib/query-client';
 import {
+    API_REQUESTS,
     createFakeDummyJson,
     type FakeDummyJson,
 } from '@/testing/fake-dummyjson';
 import { preloadRoutes } from '@/testing/preload-routes';
 import { renderApp } from '@/testing/render-app';
+import { server } from '@/testing/server';
 import { logOut } from './log-out';
 import { routes } from '@/app/router';
 import { listenForSessionExpiry } from './session-expiry';
@@ -31,22 +34,24 @@ beforeEach(() => {
     deleteGate = undefined;
     // jsdom has no `scrollIntoView`. It stays after the test, because a confirmed delete calls it from a timer.
     Element.prototype.scrollIntoView = vi.fn();
-    vi.stubGlobal('fetch', (async (input, init) => {
-        const { pathname, search } = new URL(String(input));
-        sent.push({
-            request: `${init?.method ?? 'GET'} ${pathname}${search}`,
-            authorization: new Headers(init?.headers).get('Authorization'),
-        });
-        if (init?.method === 'DELETE') {
-            await deleteGate;
-        }
-        return fake.fetch(input, init);
-    }) satisfies typeof fetch);
+    // Answers nothing, so the fake answers next.
+    server.use(
+        http.all(API_REQUESTS, async ({ request }) => {
+            const { pathname, search } = new URL(request.url);
+            sent.push({
+                request: `${request.method} ${pathname}${search}`,
+                authorization: request.headers.get('Authorization'),
+            });
+            if (request.method === 'DELETE') {
+                await deleteGate;
+            }
+        }),
+        fake.handler,
+    );
 });
 afterEach(() => {
     stopListening();
     logOut();
-    vi.unstubAllGlobals();
 });
 
 async function openProducts() {

@@ -13,6 +13,7 @@ import { listedTitles, watchFor } from '@/testing/open-app';
 import { preloadRoutes } from '@/testing/preload-routes';
 import { renderApp } from '@/testing/render-app';
 import { routes } from '../router';
+import { server } from '@/testing/server';
 
 const CHEAP_GROCERIES = '/?category=groceries&maxPrice=5&sortBy=price';
 const NO_MATCH = 'No products match';
@@ -33,14 +34,13 @@ beforeEach(() => {
 afterEach(() => {
     vi.useRealTimers();
     vi.restoreAllMocks();
-    vi.unstubAllGlobals();
     setAccessToken(null);
     resetLocalChanges();
 });
 
 function useFakeApi(catalog?: Product[]) {
     fake = createFakeDummyJson(catalog);
-    vi.stubGlobal('fetch', fake.fetch);
+    server.use(fake.handler);
 }
 
 function open(entries: string | string[]) {

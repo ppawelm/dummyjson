@@ -1,6 +1,6 @@
 import { act, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { onTestFinished, vi } from 'vitest';
+import { onTestFinished } from 'vitest';
 import { logOut } from '@/app/session/log-out';
 import { listenForSessionExpiry } from '@/app/session/session-expiry';
 import type { ProductValues } from '@/features/products/model/product';
@@ -8,6 +8,7 @@ import { setAccessToken } from '@/lib/auth';
 import { queryClient } from '@/lib/query-client';
 import { createFakeDummyJson } from './fake-dummyjson';
 import { renderApp } from './render-app';
+import { server } from './server';
 
 type User = ReturnType<typeof userEvent.setup>;
 
@@ -20,7 +21,7 @@ export function openApp(
     entries: string | string[],
     fake = createFakeDummyJson(),
 ) {
-    vi.stubGlobal('fetch', fake.fetch);
+    server.use(fake.handler);
     setAccessToken('first');
     const user = userEvent.setup();
     const router = renderApp(entries, { client: queryClient });
@@ -28,7 +29,6 @@ export function openApp(
     onTestFinished(() => {
         stopListening();
         logOut();
-        vi.unstubAllGlobals();
     });
 
     return {

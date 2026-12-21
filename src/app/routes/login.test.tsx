@@ -5,32 +5,21 @@ import {
     screen,
     waitFor,
 } from '@testing-library/react';
-import { afterEach, beforeAll, beforeEach, expect, test, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, expect, test } from 'vitest';
 import { getUserName, setAccessToken, setUserName } from '@/lib/auth';
+import { createFakeDummyJson } from '@/testing/fake-dummyjson';
 import { preloadRoutes } from '@/testing/preload-routes';
 import { renderApp } from '@/testing/render-app';
+import { server } from '@/testing/server';
 import { routes } from '../router';
 
 beforeAll(() => preloadRoutes(routes), 30_000);
 
-const fetchMock = vi.fn<typeof fetch>();
-
 beforeEach(() => {
-    vi.stubGlobal('fetch', fetchMock);
-    fetchMock.mockResolvedValue(
-        new Response(
-            JSON.stringify({
-                accessToken: 'abc',
-                firstName: 'Emily',
-                lastName: 'Johnson',
-            }),
-        ),
-    );
+    server.use(createFakeDummyJson().handler);
 });
 afterEach(() => {
     cleanup();
-    fetchMock.mockReset();
-    vi.unstubAllGlobals();
     setAccessToken(null);
 });
 

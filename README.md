@@ -98,8 +98,12 @@ The data flows one way: `api/` fetches, `hooks/` combine the result with the loc
 ## Tests
 
 - The tests use Vitest and Testing Library in jsdom. Each test file sits next to the code it tests.
-- No test reaches the network. Requests go through MSW to a fake DummyJSON (`src/testing/fake-dummyjson.ts`), which
-  searches, filters, sorts and pages like the real one. A test can make a request fail, or hold its answer back.
+- No test reaches the network. The app's own `fetch` calls go to MSW, which answers them with a fake DummyJSON
+  (`src/testing/fake-dummyjson.ts`) that searches, filters, sorts and pages like the real one. The fake is one MSW
+  handler, `fake.handler`. A test can make a request fail, or hold its answer back. A request that no handler answers
+  fails the test.
+- The unit tests of the API client, the login form and the session expiry check the `fetch` call itself, such as its
+  body or how many were made, so they replace `fetch` with a mock instead.
 - The tests in `src/app/routes` render the whole app and use it the way a person would. The other tests cover one
   component, hook or function.
 - **The test the assignment requires** is in `src/app/routes/products.test.tsx`: "required by the assignment: an edited

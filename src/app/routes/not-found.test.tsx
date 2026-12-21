@@ -1,6 +1,6 @@
 import { act, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, beforeAll, beforeEach, expect, test, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, expect, test } from 'vitest';
 import { getAccessToken, setAccessToken, setUserName } from '@/lib/auth';
 import { createFakeDummyJson } from '@/testing/fake-dummyjson';
 import { listedTitles, signIn } from '@/testing/open-app';
@@ -8,15 +8,15 @@ import { preloadRoutes } from '@/testing/preload-routes';
 import { renderApp } from '@/testing/render-app';
 import { logOut } from '@/app/session/log-out';
 import { routes } from '../router';
+import { server } from '@/testing/server';
 
 beforeAll(() => preloadRoutes(routes), 30_000);
 
 beforeEach(() => {
-    vi.stubGlobal('fetch', createFakeDummyJson().fetch);
+    server.use(createFakeDummyJson().handler);
 });
 afterEach(() => {
     logOut();
-    vi.unstubAllGlobals();
 });
 
 const findPage = () =>
@@ -83,7 +83,7 @@ test('"Go to products" leads a signed-out visitor through the login to the list'
 
 test('a sign-in that finishes on the 404 page brings back the name and "Sign out"', async () => {
     const fake = createFakeDummyJson();
-    vi.stubGlobal('fetch', fake.fetch);
+    server.use(fake.handler);
     const answerLogin = fake.hold('POST', '/auth/login');
     const user = userEvent.setup();
     const router = renderApp(['/nope', '/login']);

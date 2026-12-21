@@ -9,18 +9,18 @@ import {
 import { renderHookWithQuery } from '@/testing/render-with-query';
 import { useCategories } from './use-categories';
 import { categoryKeys } from '@/features/products/api/query-keys';
+import { server } from '@/testing/server';
 
 let fake: FakeDummyJson;
 
 beforeEach(() => {
     fake = createFakeDummyJson();
-    vi.stubGlobal('fetch', fake.fetch);
+    server.use(fake.handler);
     setAccessToken('t');
 });
 afterEach(() => {
     cleanup();
     vi.useRealTimers();
-    vi.unstubAllGlobals();
     focusManager.setFocused(undefined);
 });
 

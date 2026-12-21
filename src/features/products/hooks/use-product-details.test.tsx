@@ -1,5 +1,5 @@
 import { act, cleanup, waitFor } from '@testing-library/react';
-import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, expect, test } from 'vitest';
 import { productKeys } from '@/features/products/api/query-keys';
 import { setAccessToken } from '@/lib/auth';
 import {
@@ -16,18 +16,18 @@ import products from '@/testing/fixtures/products.json';
 import { productsWithFacts } from '@/testing/fixtures/products-with-facts';
 import { renderHookWithQuery } from '@/testing/render-with-query';
 import { useProductDetails } from './use-product-details';
+import { server } from '@/testing/server';
 
 let fake: FakeDummyJson;
 
 beforeEach(() => {
     fake = createFakeDummyJson(productsWithFacts);
-    vi.stubGlobal('fetch', fake.fetch);
+    server.use(fake.handler);
     setAccessToken('t');
     resetLocalChanges();
 });
 afterEach(() => {
     cleanup();
-    vi.unstubAllGlobals();
 });
 
 const settle = () => act(() => new Promise((r) => setTimeout(r, 20)));
