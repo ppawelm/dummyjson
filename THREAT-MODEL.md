@@ -92,6 +92,7 @@ do not ship.
     - I6 No request that needs a token is sent without one. Enforced: `src/lib/api-client/request.ts` `request` (`needsToken`).
     - I7 A 401 for the current token ends the session once; a 401 for an older token is ignored. Enforced: `src/lib/auth.ts` `reportUnauthorized`, `src/app/session/session-expiry.ts` `listenForSessionExpiry`.
     - I8 Every response body is parsed by a Zod schema before use. Enforced: `src/lib/api-client/request.ts` `request`, `src/lib/api-client/*/schemas.ts`.
+    - I14 A huge product `total` can't make the app freeze: the page schema accepts only a whole number from 0 to 1,000,000, and the page numbers are built in constant time. Enforced: `src/lib/api-client/products/schemas.ts` `productPageSchema`, `src/components/ui/pagination/get-page-numbers.ts` `getPageNumbers`. Added after finding 1 of `docs/security/2026-12-20-security-audit.md`.
 - sinks: `fetch` with the `Authorization` header, `sessionStorage`
 
 ### S3 Product display and forms

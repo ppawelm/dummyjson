@@ -20,7 +20,8 @@ export const productWithFactsSchema = productSchema.extend({
     returnPolicy: z.string().optional().catch(undefined),
 });
 export const productListSchema = z.object({ products: z.array(productSchema) });
-// A page of products plus the total of the whole (unpaged) result set.
+// A page of products plus the total of the whole (unpaged) result set. Search answers in the same shape, so a search
+// with a bad total fails too, although search doesn't use it.
 export const productPageSchema = productListSchema.extend({
     // The cap keeps a broken or hostile response from asking for billions of pages. DummyJSON has 194 products.
     total: z.number().int().nonnegative().max(1_000_000),

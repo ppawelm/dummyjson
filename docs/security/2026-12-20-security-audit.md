@@ -1,5 +1,8 @@
 # Security audit: 1 finding
 
+Status (2026-12-21): finding 1 is fixed in commit `c785b3d`, following
+`docs/superpowers/plans/2026-12-21-security-audit-page-count.md`. `THREAT-MODEL.md` records it as invariant I14.
+
 - Findings 1 (critical 0, high 0, medium 0, low 1). Primitives 0. Facts for the owners 0. Refuted and not security 0.
 - Commit `108adbf6082c142e0ea317b1dc56596cc590e134`. Model `claude-opus-5-5`. Skill `095116d14429`.
 - Steps: unit review (19 of 19 units); second check; cross-unit pass; lifecycle pass; dependency check.
