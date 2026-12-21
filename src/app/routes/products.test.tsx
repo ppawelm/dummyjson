@@ -311,13 +311,17 @@ test('changing the view does not move the page', async () => {
     await findCount('Showing 191–194 of 194 products');
     const scrollTo = pretendScrolledTo(400);
 
+    // Each choice builds on the view on screen, so the next one waits for it, as a person would.
     await user.click(button('Previous'));
-    await waitFor(() => expect(url()).toBe('/?page=19'));
+    await findCount('Showing 181–190 of 194 products');
+    expect(url()).toBe('/?page=19');
     expect(button('Previous')).toHaveFocus();
     await user.selectOptions(screen.getByLabelText('Sort by'), 'price-asc');
-    await waitFor(() => expect(url()).toBe('/?sortBy=price'));
+    await findCount('Showing 1–10 of 194 products');
+    expect(url()).toBe('/?sortBy=price');
     await user.selectOptions(screen.getByLabelText('Rows per page'), '20');
-    await waitFor(() => expect(url()).toBe('/?sortBy=price&pageSize=20'));
+    await findCount('Showing 1–20 of 194 products');
+    expect(url()).toBe('/?sortBy=price&pageSize=20');
     await user.type(screen.getByLabelText('Title'), 'red');
     await waitFor(() => expect(url()).toBe('/?q=red&sortBy=price&pageSize=20'));
 

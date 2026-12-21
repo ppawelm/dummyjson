@@ -1,26 +1,14 @@
-import {
-    useCallback,
-    useEffect,
-    useLayoutEffect,
-    useMemo,
-    useRef,
-    useState,
-} from 'react';
-import {
-    useBlocker,
-    useLocation,
-    useNavigate,
-    useNavigation,
-    type BlockerFunction,
-} from 'react-router';
+import { useEffect, useEffectEvent, useState } from 'react';
+import { useLocation, useNavigation, useSearchParams } from 'react-router';
 import type {
     FilterFormValues,
     ProductSort,
 } from '@/features/products/model/filter-form';
 import {
+    applyFilterValues,
+    filterValues,
     fromProductSort,
     parseFilters,
-    parsePriceRange,
     toProductSort,
     toSearchParams,
 } from '@/features/products/model/filters';
@@ -55,216 +43,103 @@ export type ProductFiltersState = {
     correctPage: (page: number) => void;
 };
 
-type Form = {
-    /** The history entry that the fields belong to. */
-    locationKey: string;
+/** The fields, when they say more than the URL: text not applied yet, a trailing space, or a wrong price range. */
+type Draft = {
     values: FilterFormValues;
+    isTyping: boolean;
     priceError?: string;
-    /** Something was typed that isn't applied yet. */
-    isWaiting: boolean;
-    /** The filters in the URL, or the ones on their way there. The next change builds on them. */
-    target: ProductFilters;
-    /** The searches this hook wrote that haven't arrived yet. The router needs a moment for each. */
-    writes: string[];
 };
 
-function toSearch(filters: ProductFilters): string {
-    const search = toSearchParams(filters).toString();
-    return search === '' ? '' : `?${search}`;
-}
+const toSearch = (filters: ProductFilters) =>
+    toSearchParams(filters).toString();
 
-function formFromUrl(locationKey: string, filters: ProductFilters): Form {
-    return {
-        locationKey,
-        values: {
-            search: filters.q ?? '',
-            category: filters.category ?? '',
-            minPrice: String(filters.minPrice ?? ''),
-            maxPrice: String(filters.maxPrice ?? ''),
-        },
-        isWaiting: false,
-        target: filters,
-        writes: [],
-    };
-}
-
-/** Our own change arrived: the fields keep what was typed. Anything else, such as Back, puts the URL's values in them. */
-function arriveAt(
-    form: Form,
-    locationKey: string,
-    search: string,
-    filters: ProductFilters,
-): Form {
-    const index = form.writes.indexOf(search);
-    return index === -1
-        ? formFromUrl(locationKey, filters)
-        : { ...form, locationKey, writes: form.writes.slice(index + 1) };
-}
+// React Compiler assumes that a function can change what it's given. Had the hook passed `filters` to one after reading
+// the draft, `filters` would be a new object at every key typed. So this parses the URL again, and `urlValues` comes first.
+const searchFor = (params: URLSearchParams, values: FilterFormValues) =>
+    toSearch(applyFilterValues(parseFilters(params), values).filters);
 
 /** The products page's filters, sorting and page. This is the only place that reads or writes them in the URL. */
 export function useProductFilters(): ProductFiltersState {
-    const navigate = useNavigate();
+    const [params, setParams] = useSearchParams();
+    const { key, pathname } = useLocation();
     const navigation = useNavigation();
-    const { key, pathname, search } = useLocation();
-    const filters = useMemo(
-        () => parseFilters(new URLSearchParams(search)),
-        [search],
-    );
+    const filters = parseFilters(params);
+    const search = toSearch(filters);
+    const urlValues = filterValues(filters);
+    const [draft, setDraft] = useState<Draft | null>(null);
 
-    const [storedForm, setForm] = useState(() => formFromUrl(key, filters));
-    let form = storedForm;
-    if (form.locationKey !== key) {
-        form = arriveAt(form, key, search, filters);
-        setForm(form);
+    // Back, Forward or a link shows that entry's values. A write of ours arrives with the fields already matching it.
+    const [entryKey, setEntryKey] = useState(key);
+    if (entryKey !== key) {
+        setEntryKey(key);
+        if (draft && searchFor(params, draft.values) !== search) {
+            setDraft(null);
+        }
     }
 
-    // Two changes can come before the next render, so each one starts from here instead of from the rendered form.
-    const latestForm = useRef(form);
-    useLayoutEffect(() => {
-        latestForm.current = form;
-    }, [form]);
-
-    const updateForm = useCallback((next: Form) => {
-        latestForm.current = next;
-        setForm(next);
-    }, []);
-
-    const writeUrl = useCallback(
-        (next: Form, target: ProductFilters, replace: boolean) => {
-            const nextSearch = toSearch(target);
-            if (nextSearch === toSearch(next.target)) {
-                updateForm(next);
-                return;
-            }
-            updateForm({
-                ...next,
-                target,
-                writes: [...next.writes, nextSearch],
-            });
-            // It's still the same page, so it must not jump to the top.
-            void navigate(
-                { search: nextSearch },
-                { replace, preventScrollReset: true },
-            );
-        },
-        [navigate, updateForm],
-    );
-
-    /** Applies the fields and one more change together, so neither can lose the other. */
-    const apply = useCallback(
-        (
-            values: FilterFormValues,
-            change: Partial<ProductFilters> = {},
-            replace = false,
-        ) => {
-            const { target, ...rest } = latestForm.current;
-            const prices = parsePriceRange(values.minPrice, values.maxPrice);
-            const priceError = 'error' in prices ? prices.error : undefined;
-            const next: ProductFilters = {
-                ...target,
-                q: values.search.trim(),
-                category: values.category,
-                // With a wrong price range, the list keeps its last valid prices.
-                ...(priceError === undefined && prices),
-                ...change,
-            };
-            const isSameList =
-                toSearch({ ...next, page: 1 }) ===
-                toSearch({ ...target, page: 1 });
-            writeUrl(
-                { ...rest, target, values, priceError, isWaiting: false },
-                isSameList ? next : { ...next, page: 1 },
-                replace,
-            );
-        },
-        [writeUrl],
-    );
-
-    // The page stays on screen while the next one loads. Until then, writing to the URL would cancel that navigation.
-    const isGoingElsewhere =
+    const values = draft?.values ?? urlValues;
+    // While another page loads, this one stays on screen. A write to the URL then would cancel that navigation.
+    const isLeaving =
         navigation.location !== undefined &&
-        (navigation.location.pathname !== pathname ||
-            !form.writes.includes(navigation.location.search));
+        navigation.location.pathname !== pathname;
 
-    // React learns about a navigation a moment after it starts, and a write in that moment would cancel it too. The
-    // router asks a blocker right at the start, so this one never blocks and only remembers where the navigation goes.
-    const isLeaving = useRef(false);
-    const noteNavigation = useCallback<BlockerFunction>(
-        ({ nextLocation }) => {
-            isLeaving.current =
-                nextLocation.pathname !== pathname ||
-                !latestForm.current.writes.includes(nextLocation.search);
-            return false;
-        },
-        [pathname],
-    );
-    useBlocker(noteNavigation);
-    // From here on, the render knows. `key` is for a navigation that arrives before React shows that it started.
-    useLayoutEffect(() => {
-        isLeaving.current = isGoingElsewhere;
-    }, [key, isGoingElsewhere]);
+    function write(
+        next: FilterFormValues,
+        change: Partial<ProductFilters> = {},
+        replace = false,
+    ) {
+        const applied = applyFilterValues(filters, next, change);
+        setDraft({
+            values: next,
+            isTyping: false,
+            priceError: applied.priceError,
+        });
+        const nextSearch = toSearch(applied.filters);
+        if (nextSearch !== search) {
+            // It's still the same page, so it must not jump to the top.
+            setParams(nextSearch, { replace, preventScrollReset: true });
+        }
+    }
 
-    const { values, isWaiting } = form;
+    const applyTyped = useEffectEvent(() => write(values, {}, true));
+    const isTyping = draft?.isTyping === true && !isLeaving;
     useEffect(() => {
-        if (!isWaiting || isGoingElsewhere) {
+        if (!isTyping) {
             return;
         }
-        const timer = setTimeout(() => {
-            if (!isLeaving.current) {
-                apply(latestForm.current.values, {}, true);
-            }
-        }, TYPING_PAUSE_MS);
+        const timer = setTimeout(applyTyped, TYPING_PAUSE_MS);
         return () => clearTimeout(timer);
-    }, [values, isWaiting, isGoingElsewhere, apply]);
-
-    const actions = useMemo(
-        () => ({
-            changeFilters: (change: Partial<FilterFormValues>) => {
-                const current = latestForm.current;
-                const nextValues = { ...current.values, ...change };
-                if (change.category === undefined) {
-                    updateForm({
-                        ...current,
-                        values: nextValues,
-                        isWaiting: true,
-                    });
-                } else {
-                    apply(nextValues);
-                }
-            },
-            changeSort: (sort: ProductSort) =>
-                apply(latestForm.current.values, fromProductSort(sort)),
-            changePage: (page: number) =>
-                apply(latestForm.current.values, { page }),
-            changePageSize: (pageSize: PageSize) =>
-                apply(latestForm.current.values, { pageSize }),
-            clearFilters: () => apply(emptyValues),
-        }),
-        [apply, updateForm],
-    );
-
-    const correctPage = useCallback(
-        (page: number) => {
-            const current = latestForm.current;
-            // A newer view is on its way, so the correction is about an old one.
-            if (
-                isGoingElsewhere ||
-                isLeaving.current ||
-                current.writes.length > 0
-            ) {
-                return;
-            }
-            writeUrl(current, { ...current.target, page }, true);
-        },
-        [isGoingElsewhere, writeUrl],
-    );
+    }, [isTyping, values]);
 
     return {
         filters,
         values,
         sort: toProductSort(filters),
-        priceError: form.priceError,
-        ...actions,
-        correctPage,
+        priceError: draft?.priceError,
+        changeFilters: (change) => {
+            const next = { ...values, ...change };
+            if (change.category === undefined) {
+                setDraft({
+                    values: next,
+                    isTyping: true,
+                    priceError: draft?.priceError,
+                });
+            } else {
+                write(next);
+            }
+        },
+        changeSort: (sort) => write(values, fromProductSort(sort)),
+        changePage: (page) => write(values, { page }),
+        changePageSize: (pageSize) => write(values, { pageSize }),
+        clearFilters: () => write(emptyValues),
+        correctPage: (page) => {
+            // A newer view is on its way, or a typed title is about to change the list.
+            if (navigation.state === 'idle' && !draft?.isTyping) {
+                setParams(toSearch({ ...filters, page }), {
+                    replace: true,
+                    preventScrollReset: true,
+                });
+            }
+        },
     };
 }

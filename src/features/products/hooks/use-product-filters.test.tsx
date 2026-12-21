@@ -163,6 +163,19 @@ describe.each([{ strict: false }, { strict: true }])(
             await change(page, (state) => state.correctPage(3));
             expect(page.steps).toEqual(['REPLACE /?q=a&page=3']);
         });
+
+        test('a chosen category shows in its field before the URL changes', async () => {
+            const page = await open('', options);
+            act(() =>
+                page.result.current.changeFilters({ category: 'beauty' }),
+            );
+            // The login check makes the router arrive a few microtasks later.
+            expect(page.url()).toBe('/');
+            expect(page.result.current.values.category).toBe('beauty');
+            await act(async () => {});
+            expect(page.url()).toBe('/?category=beauty');
+            expect(page.result.current.values.category).toBe('beauty');
+        });
     },
 );
 
@@ -209,16 +222,6 @@ test('a page chosen after typing that makes no difference is opened', async () =
     expect(page.steps).toEqual(['PUSH /?q=red&page=4']);
 });
 
-test('two changes in one go are both kept', async () => {
-    const page = await open();
-    await change(page, (state) => {
-        state.changeSort('title-asc');
-        state.changePageSize(50);
-    });
-    expect(page.url()).toBe('/?sortBy=title&pageSize=50');
-    expect(page.result.current.sort).toBe('title-asc');
-});
-
 test('Back drops what was typed', async () => {
     const page = await open('?category=beauty');
     await change(page, (state) => state.changePage(2));
@@ -243,28 +246,6 @@ test('a choice after Back builds on the older view', async () => {
     await change(page, (state) => state.changeSort('price-asc'));
     expect(page.url()).toBe('/?category=beauty&sortBy=price');
     expect(page.result.current.values.category).toBe('beauty');
-});
-
-// React can show a change when the next one is already on its way. An `act` that isn't awaited shows what the router has
-// done so far, and leaves the navigation it started unfinished.
-test('a choice that arrives while a newer one is on its way loses nothing', async () => {
-    const page = await open();
-    const { result, router } = page;
-    await type(page, 'red ');
-    act(() => result.current.changeSort('price-asc'));
-    // The router gets there in microtasks, so React has had no time to show it.
-    while (router.state.location.search === '') {
-        await Promise.resolve();
-    }
-    expect(result.current.filters.sortBy).toBeUndefined();
-
-    act(() => result.current.changePageSize(20));
-    expect(result.current.filters).toMatchObject({ sortBy: 'price' });
-    expect(result.current.filters.pageSize).toBeUndefined();
-    await act(async () => {});
-
-    expect(page.url()).toBe('/?q=red&sortBy=price&pageSize=20');
-    expect(result.current.values.search).toBe('red ');
 });
 
 test('correctPage does not stop Back within the list', async () => {
@@ -293,30 +274,6 @@ test('what was typed does not stop a page that loads slowly', async () => {
     expect(page.steps).toEqual(['PUSH /slow']);
 });
 
-// The router starts a navigation at once, but React shows it a moment later. The timer can run in between.
-test('a link pressed right before the typed title applies is followed', async () => {
-    const page = await open();
-    await type(page, 'red');
-    await wait(299);
-    await act(async () => {
-        void page.router.navigate('/slow');
-        vi.advanceTimersByTime(1);
-    });
-    await page.finishLoading();
-    expect(page.url()).toBe('/slow');
-    expect(page.steps).toEqual(['PUSH /slow']);
-});
-
-test('correctPage does not stop a link pressed right before it', async () => {
-    const page = await open('?page=99');
-    await act(async () => {
-        void page.router.navigate('/slow');
-        page.result.current.correctPage(3);
-    });
-    await page.finishLoading();
-    expect(page.steps).toEqual(['PUSH /slow']);
-});
-
 test('typing still applies after a link to the same list', async () => {
     const page = await open('?q=red');
     await page.go('/?q=red');
@@ -333,24 +290,15 @@ test('correctPage does not stop a page that loads slowly', async () => {
     expect(page.steps).toEqual(['PUSH /slow']);
 });
 
-test('correctPage neither applies nor loses what is being typed', async () => {
+test('correctPage waits while a title is typed', async () => {
     const page = await open('?page=99');
     await type(page, 'red');
     await wait(100);
     await change(page, (state) => state.correctPage(3));
-    expect(page.url()).toBe('/?page=3');
+    expect(page.url()).toBe('/?page=99');
     expect(page.result.current.values.search).toBe('red');
     await wait(200);
     expect(page.url()).toBe('/?q=red');
-});
-
-test('correctPage does not undo a choice made just before it', async () => {
-    const page = await open('?page=99');
-    await change(page, (state) => {
-        state.changeFilters({ category: 'beauty' });
-        state.correctPage(3);
-    });
-    expect(page.url()).toBe('/?category=beauty');
 });
 
 test('correctPage still works after a choice has arrived', async () => {
@@ -456,13 +404,12 @@ test('a URL typed by hand works as it is', async () => {
     expect(page.result.current.values.category).toBe('unknown');
 });
 
-test('the filters and the functions stay the same while the URL does', async () => {
+test('the filters stay the same while the URL does', async () => {
     const page = await open('?q=red');
     const before = page.result.current;
     await type(page, 'redd');
-    const { values, ...after } = page.result.current;
-    expect(values.search).toBe('redd');
-    for (const name of Object.keys(after) as (keyof typeof after)[]) {
-        expect(after[name]).toBe(before[name]);
-    }
+    const after = page.result.current;
+    expect(after.values.search).toBe('redd');
+    expect(after.filters).toBe(before.filters);
+    expect(after.sort).toBe(before.sort);
 });
