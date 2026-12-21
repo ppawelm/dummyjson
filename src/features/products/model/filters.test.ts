@@ -1,6 +1,8 @@
-import { expect, test } from 'vitest';
-import { sortOptions } from './filter-form';
+import { describe, expect, test } from 'vitest';
+import { sortOptions, type FilterFormValues } from './filter-form';
 import {
+    applyFilterValues,
+    filterValues,
     fromProductSort,
     parseFilters,
     parsePriceRange,
@@ -103,4 +105,68 @@ test('every sort option becomes filters and back', () => {
 test('the default order removes the sorting from other filters', () => {
     const filters = parse('sortBy=price&order=desc');
     expect({ ...filters, ...fromProductSort('default') }).toEqual({ page: 1 });
+});
+
+const fields = (v: Partial<FilterFormValues> = {}): FilterFormValues => ({
+    search: '',
+    category: '',
+    minPrice: '',
+    maxPrice: '',
+    ...v,
+});
+
+test('filterValues shows the URL in the fields', () => {
+    expect(
+        filterValues({ q: 'red', category: 'beauty', minPrice: 5, page: 2 }),
+    ).toEqual(fields({ search: 'red', category: 'beauty', minPrice: '5' }));
+});
+
+describe('applyFilterValues', () => {
+    test('text that makes no difference keeps the page', () => {
+        expect(
+            applyFilterValues(
+                { q: 'red', page: 3 },
+                fields({ search: 'red ' }),
+            ),
+        ).toEqual({ filters: { q: 'red', page: 3 } });
+    });
+    test('another list starts at page 1, even with a chosen page', () => {
+        expect(
+            applyFilterValues({ page: 3 }, fields({ search: 'red' }), {
+                page: 4,
+            }).filters,
+        ).toEqual({ q: 'red', page: 1 });
+    });
+    test('a page in the same list is kept', () => {
+        expect(
+            applyFilterValues({ page: 3 }, fields(), { page: 4 }).filters,
+        ).toEqual({ page: 4 });
+    });
+    test('a wrong price range keeps the prices and says why', () => {
+        expect(
+            applyFilterValues(
+                { maxPrice: 5, page: 1 },
+                fields({ minPrice: '10', maxPrice: '5' }),
+            ),
+        ).toEqual({
+            filters: { maxPrice: 5, page: 1 },
+            priceError: "The minimum can't be higher than the maximum.",
+        });
+    });
+    test('empty fields remove the filters and keep sorting and page size', () => {
+        expect(
+            applyFilterValues(
+                {
+                    q: 'a',
+                    category: 'beauty',
+                    minPrice: 1,
+                    sortBy: 'price',
+                    order: 'asc',
+                    pageSize: 20,
+                    page: 2,
+                },
+                fields(),
+            ).filters,
+        ).toEqual({ sortBy: 'price', order: 'asc', pageSize: 20, page: 1 });
+    });
 });

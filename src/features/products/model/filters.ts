@@ -1,4 +1,4 @@
-import type { ProductSort } from './filter-form';
+import type { FilterFormValues, ProductSort } from './filter-form';
 import { parsePrice } from './price';
 import { PAGE_SIZE, PAGE_SIZES, type ProductFilters } from './product-filters';
 
@@ -127,4 +127,41 @@ export function fromProductSort(
         case 'price-desc':
             return { sortBy: 'price', order: 'desc' };
     }
+}
+
+/** What the filter fields show for these filters. A filter that's off shows an empty field. */
+export function filterValues(filters: ProductFilters): FilterFormValues {
+    return {
+        search: filters.q ?? '',
+        category: filters.category ?? '',
+        minPrice: String(filters.minPrice ?? ''),
+        maxPrice: String(filters.maxPrice ?? ''),
+    };
+}
+
+/**
+ * Applies the fields and one more change to the filters. A wrong price range keeps the last valid prices and comes back
+ * as an error. A change to which products are listed goes back to page 1, even when the change names a page.
+ */
+export function applyFilterValues(
+    filters: ProductFilters,
+    values: FilterFormValues,
+    change: Partial<ProductFilters> = {},
+): { filters: ProductFilters; priceError?: string } {
+    const prices = parsePriceRange(values.minPrice, values.maxPrice);
+    const priceError = 'error' in prices ? prices.error : undefined;
+    const next: ProductFilters = {
+        ...filters,
+        q: values.search.trim() || undefined,
+        category: values.category || undefined,
+        ...(priceError === undefined && prices),
+        ...change,
+    };
+    const isSameList =
+        toSearchParams({ ...next, page: 1 }).toString() ===
+        toSearchParams({ ...filters, page: 1 }).toString();
+    return {
+        filters: isSameList ? next : { ...next, page: 1 },
+        priceError,
+    };
 }
