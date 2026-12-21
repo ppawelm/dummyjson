@@ -38,12 +38,18 @@ export function DeleteProduct({
     }
 
     const confirmed = useRef(false);
-    // By id, because a second delete can start before the first one is answered.
+    // By id, because a second delete can start before the first one is answered. Each entry goes once its toast is
+    // shown. After an expired session neither toast runs, and the entry goes with the page.
     const deleting = useRef(new Map<number, ProductRow>());
+    function settle(id: number) {
+        const product = deleting.current.get(id);
+        deleting.current.delete(id);
+        return product;
+    }
 
     const { mutate, prefetch } = useDeleteProduct({
         onSuccess: (id) => {
-            const deleted = deleting.current.get(id);
+            const deleted = settle(id);
             toast.success({
                 title: 'Product deleted',
                 description: isCreated(deleted)
@@ -55,7 +61,7 @@ export function DeleteProduct({
         onError: (_error, id) => {
             toast.error({
                 title: 'Product not deleted',
-                description: `${deleting.current.get(id)?.title} was put back. Please try again.`,
+                description: `${settle(id)?.title} was put back. Please try again.`,
             });
         },
     });
