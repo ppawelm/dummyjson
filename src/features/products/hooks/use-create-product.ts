@@ -10,7 +10,7 @@ import {
     getSessionId,
     takeCreatedId,
 } from '@/features/products/stores/local-changes-store';
-import { ALREADY_SAVING, saveChange } from './save-change';
+import { AlreadySavingError, saveChange } from './save-change';
 
 /**
  * Creates a product from the form's values. The full list is loaded in the background when the form opens, so the new
@@ -29,7 +29,7 @@ export function useCreateProduct(
     return useAddProductMutation(
         async (send, values) => {
             if (creating.current) {
-                throw new Error(ALREADY_SAVING);
+                throw new AlreadySavingError();
             }
             creating.current = true;
             try {

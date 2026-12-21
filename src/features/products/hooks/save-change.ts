@@ -7,7 +7,13 @@ import {
     startSaving,
 } from '@/features/products/stores/local-changes-store';
 
-export const ALREADY_SAVING = 'This product is already being saved.';
+/** A write refused because another write to the same product is still running. Nothing was recorded or sent. */
+export class AlreadySavingError extends Error {
+    constructor() {
+        super('This product is already being saved.');
+        this.name = 'AlreadySavingError';
+    }
+}
 
 /**
  * Records the change at once, then sends the request. A failure restores only this product's previous entry, so
@@ -20,7 +26,7 @@ export async function saveChange(
     send: () => Promise<unknown>,
 ): Promise<void> {
     if (!startSaving(id)) {
-        throw new Error(ALREADY_SAVING);
+        throw new AlreadySavingError();
     }
     const session = getSessionId();
     // After a log-out the store belongs to a new session, which this write must not touch.

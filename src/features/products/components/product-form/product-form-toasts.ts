@@ -30,4 +30,11 @@ export const productFormToasts = {
             description: `The changes to ${oldTitle} were undone. "Try again" opens the form with what you typed.`,
             action: tryAgain(onRetry),
         }),
+    /** The product was still being saved from an earlier form, so this save was refused before anything changed. */
+    stillSaving: (title: string, onRetry: () => void) =>
+        toast.error({
+            title: 'Product not updated',
+            description: `${title} is still being saved, so these changes weren't sent. "Try again" opens the form with what you typed.`,
+            action: tryAgain(onRetry),
+        }),
 };

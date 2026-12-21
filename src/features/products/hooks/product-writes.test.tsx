@@ -24,6 +24,7 @@ import {
 import products from '@/testing/fixtures/products.json';
 import { renderHookWithQuery } from '@/testing/render-with-query';
 import { server } from '@/testing/server';
+import { AlreadySavingError } from './save-change';
 import { useCreateProduct } from './use-create-product';
 import { useDeleteProduct } from './use-delete-product';
 import { useUpdateProduct } from './use-update-product';
@@ -346,10 +347,10 @@ test('a second write to the same product is refused while the first runs', async
                 id: 1,
                 values: { ...product1, title: 'Saved twice' },
             }),
-        ).rejects.toThrow('This product is already being saved.');
-        await expect(result.current.remove.mutateAsync(1)).rejects.toThrow(
-            'This product is already being saved.',
-        );
+        ).rejects.toBeInstanceOf(AlreadySavingError);
+        await expect(
+            result.current.remove.mutateAsync(1),
+        ).rejects.toBeInstanceOf(AlreadySavingError);
     });
     expect(getLocalChange(1)).toEqual({
         kind: 'edited',
