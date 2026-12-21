@@ -76,6 +76,36 @@ treemap of the sizes. Stop it with Ctrl+C.
 The build uses React Compiler, which memoizes components and hooks, so the code needs no `memo` and only a few `useMemo` and
 `useCallback` calls. The measurements and the reasons are in [ADR 00017](.ADL/00017-react-compiler.md).
 
+## Project structure
+
+The folders follow Bulletproof React ([ADR 00002](.ADL/00002-application-architecture-and-directory-structure.md)).
+ESLint fails on an import that breaks the rules below ([ADR 00003](.ADL/00003-architecture-linter.md)).
+
+- `src/app` puts the features together: the router, the providers, the frames around the pages, the session (the login
+  check, signing out, an expired session) and one lazily loaded file per route.
+- `src/features/auth` and `src/features/products` each have `api/` (the requests, through TanStack Query), `hooks/` (what
+  pages and components use), `model/` (plain TypeScript, with no npm packages) and `components/`. Products also has
+  `stores/`, for the local changes. A feature doesn't import another feature, and pages and components use `hooks/`, never
+  `api/` or `stores/`.
+- `src/components` holds the shared `ui` and `layouts` components. They know nothing about products or data.
+- `src/lib` holds the API client, the token and the query client. Only a feature's `api/` may use the API client.
+- `src/config` holds the paths and other constants, and `src/testing` the fake API and render helpers, for tests only.
+
+The data flows one way: `api/` fetches, `hooks/` combine the result with the local changes using the functions in
+`model/`, and the pages read only the hooks.
+
+## Tests
+
+- The tests use Vitest and Testing Library in jsdom. Each test file sits next to the code it tests.
+- No test reaches the network. Requests go through MSW to a fake DummyJSON (`src/testing/fake-dummyjson.ts`), which
+  searches, filters, sorts and pages like the real one. A test can make a request fail, or hold its answer back.
+- The tests in `src/app/routes` render the whole app and use it the way a person would. The other tests cover one
+  component, hook or function.
+- **The test the assignment requires** is in `src/app/routes/products.test.tsx`: "required by the assignment: an edited
+  product that no longer matches leaves the list, also after a refetch". The same scenario is tested on the hook too, in
+  `src/features/products/hooks/product-writes.test.tsx`.
+- Storybook shows each component in its states, with an accessibility check (axe) for every story.
+
 ## Key assumptions
 
 The assignment leaves these points open. Each one changes what a user sees or how the app loads data.
@@ -196,6 +226,19 @@ One form creates a product (`/products/new`) and edits one (`/products/:id/edit`
 - "Reload the page" usually fixes it, but it loses those changes. The message says so.
 - The login page has no header, so there the message fills the window.
 
+## Accessibility and phones
+
+- Below 768 px, the products table becomes a list of cards, and the filters other than the search fold behind a
+  "Filters" button that shows how many are set.
+- Every field has a label. On phones, some labels are hidden from view but still read by screen readers. A message
+  under a field is linked to it, and the field is marked as invalid.
+- Everything works with the keyboard. A dialog keeps the focus inside, closes with Escape, and gives the focus back to
+  where it was.
+- When a button disappears after it's pressed, such as "Try again" or "Clear filters", the focus moves to the text next
+  to it first, so it isn't lost. A failed login moves the focus to its message.
+- "Previous" and "Next" stay focusable on the first and last page, so the focus doesn't jump away.
+- Loading, the number of results and other changes on the page are announced to screen readers.
+
 ## Data fetching and caching
 
 The app uses TanStack Query. The reasons are in [ADR 00007](.ADL/00007-data-layer.md).
@@ -304,6 +347,15 @@ for the choices below are in [ADR 00008](.ADL/00008-auth-and-token-storage.md).
   you made earlier in the session are still lost.
 - Every private page checks for a token before it opens. Without one, you're sent to `/login` and brought back
   afterwards. The page to return to must be a path inside the app, so a crafted link can't send you to another site.
+
+## Security
+
+- [`THREAT-MODEL.md`](THREAT-MODEL.md) lists who could attack the app, what each of them controls, and the rules the code
+  keeps against them. An agent wrote it from the code, as a draft.
+- An automated audit of 2026-12-20 ([report](docs/security/2026-12-20-security-audit.md)) found one low-severity issue:
+  a huge `total` from the API could freeze the tab, because the page numbers were built by a loop over every page. It's
+  fixed: the page numbers are now built directly, and the schema accepts only a whole `total` from 0 to 1,000,000.
+- The trade-off of keeping the token in `sessionStorage` is under [Token storage](#token-storage).
 
 ## Improvements for later
 
