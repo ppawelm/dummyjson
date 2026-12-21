@@ -156,6 +156,8 @@ The decision-maker accepted this record on 2026-12-21.
 
 - Good, because the full list and every search download about 88% less.
 - Good, because a list row can't carry, or be read for, fields that weren't asked for.
+    > Note (2026-12-21): more exactly, a list row can't be read for them. Rows of products created or edited in this
+    > session carry every field, but the types stop list code from reading those fields (see the last Neutral point).
 - Bad, because there are two product types, `Product` and `ProductSummary`, in `lib/` and again in `model/`.
 - Bad, because `select` on `/search` and `/category/{slug}` relies on behaviour DummyJSON doesn't document.
 - Neutral, because the tests that compare exact list URLs change, and the fake API has to ignore `select`. It returns

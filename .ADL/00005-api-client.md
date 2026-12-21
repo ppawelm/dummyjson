@@ -200,9 +200,7 @@ src/features/products/model/product.ts    the app's own Product type, with only 
 - **Create and update have their own response type**: an `id`, with every other field optional. Code that handles them has to
   combine the response with the product it already has.
 - `select` isn't offered. If it's ever needed, that method gets its own return type.
-
-> Note (2026-12-21): the list requests use select since [ADR 00018](00018-list-requests-select-fields.md).
-
+    > Note (2026-12-21): the list requests use select since [ADR 00018](00018-list-requests-select-fields.md).
 - Errors are an `ApiError` with a `status`, which is empty for a network failure, and the API's message. A successful
   response that can't be read is an `ApiError` too, with the original error as its `cause`.
 - A cancelled request always keeps its own error, even while a response body is being read.
