@@ -77,6 +77,8 @@ Checked on 2026-12-17 with the demo login, by scripts against `https://dummyjson
 | One server page compared with client paging        | The same rows and total in 20 of 20 combinations of 5 categories (with none) and 4 sorts                 |
 | Rate limit (not documented)                        | 100 requests per 10-second window, read from the `x-ratelimit-*` headers                                 |
 
+> Note (2026-12-21): the list requests use select since [ADR 00018](00018-list-requests-select-fields.md).
+
 #### What `/search` matches
 
 25 queries to `/auth/products/search?q=...&limit=0`, each compared with the full list of 194 products. A product counts

@@ -54,3 +54,4 @@ This log differs from MADR in a few deliberate ways:
 | [00015](00015-form-library.md)                                     | Use React Hook Form with Zod for forms                                                | accepted | 2026-12-19 |
 | [00016](00016-product-form-navigation-state.md)                    | Where a product form keeps its way back to the list and the typed values              | accepted | 2026-12-20 |
 | [00017](00017-react-compiler.md)                                   | Use React Compiler, in its stable Babel version                                       | accepted | 2026-12-20 |
+| [00018](00018-list-requests-select-fields.md)                      | Ask DummyJSON for only the list's fields with `select`                                | accepted | 2026-12-21 |
