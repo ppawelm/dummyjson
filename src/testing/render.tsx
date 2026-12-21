@@ -3,7 +3,7 @@ import type { ReactElement } from 'react';
 import { MemoryRouter } from 'react-router';
 import { RouterLink } from '@/app/navigation/router-link';
 import { LinkProvider } from '@/components/ui/link-provider/link-provider';
-import { TooltipProvider } from '@/components/ui/tooltip/tooltip';
+import { TooltipProvider } from '@/components/ui/tooltip/tooltip-provider';
 
 /**
  * Renders a component for a test, with the providers the app has around it: a router at `/`, the router's link for

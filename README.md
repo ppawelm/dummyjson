@@ -258,6 +258,29 @@ One form creates a product (`/products/new`) and edits one (`/products/:id/edit`
 - "Previous" and "Next" stay focusable on the first and last page, so the focus doesn't jump away.
 - Loading, the number of results and other changes on the page are announced to screen readers.
 
+## Bundle size
+
+Each route is its own chunk, loaded the first time it's opened. The chunk that every page needs is 488 kB minified and
+150 kB gzipped (`npm run build`, 2026-12-21). Almost all of it is libraries the first screen can't start without:
+
+| Part of the main chunk                                     | Minified |
+| ---------------------------------------------------------- | -------: |
+| `react-dom`                                                |   202 kB |
+| `react-router`                                             |    99 kB |
+| `cn`, which merges class names, with the app's text styles |    69 kB |
+| Base UI: the toasts and the tooltip provider               |    41 kB |
+| TanStack Query                                             |    24 kB |
+| The app's own code                                         |    16 kB |
+
+- The tooltip itself, with its positioning, loads with the pages that show one. Only its provider is in the main chunk.
+- The toasts stay in the main chunk, because signing out, which is in it, closes them. Loading the rest of them later
+  would save about 16 kB.
+- `cn` is large because the app's text styles need its runtime config (`cn/config`), which brings its compiler. Without
+  a custom config it's 26 kB. Its `cn build` step compiles the tables at build time instead, and could bring it close to
+  that. It's a new build tool, so it would need its own decision first.
+
+`npm run analyze` shows what's in each chunk.
+
 ## Data fetching and caching
 
 The app uses TanStack Query. The reasons are in [ADR 00007](.ADL/00007-data-layer.md).

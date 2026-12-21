@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { MemoryRouter } from 'react-router';
 import { RouterLink } from '../src/app/navigation/router-link';
 import { LinkProvider } from '../src/components/ui/link-provider/link-provider';
-import { TooltipProvider } from '../src/components/ui/tooltip/tooltip';
+import { TooltipProvider } from '../src/components/ui/tooltip/tooltip-provider';
 import { createQueryClient } from '../src/lib/query-client';
 import '../src/index.css';
 

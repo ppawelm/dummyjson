@@ -1,5 +1,5 @@
 import { Tooltip as TooltipPrimitive } from '@base-ui/react/tooltip';
-import type { ReactElement, ReactNode } from 'react';
+import type { ReactElement } from 'react';
 
 type TooltipProps = {
     /** The tooltip text. It must match the trigger's accessible name, because screen readers don't read the tooltip. */
@@ -45,19 +45,4 @@ function Tooltip({ label, children, defaultOpen }: TooltipProps) {
     );
 }
 
-type TooltipProviderProps = {
-    /** How long to wait on hover before the first tooltip opens, in ms. The next one nearby opens at once. */
-    delay?: number;
-    children: ReactNode;
-};
-
-/** Lets tooltips near each other open without a second wait. Mounted once around the app. */
-function TooltipProvider({ delay, children }: TooltipProviderProps) {
-    return (
-        <TooltipPrimitive.Provider delay={delay}>
-            {children}
-        </TooltipPrimitive.Provider>
-    );
-}
-
-export { Tooltip, TooltipProvider };
+export { Tooltip };

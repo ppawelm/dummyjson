@@ -1,6 +1,6 @@
 import { Outlet, useNavigate } from 'react-router';
 import { AppHeader } from '@/components/layouts/app-header/app-header';
-import { TooltipProvider } from '@/components/ui/tooltip/tooltip';
+import { TooltipProvider } from '@/components/ui/tooltip/tooltip-provider';
 import { paths } from '@/config/paths';
 import { useAccessToken, useUserName } from '@/lib/auth';
 import { logOut } from '@/app/session/log-out';
