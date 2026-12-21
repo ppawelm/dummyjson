@@ -76,8 +76,9 @@ function listQuery(request: ListRequest): ListQuery {
 export function useProductsQuery(request: ListRequest) {
     return useQuery<ListResponse>({
         ...listQuery(request),
-        // A new function on every render, on purpose: TanStack reuses the placeholder while the function stays the
-        // same, which would carry a page's rows into a later search.
+        // React Compiler keeps this function while `request` stays the same, and makes a new one when it changes. That
+        // matters: TanStack reuses the placeholder while the function stays the same, which would carry a page's rows
+        // into a later search.
         placeholderData: (previous, previousQuery) =>
             request.kind !== 'search' && previousQuery?.queryKey[1] !== 'search'
                 ? previous
