@@ -110,6 +110,20 @@ The data flows one way: `api/` fetches, `hooks/` combine the result with the loc
 
 The assignment leaves these points open. Each one changes what a user sees or how the app loads data.
 
+- **The local changes make up for DummyJSON, and a real app wouldn't need them.** DummyJSON answers writes but saves
+  nothing, so the app keeps its own record of them ([Local changes](#local-changes)), and filters, sorts and pages in
+  the browser whenever DummyJSON can't ([How the list loads](#how-the-list-loads)). The assignment asks for that. With
+  an API that saves:
+    - the server would search, filter, sort and page in one request, and return one page and the total;
+    - a write would update the cache from the server's answer, or mark the lists to load again, so the local changes
+      store and the negative ids would go away;
+    - changes would be shared between tabs and people, and survive a refresh, so freshness and two people editing one
+      product would start to matter.
+
+    If the API can't save, as here, the usual answer is a server of our own that copies the catalog into its own
+    database, takes the writes, and does the filtering. Its hard part is keeping a new copy from overwriting our changes.
+    The URL state, TanStack Query, the schemas and the optimistic writes would stay as they are.
+
 - **The catalog stays small.** DummyJSON has 194 products, and the whole list is about 5 KB compressed, because the list
   asks only for the fields it shows ([ADR 00018](.ADL/00018-list-requests-select-fields.md)). That makes it fine to load
   all of them when DummyJSON can't do the filtering. With thousands of products, the price filter and the
