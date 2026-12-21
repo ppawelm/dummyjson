@@ -55,6 +55,7 @@ const toSearch = (filters: ProductFilters) =>
 
 // React Compiler assumes that a function can change what it's given. Had the hook passed `filters` to one after reading
 // the draft, `filters` would be a new object at every key typed. So this parses the URL again, and `urlValues` comes first.
+// The test 'the filters stay the same while the URL does' guards it.
 const searchFor = (params: URLSearchParams, values: FilterFormValues) =>
     toSearch(applyFilterValues(parseFilters(params), values).filters);
 
@@ -133,8 +134,12 @@ export function useProductFilters(): ProductFiltersState {
         changePageSize: (pageSize) => write(values, { pageSize }),
         clearFilters: () => write(emptyValues),
         correctPage: (page) => {
-            // A newer view is on its way, or a typed title is about to change the list.
-            if (navigation.state === 'idle' && !draft?.isTyping) {
+            // The correction is about the URL's list. A view that was typed or chosen and hasn't arrived yet is newer,
+            // and must not be overwritten.
+            if (
+                navigation.state === 'idle' &&
+                (draft === null || searchFor(params, draft.values) === search)
+            ) {
                 setParams(toSearch({ ...filters, page }), {
                     replace: true,
                     preventScrollReset: true,

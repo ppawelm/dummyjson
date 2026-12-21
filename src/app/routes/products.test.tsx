@@ -266,6 +266,28 @@ test('page 99 shows the last page and corrects the URL', async () => {
     expect(url()).toBe('/products/new');
 });
 
+test('typing while a page past the end loads keeps what was typed', async () => {
+    const release = fake.hold('GET', '/auth/products?limit=10&skip=980');
+    const { user, url } = open('/?page=99');
+    await findCount('Loading products…');
+
+    await user.type(screen.getByLabelText('Title'), 're');
+    await act(async () => release());
+    await waitFor(() => expect(url()).toBe('/?q=re'));
+
+    const matches = products.filter(({ title }) =>
+        title.toLowerCase().includes('re'),
+    ).length;
+    await findCount(
+        matches > 10
+            ? `Showing 1–10 of ${matches} products`
+            : `Showing ${matches} of ${matches} products`,
+    );
+    // The correction for page 99 came too late to replace the typed title.
+    expect(url()).toBe('/?q=re');
+    expect(screen.getByLabelText('Title')).toHaveValue('re');
+});
+
 test('Back returns to the previous page of the list', async () => {
     const { user, url, goBack } = open('/');
     await findCount('Showing 1–10 of 194 products');
