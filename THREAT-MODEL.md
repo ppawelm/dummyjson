@@ -117,11 +117,11 @@ do not ship.
 
 ### S5 Build and developer tooling
 
-- paths: `vite.config.ts`, `index.html`, `.env.example`, `.storybook/**`, `.mcp.json`, `.husky/**`, `package.json`, `package-lock.json`
+- paths: `vite.config.ts`, `index.html`, `.env`, `.storybook/**`, `.mcp.json`, `.husky/**`, `package.json`, `package-lock.json`
 - reached by: P5; P1 only if a dev server is reachable from another machine (assumed: it is not)
 - input: environment variables, dependency versions, tool configuration
 - invariants:
-    - I13 Only variables that start with `VITE_` reach the bundle, and `.env.example` holds no secret. Enforced: Vite's default `envPrefix`, `.env.example`.
+    - I13 Only variables that start with `VITE_` reach the bundle, and the committed `.env` holds no secret. Enforced: Vite's default `envPrefix`, `.env`.
 - sinks: the built bundle in `dist/`, the dev servers on ports 5173, 6006 (Storybook with `@storybook/addon-mcp`) and 9999
 
 ## Global invariants

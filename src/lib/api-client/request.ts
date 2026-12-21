@@ -3,7 +3,7 @@ import { ApiError } from '../api-error';
 import { getAccessToken, reportUnauthorized } from '../auth';
 
 const BASE_URL = z
-    .url('Set VITE_API_BASE_URL in .env. See .env.example.')
+    .url('Set VITE_API_BASE_URL in .env.')
     .parse(import.meta.env.VITE_API_BASE_URL);
 
 const errorBodySchema = z.object({ message: z.string().min(1) });

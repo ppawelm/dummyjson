@@ -194,6 +194,6 @@ test('a missing API address is reported clearly', async () => {
     vi.stubEnv('VITE_API_BASE_URL', undefined);
     vi.resetModules();
     await expect(import('./request')).rejects.toThrow(
-        'Set VITE_API_BASE_URL in .env. See .env.example.',
+        'Set VITE_API_BASE_URL in .env.',
     );
 });

@@ -77,8 +77,7 @@ jspm_packages/
 # Yarn Integrity file
 .yarn-integrity
 
-# dotenv environment variables file
-.env
+# .env is committed: it holds only the public API address. Local overrides, such as .env.local, match *.local below.
 
 # next.js build output
 .next

@@ -45,12 +45,13 @@ You need Node.js 22.22.2 or later in version 22, 24.15 or later in version 24, o
 project's folder:
 
 1. Install the dependencies: `npm ci`
-2. Copy `.env.example` to `.env`: `cp .env.example .env`, or `copy .env.example .env` in the Windows command prompt. It
-   holds the address of the API, and the app doesn't start without it.
-3. Start the app: `npm run dev`
-4. Open http://localhost:5173 and sign in with username `emilys` and password `emilyspass`.
+2. Start the app: `npm run dev`
+3. Open http://localhost:5173 and sign in with username `emilys` and password `emilyspass`.
 
 The app needs an internet connection, because it calls DummyJSON directly. The tests don't: they use a fake API.
+
+The API's address is in `.env`, which is committed because it holds nothing secret. To use another address on your
+machine, set `VITE_API_BASE_URL` in `.env.local`, which Git ignores.
 
 ### Commands
 
